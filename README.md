@@ -26,6 +26,8 @@ The separately supplied UI document is retained in [docs/reference](docs/referen
 - `tools/documentation/` — original and latest source data, transformations, illustration routines and document builders.
 - `fonts/` — document fonts with their SIL Open Font License notices.
 - `AGENTS.md` — project-specific development guidance.
+- `media/gameplay-concept/` — original 48-second mobile concept clip, soundtrack, timeline and reproduction instructions.
+- `tools/gameplay_concept/` — reproducible scripted concept renderer (not the gameplay engine).
 - `docs/DEVELOPMENT_ROADMAP.md` — starter development plan and decisions still needed.
 
 ## Regenerate the documentation
