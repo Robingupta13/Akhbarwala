@@ -2,11 +2,21 @@
 
 ![खबरवाला — official bilingual title mark](media/branding/Khabarwala_Wordmark.png)
 
-**Canonical private development repository for the original Indian newspaper-delivery arcade game.**
+**Canonical development repository for the original Indian newspaper-delivery arcade game.**
 
 ## Project status
 
-Design baseline v1.2 · brand and reward presentation revision · 31 December 2026. Khabarwala is an original, quick-play game set in fictional Indian old-town streets, designed for mobile and desktop web: one-click Play, automatic forward movement, Left / Right / Deliver, optional two-button assist. The screen book and showcase are concepts, not a playable build. No engine or production code has been selected or implemented yet.
+Design baseline v1.2 · brand and reward presentation revision · 31 December 2026. Khabarwala is an original, quick-play game set in fictional Indian old-town streets, designed for mobile and desktop web: one-click Play, automatic forward movement, Left / Right / Deliver, optional two-button assist. The screen book and showcase remain design references. A version 0.7 Three.js studio rebuild now lives in [game/](game/README.md); see its launch instructions, test results and limitations.
+
+## Play the draft
+
+```sh
+cd game
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. Tap Play or focus Play and press Tab/Enter. The draft targets 60 FPS, pending real-device verification.
 
 ## Read first
 
@@ -20,14 +30,23 @@ Design baseline v1.2 · brand and reward presentation revision · 31 December 20
 
 The separately supplied pre-brand UI document and its text extraction are preserved byte-for-byte in [docs/reference](docs/reference/). Previous versions are available in Git history. Active specifications, illustrations, searchable extracts and the updated showcase use the new title.
 
+## v0.7 — Morning Route
+
+New winding road, distinct bazaar districts, revised khaki courier with Nehru cap, six unique vendor carts, oncoming traffic, rigged animals and newspaper throw/reaction animation. The same rules run with a Canvas compatibility renderer when WebGL 2 is unavailable. See the [iteration report](docs/iterations/08_studio_rebuild_v07.md) and [art targets](media/concept-art/iteration-07-studio-art-direction/README.md).
+
 ## Repository layout
 
+- `game/` — Three.js playable draft, source, locked dependencies and tests.
+- [`docs/iterations/05_skinned_indian_cast.md`](docs/iterations/05_skinned_indian_cast.md) — skinned character asset pipeline and QA.
+- `art-source/characters/v05/` — editable Blender master, rigs and animation actions.
+- `tools/character-authoring/` — original DCC asset authoring and render scripts.
 - `docs/` — current editable specifications, illustrated PDFs, brand guide and extracted text.
 - `generated_images/` — five original artwork/UI illustration sheets referenced by the generators.
 - `art_sheet_paths.json` — artwork sheet mapping.
 - `tools/documentation/` — original and latest source data, transformations, illustration routines and document builders.
 - `fonts/` — bundled open-license fonts (including Eczar for Devanagari), with license notices.
 - `AGENTS.md` — project-specific development guidance.
+- [`media/concept-art/`](media/concept-art/README.md) — versioned character and gameplay concept sheets, previous and current runtime mesh previews.
 - `media/branding/` — approved title treatment for new designs.
 - `media/gameplay-concept/` — original mobile concept clip, ride soundtrack, victory fanfare, mixed audio and reproduction instructions.
 - `tools/gameplay_concept/` — reproducible scripted concept and logo renderer (not a gameplay engine).
@@ -54,4 +73,4 @@ Regenerated PDFs appear in `build/docs/`. The font root for documents can be ove
 
 Use this repository as the single source of truth going forward. Start from the latest `main`, implement changes on focused branches, test them, update affected design/technical documentation, and review the changes before merging. Use **खबरवाला** for the display title and **Khabarwala** for Latin text and file names. The existing repository slug remains stable for development links.
 
-Project materials remain private. No open-source license for project code or original assets is granted by this repository. Third-party fonts retain their included licenses.
+The owner has explicitly authorized public publication of the rebuilt game and game assets. No open-source license for project code or original assets is granted by this repository. Third-party fonts retain their included licenses.

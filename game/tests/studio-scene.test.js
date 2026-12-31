@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import * as T from 'three';
+import {SkinnedCast,CAST_MANIFEST} from '../src/animation/skinned-cast.js';
+import {StudioScene,cleanMaterial} from '../src/v07/scene.js';
+import {GameRun,STOPS,LANES} from '../src/core.js';
+import overrides from '../assets/characters/v06/manifest.partial.json' with {type:'json'};
+const buffers={};
+for(const role of Object.keys(CAST_MANIFEST.assets)){const b=fs.readFileSync(new URL('../assets/characters/'+(role==='courier'?'v06':'v05')+'/'+role+'.glb',import.meta.url));buffers[role]=b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);}
+test('v07 real assets and scene graph: winding street, skinned courier, animated traffic, paper and crate effects',async()=>{
+ const cast=await SkinnedCast.parse(buffers,cleanMaterial,overrides);
+ assert.equal(cast.entries.get('courier').meta.design,'original_v06');
+ const prevW=globalThis.window,prevD=globalThis.document;
+ const ctx=new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}}),measureText:()=>({width:10})},{get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
+ globalThis.window={devicePixelRatio:1,addEventListener(){}};
+ globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>ctx})};
+ try{
+ const renderer={domElement:{addEventListener(){}},shadowMap:{},setPixelRatio(){},setSize(){},render(scene,camera){scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);},info:{render:{calls:0,triangles:0}}};
+ const v=new StudioScene({clientWidth:390,clientHeight:844,appendChild(){}},{quality:'auto',motion:false},{renderer,cast});
+ assert.ok(v.player.skin.skinned);assert.equal(v.pads.length,6);assert.ok(v.obstacles.filter(a=>a.h.animal).every(a=>a.rig.skinned));
+ const g=new GameRun();for(const d of [0,16,40,60,95,165,215,280,300]){g.distance=d;v.update(g,.1,true);assert.ok(Number.isFinite(v.camera.position.x));}
+ g.distance=STOPS[0].at-.1;g.speed=4;g.lane=g.targetLane=-1;g.x=LANES[0];assert.ok(g.deliver());v.throwPaper(g.drain().find(e=>e.type==='delivery'));v.update(g,.25,true);assert.ok(v.paper.visible);assert.ok(v.paper.position.distanceTo(v.player.skin.grips.get(-1).getWorldPosition(new T.Vector3()))<.03);
+ v.update(g,.5,true);v.update(g,.1,true);assert.equal(v.paper.visible,false);
+ v.impact({name:'crate',id:'crate-1'},g);assert.ok(v.debris.some(q=>q.m.visible));v.resetEffects();assert.ok(v.debris.every(q=>!q.m.visible));
+ }finally{globalThis.window=prevW;globalThis.document=prevD;}
+});
