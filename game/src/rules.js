@@ -1,0 +1,9 @@
+export const LENGTH=180, STOPS=[{s:30,l:-1},{s:54,l:1},{s:78,l:-1},{s:102,l:1},{s:126,l:-1},{s:150,l:1}];
+export const HAZARDS=[{s:43,l:0,type:'manhole'},{s:66,l:1,type:'cart'},{s:90,l:-1,type:'cone'},{s:114,l:0,type:'manhole'},{s:138,l:1,type:'cart'},{s:165,l:-1,type:'manhole'}];
+export const wrap=(s)=>((s%LENGTH)+LENGTH)%LENGTH;
+export const delta=(s,target)=>wrap(target-s+LENGTH/2)-LENGTH/2;
+export function newRun(){return {s:0,time:180,lane:0,x:0,score:0,streak:0,done:new Set(),hits:0,pips:3,recovery:0,seen:new Set(),state:'playing'};}
+export function ready(r){return STOPS.findIndex((p,i)=>!r.done.has(i)&&Math.abs(delta(r.s,p.s))<=3&&Math.abs(r.x-p.l*2.4)<.25);}
+export function deliver(r){const i=ready(r);if(i<0||r.recovery>0||r.state!=='playing')return null;const perfect=Math.abs(delta(r.s,STOPS[i].s))<=.75;const points=Math.floor(100*(1+Math.min(r.streak,4)*.25))+(perfect?50:0);r.score+=points;r.streak++;r.done.add(i);return {points,perfect};}
+export function result(r){const complete=r.done.size===STOPS.length;const score=r.score+15*Math.floor(Math.min(60,Math.max(0,r.time)))+(r.hits===0?300:0)+(complete?200:0);return {complete,score,coins:Math.min(Math.floor(score/100),complete?50:10),xp:20*r.done.size};}
+export function step(r,dt){if(r.state!=='playing')return '';r.time=Math.max(0,r.time-dt);const old=r.s;r.recovery=Math.max(0,r.recovery-dt);r.s=wrap(r.s+dt*(r.recovery?1.8:5));r.x+=(r.lane*2.4-r.x)*Math.min(1,dt*12);let event='';if(r.s<old)r.seen.clear();for(const [i,h] of HAZARDS.entries()){if(!r.seen.has(i)&&Math.abs(delta(r.s,h.s))<.8&&Math.abs(r.x-h.l*2.4)<.9){r.seen.add(i);r.recovery=1.1;if(h.type!=='cone'){r.hits++;r.streak=0;r.pips--;if(!r.pips){r.pips=1;r.time=Math.max(0,r.time-12);}}event=h.type==='manhole'?'MANHOLE!':h.type==='cone'?'SLOW DOWN':'WATCH OUT!';}}for(const [i,p] of STOPS.entries())if(!r.done.has(i)&&delta(old,p.s)>=-3&&delta(r.s,p.s)<-3)r.streak=0;return event;}

@@ -1,0 +1,4 @@
+# खबरवाला — Three.js prototype 0.1
+Run from this directory: npm install, npm test, npm run dev. Open the printed local URL. npm run build produces dist. Node 20+ recommended.
+Play/Enter/Tab starts immediately. A/D or arrows shift; Space delivers; touch buttons mirror these actions. Escape pauses. Six standard stops, 180-second loop, curved presentation, manholes/carts/cones, recovery, assist, score and completion rewards. Original repository logo and fanfare reused.
+Three.js selected by owner request; Vite and plain ES modules chosen for this prototype. Domain rules are renderer-independent, fixed 50 Hz. Pixel ratio capped, shared geometry/materials, recycled street blocks, no realtime shadows. 60 FPS is a target, not measured. No calibrated medals, persistent profile, full district campaign, final art, confetti, or full collision sweep/checkpoint warp yet. Dependency lockfile and device profiling pending. Tests supplied but not executed in authoring environment.
