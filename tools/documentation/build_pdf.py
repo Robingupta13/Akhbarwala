@@ -10,7 +10,7 @@ from reportlab.lib.enums import TA_LEFT
 from xml.sax.saxutils import escape
 from gdd_data import GDD
 from neutralize import TDD
-F=os.environ.get('AKHBARWALA_FONTS', 'fonts')
+F=os.environ.get('KHABARWALA_FONTS', 'fonts')
 for n,p in [('DM',f'{F}/dm-sans/DMSans_400Regular.ttf'),('DM-B',f'{F}/dm-sans/DMSans_700Bold.ttf'),('DM-I',f'{F}/dm-sans/DMSans_400Regular_Italic.ttf'),('Barlow',f'{F}/barlow-condensed/BarlowCondensed_700Bold.ttf'),('Mono',f'{F}/dm-mono/DMMono_400Regular.ttf')]:
     pdfmetrics.registerFont(TTFont(n,p))
 W,H=A4
@@ -178,7 +178,7 @@ def mini_graph(c,x,y,w,h):
         circ(c,x+xx*w,y+yy*h,5,AMBER if i==0 else TEAL);tx(c,x+xx*w,y+yy*h-2,str(i+1),5,white,'DM-B','center')
 def frame(c,title):
     rect(c,7,5,501,176,DARK,r=9);rect(c,13,11,489,164,'#F6F4E8',r=6);rect(c,13,151,489,24,TEAL,r=5)
-    tx(c,25,159,title,11,white,'DM-B');tx(c,489,160,'PEDAL & PARCEL',8,'#C1ECE7','DM-B','right')
+    tx(c,25,159,title,11,white,'DM-B');tx(c,489,160,'KHABARWALA',8,'#C1ECE7','DM-B','right')
 def btn(c,x,y,w,h,s,active=False):
     rect(c,x,y,w,h,TEAL if active else '#E1EBE5',LINE if not active else None,r=4)
     tx(c,x+8,y+h/2-3,s,8,white if active else INK,'DM-B')
@@ -195,7 +195,7 @@ def ui(c,k):
     frame(c,{'mainmenu':'TITLE / MAIN MENU','select':'DISTRICTS & CONTRACTS','loadout':'SHIFT BRIEFING','pause':'PAUSED / SETTINGS','results':'SHIFT RESULTS','tutorial':'TRAINING YARD'}.get(k,'MENU'))
     if k=='mainmenu':
         rect(c,25,20,229,120,LIGHT,r=5);c.saveState();c.translate(25,20);c.scale(229/515,120/186);road_scene(c,'canal',False);c.restoreState()
-        tx(c,40,114,'PEDAL',27,DARK,'Barlow');tx(c,40,91,'& PARCEL',27,DARK,'Barlow');tag(c,40,28,'COURIER ARCADE',TEAL)
+        tx(c,40,100,'KHABARWALA',25,DARK,'Barlow');tag(c,40,28,'COURIER ARCADE',TEAL)
         for i,l in enumerate(['Continue','Districts','Daily Seed','Practice','Settings','Credits / Quit']):btn(c,273,124-i*17,208,14,l,i==0)
     elif k=='select':
         for i,l in enumerate(['Canal Walk','Grove Market','Hill Quarter','Harbor Works','Lantern District']):btn(c,25,123-i*22,116,18,l,i==0)
@@ -345,12 +345,12 @@ def measure(text,w,fs,ld):
     p=Paragraph(escape(text),ParagraphStyle('p',fontName='DM',fontSize=fs,leading=ld));return p.wrap(w,1000)[1]
 def footer(c,num,total,doc):
     line(c,39,40,W-39,40,LINE,.7)
-    tx(c,39,25,'PEDAL & PARCEL  /  '+doc+'  /  V1.0  /  CONCEPT',8,MUTED,'DM-B')
+    tx(c,39,25,'KHABARWALA  /  '+doc+'  /  V1.0  /  CONCEPT',8,MUTED,'DM-B')
     tx(c,W-39,25,f'{num:02d} / {total:02d}',8,MUTED,'Mono','right')
 def cover(c,tech,total):
     rect(c,0,0,W,H,DARK)
     rect(c,40,H-83,118,20,AQUA,r=4);tx(c,49,H-76,'ORIGINAL GAME DESIGN',8,INK,'DM-B')
-    tx(c,40,H-160,'PEDAL',76,white,'Barlow');tx(c,40,H-228,'& PARCEL',76,AQUA,'Barlow')
+    c.drawImage('media/branding/Khabarwala_Wordmark.png',40,H-247,width=407,height=159,mask='auto')
     tx(c,41,H-271,'TECHNICAL ARCHITECTURE' if tech else 'GAME DESIGN DOCUMENT',24,white,'Barlow')
     tx(c,41,H-295,'Engine-independent specification' if tech else 'Original bicycle-delivery arcade game',13,'#C5DFDC','DM')
     c.saveState();c.translate(40,310);c.scale((W-80)/515,220/186)
@@ -409,11 +409,11 @@ def page(c,i,p,tech,total):
         if th>h-38.1:print('OVERFLOW',tech,i,heading,th,h)
     footer(c,i+3,total,'TAD' if tech else 'GDD');c.showPage()
 def make(data,path,tech=False):
-    total=len(data)+2;c=canvas.Canvas(path,pagesize=A4,pageCompression=1);c.setTitle('Pedal & Parcel – '+('Engine-Independent Technical Architecture' if tech else 'Game Design Document'));c.setAuthor('Original concept specification');c.setSubject('Original bicycle courier arcade concept')
+    total=len(data)+2;c=canvas.Canvas(path,pagesize=A4,pageCompression=1);c.setTitle('खबरवाला (Khabarwala) – '+('Engine-Independent Technical Architecture' if tech else 'Game Design Document'));c.setAuthor('Original concept specification');c.setSubject('Original bicycle courier arcade concept')
     cover(c,tech,total);toc(c,data,tech,total)
     for i,p in enumerate(data):
         c.bookmarkPage(f'sec{i}');c.addOutlineEntry(p[0],f'sec{i}',level=0,closed=False);page(c,i,p,tech,total)
     c.save()
 if __name__=='__main__':
-    make(GDD,'output/pdf/Pedal_and_Parcel_Game_Design_Document.pdf')
-    make(TDD,'output/pdf/Pedal_and_Parcel_Engine_Independent_Technical_Architecture.pdf',True)
+    make(GDD,'output/pdf/Khabarwala_Game_Design_Document.pdf')
+    make(TDD,'output/pdf/Khabarwala_Engine_Independent_Technical_Architecture.pdf',True)

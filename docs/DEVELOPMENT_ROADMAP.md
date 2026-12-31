@@ -1,11 +1,12 @@
-# Development roadmap
+# खबरवाला (Khabarwala) — development roadmap
 
 This is a proposed starting plan, not a commitment to a specific engine or schedule. The architecture and game design documents take precedence until owner-approved changes are recorded.
 
 ## Phase 0 — Validate the baseline
 
 - [ ] Review the v1.2 GDD, technical architecture and paired mobile/PC UI screen book.
-- [ ] Confirm the new product name Akhbarwala and resolve parcel-versus-newspaper details in the gameplay spec.
+- [x] Confirm the new title खबरवाला (Khabarwala) and define the bilingual wordmark.
+- [ ] Resolve parcel-versus-newspaper details in the gameplay spec.
 - [ ] Establish desktop/mobile web performance and accessibility targets and a minimal test-device matrix.
 - [ ] Choose an implementation stack after an engine-independent feasibility spike; document the decision.
 
@@ -19,7 +20,7 @@ This is a proposed starting plan, not a commitment to a specific engine or sched
 ## Phase 2 — Content and polish
 
 - [ ] Add original districts, hazards, delivery patterns and accessible assistance.
-- [ ] Refine performance, audio, UI feedback and responsive layouts using original or properly licensed assets.
+- [ ] Implement the original victory fanfare, trophy and earned-medal presentation; refine performance, audio, UI feedback and responsive layouts using original or properly licensed assets.
 - [ ] Persist local preferences/progress and verify save/load, keyboard and touch behavior.
 
 ## Phase 3 — Release readiness

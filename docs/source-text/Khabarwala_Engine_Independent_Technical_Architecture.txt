@@ -1,10 +1,8 @@
-  GALI DASH / INDIA EDITION
+  KHABARWALA / INDIA EDITION
 
 
 
 
-PEDAL
-& PARCEL
 TECHNICAL ARCHITECTURE
 Engine-independent mobile + PC web architecture
 
@@ -104,7 +102,7 @@ Technical architecture / engine independent
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                               02 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                   02 / 30
 TECHNICAL ARCHITECTURE / 01
 
 
@@ -164,7 +162,7 @@ Figure 01 | Runtime layers and communication boundaries.
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                       03 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                           03 / 30
 TECHNICAL ARCHITECTURE / 02
 
 
@@ -217,7 +215,7 @@ Figure 02 | Proposed project and assembly dependency topology.
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                           04 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                               04 / 30
 TECHNICAL ARCHITECTURE / 03
 
 
@@ -271,7 +269,7 @@ Figure 03 | Scene lifecycle and runtime composition.
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                       05 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                           05 / 30
 TECHNICAL ARCHITECTURE / 04
 
 
@@ -326,7 +324,7 @@ Figure 04 | Application states, run states and allowed transitions.
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                            06 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                                06 / 30
 TECHNICAL ARCHITECTURE / 05
 
 
@@ -382,7 +380,7 @@ Figure 05 | Pointer/keyboard/gamepad signals normalize to Left, Right, Deliver.
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                       07 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                           07 / 30
 TECHNICAL ARCHITECTURE / 06
 
 
@@ -440,7 +438,7 @@ Figure 06 | Auto-forward progress along spline and three lateral lane slots.
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                          08 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                              08 / 30
 TECHNICAL ARCHITECTURE / 07
 
 
@@ -498,7 +496,7 @@ Figure 07 | Camera target, damping, look-ahead and occlusion ray.
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                          09 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                              09 / 30
 TECHNICAL ARCHITECTURE / 08
 
 
@@ -553,7 +551,7 @@ Figure 08 | Definition relationships and object IDs.
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                      10 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                          10 / 30
 TECHNICAL ARCHITECTURE / 09
 
 
@@ -611,7 +609,7 @@ Figure 09 | Authored spline with left/center/right slots, pad lanes and automati
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                           11 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                               11 / 30
 TECHNICAL ARCHITECTURE / 10
 
 
@@ -664,7 +662,7 @@ Figure 10 | Pad approach -> tap -> atomic commit -> score, with no hold/release 
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                         12 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                             12 / 30
 TECHNICAL ARCHITECTURE / 11
 
 
@@ -718,7 +716,7 @@ Figure 11 | Score calculation tree and result transaction.
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                       13 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                           13 / 30
 TECHNICAL ARCHITECTURE / 12
 
 
@@ -770,7 +768,7 @@ Figure 12 | Hazard state timeline and collision routing.
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                          14 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                              14 / 30
 TECHNICAL ARCHITECTURE / 13
 
 
@@ -823,7 +821,7 @@ Figure 13 | Timer ownership, stability reducer, checkpoint relocation.
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                            15 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                                15 / 30
 TECHNICAL ARCHITECTURE / 14
 
 
@@ -858,7 +856,10 @@ Figure 14 | One-click screen state, responsive layout and immutable HUD snapshot
   remaining, score, multiplier, pips,                             compact keycaps, keyboard and pointer
   deliverReady/perfect, hint, paused. PauseVM                     menu. Landscape mobile maintains touch.
   Resume/Restart/Home/Settings. ResultsVM:                        Render scale independent of CSS UI targets.
-  score, delivered, medal, PlayAgain target. No                   Three ride commands only.
+  score, delivered, medal, rewards, PlayAgain                     Three ride commands only.
+  target. Trigger one original reward fanfare
+  per committed completion UUID; respect
+  mute and reduced-motion settings. No
   briefing/loadout VM.
 
 
@@ -877,7 +878,7 @@ Figure 14 | One-click screen state, responsive layout and immutable HUD snapshot
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                     16 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                         16 / 30
 TECHNICAL ARCHITECTURE / 15
 
 
@@ -931,7 +932,7 @@ Figure 15 | Profile persistence, temporary write, backup and recovery.
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                          17 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                              17 / 30
 TECHNICAL ARCHITECTURE / 16
 
 
@@ -986,7 +987,7 @@ Figure 16 | DCC export, import preset, entity template assembly and validation.
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                        18 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                            18 / 30
 TECHNICAL ARCHITECTURE / 17
 
 
@@ -1038,7 +1039,7 @@ Figure 17 | Committed gameplay events mapped to effects, audio and haptics.
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                       19 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                           19 / 30
 TECHNICAL ARCHITECTURE / 18
 
 
@@ -1092,7 +1093,7 @@ Figure 18 | Web shell and bundle warm-up, mobile 30fps and PC 60fps target tiers
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                        20 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                            20 / 30
 TECHNICAL ARCHITECTURE / 19
 
 
@@ -1145,7 +1146,7 @@ Figure 19 | Test pyramid and release acceptance gates.
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                        21 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                            21 / 30
 TECHNICAL ARCHITECTURE / 20
 
 
@@ -1197,7 +1198,7 @@ Figure 20 | CI pipeline and release artifacts.
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                           22 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                               22 / 30
 TECHNICAL ARCHITECTURE / 21
 
 
@@ -1250,7 +1251,7 @@ Figure 21 | Development sequence, decision gates and technical risks.
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                       23 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                           23 / 30
 TECHNICAL ARCHITECTURE / 22
 
 
@@ -1305,7 +1306,7 @@ Figure 22 | Dependency inversion: application owns the interfaces, adapters impl
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                       24 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                           24 / 30
 TECHNICAL ARCHITECTURE / 23
 
 
@@ -1358,7 +1359,7 @@ Figure 23 | Fixed simulation order; presentation reads the completed snapshot.
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                          25 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                              25 / 30
 TECHNICAL ARCHITECTURE / 24
 
 
@@ -1409,7 +1410,7 @@ Figure 24 | Contract, stop and module examples with stable identifiers.
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                         26 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                             26 / 30
 TECHNICAL ARCHITECTURE / 25
 
 
@@ -1463,7 +1464,7 @@ Figure 25 | Domain commits facts; presentation, progression and diagnostics subs
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                        27 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                            27 / 30
 TECHNICAL ARCHITECTURE / 26
 
 
@@ -1516,7 +1517,7 @@ Figure 26 | Requirement-to-system-to-test-to-release acceptance chain.
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                     28 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                         28 / 30
 TECHNICAL ARCHITECTURE / 27
 
 
@@ -1571,7 +1572,7 @@ Figure 27 | Shell, capability detection, cached bundles, world load and one-clic
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                            29 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                                29 / 30
 TECHNICAL ARCHITECTURE / 28
 
 
@@ -1625,5 +1626,5 @@ Figure 28 | Click Play -> select default -> load/validate -> activate ride -> au
 
 
 
-PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                           30 / 30
+KHABARWALA / TAD / V1.2 / CONCEPT                                                                               30 / 30
 

@@ -1,6 +1,6 @@
-# Akhbarwala — Game Design Document
+# खबरवाला (Khabarwala) — Game Design Document
 
-> Baseline v1.2, 31 December 2026. The existing design document used the working title Pedal & Parcel: Gali Dash. The repository and ongoing project are named Akhbarwala. Original design text is preserved.
+> Baseline v1.2, branding and award presentation revision, 31 December 2026. The canonical title is खबरवाला (Khabarwala). Core scoring and gameplay rules remain unchanged.
 
 This is an editable export of the latest source data in `tools/documentation/quickplay_theme.py`.
 
@@ -12,7 +12,7 @@ This is an editable export of the latest source data in `tools/documentation/qui
 
 ### High concept
 
-PEDAL & PARCEL: GALI DASH is an original single-player quick-play bicycle courier game set in fictional Indian old-town streets. The bike automatically moves forward. Tap left or right to change lane, then tap Deliver when a shop drop zone lights up. One Play tap starts an automatically selected route. Friendly vendors, colorful storefronts and instant parcel rewards bring each bazaar to life.
+KHABARWALA is an original single-player quick-play bicycle courier game set in fictional Indian old-town streets. The bike automatically moves forward. Tap left or right to change lane, then tap Deliver when a shop drop zone lights up. One Play tap starts an automatically selected route. Friendly vendors, colorful storefronts and instant parcel rewards bring each bazaar to life.
 
 ### Design pillars
 
@@ -408,7 +408,7 @@ Score pop and perfect sparkle last <1 s; soft amber hint for invalid tap. Custom
 
 ### Primary entry
 
-On page load show hero art with Gali Dash title, one large marigold PLAY button, and minimal optional Districts and Settings actions. No profile prompt, tutorial gate, difficulty chooser, loading confirmation, or character selection. First focus = Play; Enter activates it.
+On page load show hero art with the bilingual Khabarwala wordmark, one large marigold PLAY button, and minimal optional Districts and Settings actions. No profile prompt, tutorial gate, difficulty chooser, loading confirmation, or character selection. First focus = Play; Enter activates it.
 
 ### First-time and return flow
 
@@ -508,7 +508,7 @@ PLAY AGAIN starts next recommended route if completed or same route if incomplet
 
 ### Friendly feedback
 
-Animated marigold/confetti sparkle and customer celebration with reduced-motion alternative; sound optional. Use a central large medal/score with clear colors and supporting text, no forced animation wait. Button becomes active as soon as result state committed.
+Celebrate completed shifts with a trophy and original 4.8-second festive fanfare; earned medals get a clearly named bronze, silver or gold badge. Show reward amount and confetti with a static reduced-motion alternative; respect audio mute. Play Again is active immediately after the result commits.
 
 ## 24. Learn during the first ride
 

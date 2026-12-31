@@ -1,6 +1,6 @@
-# Akhbarwala — Technical Architecture
+# खबरवाला (Khabarwala) — Technical Architecture
 
-> Baseline v1.2, 31 December 2026. The existing design document used the working title Pedal & Parcel: Gali Dash. The repository and ongoing project are named Akhbarwala. Original design text is preserved.
+> Baseline v1.2, branding and award presentation revision, 31 December 2026. The canonical title is खबरवाला (Khabarwala). Core scoring and gameplay rules remain unchanged.
 
 This is an editable export of the latest source data in `tools/documentation/quickplay_theme.py`.
 
@@ -298,7 +298,7 @@ Collision at pips1; checkpoint obstructed -> alternate safe pose; timer expires 
 
 ### Screen contracts
 
-HomeVM: PlayEnabled, suggested route, optional Districts/Settings. LoadingVM: actual progress/indeterminate and failure Retry/Back. HudVM: parcelsDone/required, remaining, score, multiplier, pips, deliverReady/perfect, hint, paused. PauseVM Resume/Restart/Home/Settings. ResultsVM: score, delivered, medal, PlayAgain target. No briefing/loadout VM.
+HomeVM: PlayEnabled, suggested route, optional Districts/Settings. LoadingVM: actual progress/indeterminate and failure Retry/Back. HudVM: parcelsDone/required, remaining, score, multiplier, pips, deliverReady/perfect, hint, paused. PauseVM Resume/Restart/Home/Settings. ResultsVM: score, delivered, medal, rewards, PlayAgain target. Trigger one original reward fanfare per committed completion UUID; respect mute and reduced-motion settings. No briefing/loadout VM.
 
 ### Responsive presentation
 

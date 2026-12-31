@@ -1,10 +1,8 @@
-  GALI DASH / INDIA EDITION
+  KHABARWALA / INDIA EDITION
 
 
 
 
-PEDAL
-& PARCEL
 GAME DESIGN DOCUMENT
 One-click Indian old-town arcade courier
 
@@ -30,58 +28,58 @@ Prepared as a production planning baseline; values require playtest and profilin
 Design specification / one-click mobile and PC web edition
 
 
-01    Game vision & concept                        3    19    Home menu: one-click Play                     21
+01   Game vision & concept                         3    19    Home menu: one-click Play                     21
 
 
-02    Core loop & session flow                     4    20    Districts: optional side screen               22
+02   Core loop & session flow                      4    20    Districts: optional side screen               22
 
 
-03    Camera & player readability                  5    21    One-click loading & automatic start           23
+03   Camera & player readability                   5    21    One-click loading & automatic start           23
 
 
-04    Three-button controls & auto-ride            6    22    Pause and resume: keep it simple              24
+04   Three-button controls & auto-ride             6    22    Pause and resume: keep it simple              24
 
 
-05    Rider & bicycle concept                      7    23    Results: one-click replay                     25
+05   Rider & bicycle concept                       7    23    Results: one-click replay                     25
 
 
-06    Parcel & equipment catalog                   8    24    Learn during the first ride                   26
+06   Parcel & equipment catalog                    8    24    Learn during the first ride                   26
 
 
-07    Single-tap delivery interaction              9    25    Art, VFX & audio guide                        27
+07   Single-tap delivery interaction               9    25    Art, VFX & audio guide                        27
 
 
-08    Scoring & medals                            10    26    Production scope & acceptance                 28
+08   Scoring & medals                             10    26    Production scope & acceptance                 28
 
 
-09    Run rules & regulations                     11    27    Roadside dhaba concept                        29
+09   Run rules & regulations                      11    27    Roadside dhaba concept                        29
 
 
-10    Contract progression & difficulty           12    28    Chai and snack kiosk                          30
+10   Contract progression & difficulty            12    28    Chai and snack kiosk                          30
 
 
-11    District & route design                     13    29    Kirana shop and general store                 31
+11   District & route design                      13    29    Kirana shop and general store                 31
 
 
-12    District concept: Dilli Bazaar              14    30    South Indian roadside eatery                  32
+12   District concept: Dilli Bazaar               14    30    South Indian roadside eatery                  32
 
 
-13    District concept: Pink City Lanes           15    31    Street prop and storefront kit                33
+13   District concept: Pink City Lanes            15    31    Street prop and storefront kit                33
 
 
-14    District concept: Ghat Quarter              16    32    Friendly neighborhood cast                    34
+14   District concept: Ghat Quarter               16    32    Friendly neighborhood cast                    34
 
 
-15    District concept: Pete Market               17    33    Dhaba road and sunset connector               35
+15   District concept: Pete Market                17    33    Dhaba road and sunset connector               35
 
 
-16    District concept: Lantern Chowk             18    34    Settings and accessibility screen             36
+16   District concept: Lantern Chowk              18    34    Settings and accessibility screen             36
 
 
-17    NPCs, hazards & behavior                    19    35    Responsive UI design system                   37
+17   NPCs, hazards & behavior                     19    35    Responsive UI design system                   37
 
 
-18    Live gameplay HUD: PC and mobile            20
+18   Live gameplay HUD: PC and mobile             20
 
 
 
@@ -92,7 +90,7 @@ Design specification / one-click mobile and PC web edition
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                     02 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                         02 / 37
 GAME DESIGN / 01 / ART DIRECTION
 
 
@@ -108,13 +106,13 @@ Illustration 01 | Gameplay concept: courier approaches a cyan delivery mat outsi
 
 
     High concept                                                   Design pillars
-  PEDAL & PARCEL: GALI DASH is an original                       One-tap entry, three playable inputs, and a
-  single-player quick-play bicycle courier game                  clear street ahead. Readable at speed: bold
-  set in fictional Indian old-town streets. The                  shapes, clear lanes and color-coded
-  bike automatically moves forward. Tap left or                  objectives. Joyful mastery: perfect delivery
-  right to change lane, then tap Deliver when a                  timing, clean streaks and expressive
-  shop drop zone lights up. One Play tap starts                  shopkeepers. Invented locations, original
-  an automatically selected route. Friendly                      characters and a vibrant soft-toon aesthetic;
+  KHABARWALA is an original single-player                        One-tap entry, three playable inputs, and a
+  quick-play bicycle courier game set in                         clear street ahead. Readable at speed: bold
+  fictional Indian old-town streets. The bike                    shapes, clear lanes and color-coded
+  automatically moves forward. Tap left or right                 objectives. Joyful mastery: perfect delivery
+  to change lane, then tap Deliver when a shop                   timing, clean streaks and expressive
+  drop zone lights up. One Play tap starts an                    shopkeepers. Invented locations, original
+  automatically selected route. Friendly                         characters and a vibrant soft-toon aesthetic;
   vendors, colorful storefronts and instant                      never copy another game’s specific interface
   parcel rewards bring each bazaar to life.                      or assets.
 
@@ -134,7 +132,7 @@ Illustration 01 | Gameplay concept: courier approaches a cyan delivery mat outsi
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                     03 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                         03 / 37
 GAME DESIGN / 02
 
 
@@ -188,7 +186,7 @@ Illustration 02 | One-click core loop, with no blocking tutorial or pre-run menu
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                           04 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                               04 / 37
 GAME DESIGN / 03
 
 
@@ -243,7 +241,7 @@ Illustration 03 | Camera framing, forward look-ahead, route edges and approach c
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                      05 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                          05 / 37
 GAME DESIGN / 04 / RESPONSIVE UI
 
 
@@ -306,7 +304,7 @@ Illustration 04 | PC keyboard controls and mobile touch buttons, with optional t
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                                06 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                                    06 / 37
 GAME DESIGN / 05 / ART DIRECTION
 
 
@@ -348,7 +346,7 @@ Illustration 05 | Original courier and cargo-cycle character development plate.
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                           07 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                               07 / 37
 GAME DESIGN / 06
 
 
@@ -401,7 +399,7 @@ Illustration 06 | Original parcel silhouettes, cargo modules and support tools.
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                                       08 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                                           08 / 37
 GAME DESIGN / 07
 
 
@@ -454,7 +452,7 @@ Illustration 07 | Ready glow, one-tap delivery, and immediate celebration.
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                         09 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                             09 / 37
 GAME DESIGN / 08
 
 
@@ -507,7 +505,7 @@ Illustration 08 | Score breakdown dashboard and medal scale.
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                    10 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                        10 / 37
 GAME DESIGN / 09
 
 
@@ -554,7 +552,7 @@ Illustration 09 | Road rules, stop restrictions, safety and recovery signs.
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                                11 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                                    11 / 37
 GAME DESIGN / 10
 
 
@@ -605,7 +603,7 @@ Illustration 10 | District progression path with medal gates and challenge varia
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                            12 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                                12 / 37
 GAME DESIGN / 11
 
 
@@ -661,7 +659,7 @@ Illustration 11 | Original top-down Dilli Bazaar route sketch with depot, branch
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                                      13 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                                          13 / 37
 GAME DESIGN / 12 / ART DIRECTION
 
 
@@ -700,7 +698,7 @@ Illustration 12 | Dilli Bazaar: original old-town buildings and a welcoming bicy
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                             14 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                                 14 / 37
 GAME DESIGN / 13 / ART DIRECTION
 
 
@@ -740,7 +738,7 @@ Illustration 13 | Pink City Lanes: painted pink façades, ornamental balconies a
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                             15 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                                 15 / 37
 GAME DESIGN / 14 / ART DIRECTION
 
 
@@ -778,7 +776,7 @@ Illustration 14 | Ghat Quarter: fictional stone terraces, clay pots and a protec
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                            16 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                                16 / 37
 GAME DESIGN / 15 / ART DIRECTION
 
 
@@ -816,7 +814,7 @@ Illustration 15 | Pete Market: tiled storefronts, flower baskets and a safe mark
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                             17 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                                 17 / 37
 GAME DESIGN / 16 / ART DIRECTION
 
 
@@ -854,7 +852,7 @@ Illustration 16 | Lantern Chowk: dusk street with carved arches, little restaura
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                           18 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                               18 / 37
 GAME DESIGN / 17 / ART DIRECTION
 
 
@@ -894,7 +892,7 @@ Illustration 17 | Safe roadside encounter with parked auto-rickshaw, cart and cl
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                          19 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                              19 / 37
 GAME DESIGN / 18 / RESPONSIVE UI
 
 
@@ -953,7 +951,7 @@ Illustration 18 | Desktop 16:9 and mobile portrait HUD, delivery-ready state; or
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                                    20 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                                        20 / 37
 GAME DESIGN / 19 / RESPONSIVE UI
 
 
@@ -966,15 +964,8 @@ The primary action starts gameplay immediately; all other actions are optional.
 
 
 PC WEB / 16:9
-                                                                                                                 PEDAL & PARCEL
 
 
-
-                                                                                                            GALI DASH
-             PEDAL & PARCEL
-
-
-        GALI DASH
 
 
                PLAY
@@ -983,7 +974,7 @@ PC WEB / 16:9
 
                                                                                                                      PLAY
 
-PLAY begins immediately — no setup.                                                                      Districts            Settings
+PLAY begins immediately — no setup.                                                                      Districts          Settings
 
 
 
@@ -993,12 +984,13 @@ Illustration 19 | Original mobile portrait and PC landing screens with a single 
 
 
     Primary entry                                                       First-time and return flow
-   On page load show hero art with Gali Dash title,                    Default: Dilli Bazaar/Morning Parcel Run.
-   one large marigold PLAY button, and minimal                         Returning player: auto-next unlocked
-   optional Districts and Settings actions. No                         incomplete route, otherwise last playable.
-   profile prompt, tutorial gate, difficulty chooser,                  Click/tap Play -> preload/validate if needed ->
-   loading confirmation, or character selection.                       auto ride directly; no second confirmation or
-   First focus = Play; Enter activates it.                             Start Shift button. No sign-in or install required.
+   On page load show hero art with the bilingual                       Default: Dilli Bazaar/Morning Parcel Run.
+   Khabarwala wordmark, one large marigold PLAY                        Returning player: auto-next unlocked
+   button, and minimal optional Districts and                          incomplete route, otherwise last playable.
+   Settings actions. No profile prompt, tutorial                       Click/tap Play -> preload/validate if needed ->
+   gate, difficulty chooser, loading confirmation,                     auto ride directly; no second confirmation or
+   or character selection. First focus = Play; Enter                   Start Shift button. No sign-in or install required.
+   activates it.
 
 
 
@@ -1015,7 +1007,7 @@ Illustration 19 | Original mobile portrait and PC landing screens with a single 
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                                             21 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                                               21 / 37
 GAME DESIGN / 20 / RESPONSIVE UI
 
 
@@ -1085,7 +1077,7 @@ Illustration 20 | Optional district carousel/list, lock states, direct route Pla
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                                                                 22 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                                                                     22 / 37
 GAME DESIGN / 21 / RESPONSIVE UI
 
 
@@ -1142,7 +1134,7 @@ Illustration 21 | Cold-load progress state followed automatically by the first s
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                                                         23 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                                                             23 / 37
 GAME DESIGN / 22 / RESPONSIVE UI
 
 
@@ -1204,7 +1196,7 @@ Illustration 22 | Paused game overlay on PC and mobile: Resume, Restart, Setting
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                             24 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                                 24 / 37
 GAME DESIGN / 23 / RESPONSIVE UI
 
 
@@ -1265,18 +1257,18 @@ Illustration 23 | Rich but minimal result screen with medal, deliveries, score a
 
 
     Primary action                                                       Friendly feedback
-   PLAY AGAIN starts next recommended route if                         Animated marigold/confetti sparkle and
-   completed or same route if incomplete; one                          customer celebration with reduced-motion
-   click/tap from results to auto ride. Secondary                      alternative; sound optional. Use a central large
-   Home and Details; optional Next district                            medal/score with clear colors and supporting
-   through district screen. If save fails, allow retry                 text, no forced animation wait. Button
-   of save or replay without persistence; no                           becomes active as soon as result state
-   duplicate rewards.                                                  committed.
+   PLAY AGAIN starts next recommended route if                         Celebrate completed shifts with a trophy and
+   completed or same route if incomplete; one                          original 4.8-second festive fanfare; earned
+   click/tap from results to auto ride. Secondary                      medals get a clearly named bronze, silver or
+   Home and Details; optional Next district                            gold badge. Show reward amount and confetti
+   through district screen. If save fails, allow retry                 with a static reduced-motion alternative;
+   of save or replay without persistence; no                           respect audio mute. Play Again is active
+   duplicate rewards.                                                  immediately after the result commits.
 
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                                         25 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                                             25 / 37
 GAME DESIGN / 24 / RESPONSIVE UI
 
 
@@ -1341,7 +1333,7 @@ Illustration 24 | In-world first pad hint and the three ride controls during nor
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                                                 26 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                                                     26 / 37
 GAME DESIGN / 25 / ART DIRECTION
 
 
@@ -1381,7 +1373,7 @@ Illustration 25 | Original regional building kit with arches, windows, parapets 
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                           27 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                               27 / 37
 GAME DESIGN / 26
 
 
@@ -1434,7 +1426,7 @@ Illustration 26 | Milestone timeline with vertical slice, content, polish and re
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                               28 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                                   28 / 37
 GAME DESIGN / 27 / ART DIRECTION
 
 
@@ -1474,7 +1466,7 @@ Illustration 27 | Dhaba concept: charpai seating, tandoor corner, steel utensils
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                         29 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                             29 / 37
 GAME DESIGN / 28 / ART DIRECTION
 
 
@@ -1510,7 +1502,7 @@ Illustration 28 | Chai kiosk concept: kettle, tumblers, samosa and jalebi counte
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                           30 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                               30 / 37
 GAME DESIGN / 29 / ART DIRECTION
 
 
@@ -1547,7 +1539,7 @@ Illustration 29 | Kirana shop concept: shelves, jars, sacks, wooden counter and 
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                          31 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                              31 / 37
 GAME DESIGN / 30 / ART DIRECTION
 
 
@@ -1583,7 +1575,7 @@ Illustration 30 | Eatery concept: tiled roof, open counter, idli/dosa cues and s
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                          32 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                              32 / 37
 GAME DESIGN / 31 / ART DIRECTION
 
 
@@ -1621,7 +1613,7 @@ Illustration 31 | Prop kit: awnings, pushcarts, scooters, flower and fruit carts
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                           33 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                               33 / 37
 GAME DESIGN / 32 / ART DIRECTION
 
 
@@ -1659,7 +1651,7 @@ Illustration 32 | NPC concept lineup: vendor, shopkeeper, shopper, mechanic and 
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                      34 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                          34 / 37
 GAME DESIGN / 33 / ART DIRECTION
 
 
@@ -1696,7 +1688,7 @@ Illustration 33 | Panorama: roadside eateries, parked decorated truck, rooftop t
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                          35 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                              35 / 37
 GAME DESIGN / 34 / RESPONSIVE UI
 
 
@@ -1772,7 +1764,7 @@ Illustration 34 | Original settings UI in desktop and mobile web layouts.
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                                        36 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                                            36 / 37
 GAME DESIGN / 35 / RESPONSIVE UI
 
 
@@ -1826,5 +1818,5 @@ Illustration 35 | Indian-inspired palette, typography, button states, and respon
 
 
 
-PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                              37 / 37
+KHABARWALA / GDD / V1.2 / CONCEPT                                                                                  37 / 37
 

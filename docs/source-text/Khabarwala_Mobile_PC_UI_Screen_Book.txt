@@ -1,32 +1,24 @@
- GALI DASH / ORIGINAL UI & UX
+ KHABARWALA / ORIGINAL UI & UX
 
 
 
 
-PEDAL & PARCEL
-QUICK-PLAY SCREEN BOOK
+                                                                          QUICK-PLAY
+                                                                          SCREEN BOOK
 Mobile web + desktop web | One-click entry | Three ride actions
 
 
 
-                                                                                  PEDAL & PARCEL
-
-
-
-                             PEDAL & PARCEL                                  GALI DASH
-
-                         GALI DASH
-
 
                                 PLAY
-                                                                                      PLAY
+                                                                                                    PLAY
                         Districts      Settings
-                                                                          Districts            Settings
+                                                                                        Districts          Settings
 
 
 
 
-9 paired screens + design system • Version 1.2 • Original art direction                  UI mockups, not an implemented game.
+9 paired screens + design system • Version 1.2 • Original art direction                              UI mockups, not an implemented game.
 UI SCREEN BOOK / 01
 
 
@@ -36,22 +28,13 @@ One-click home
 PC WEB / 16:9
 
 
-                                                                                        PEDAL & PARCEL
-
-
-
-
-                  PEDAL & PARCEL
-                                                                                   GALI DASH
-
-           GALI DASH
 
 
                      PLAY
 
-          Districts              Settings                                                   PLAY
+          Districts            Settings                                                     PLAY
 
-                                                                                Districts            Settings
+                                                                                Districts          Settings
 
 
 PLAY begins immediately — no setup.
@@ -62,7 +45,7 @@ PLAY begins immediately — no setup.
 
 
 
-GALI DASH / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                        02 / 11
+KHABARWALA / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                     02 / 11
 UI SCREEN BOOK / 02
 
 
@@ -72,17 +55,17 @@ Live gameplay HUD
 PC WEB / 16:9
 
                                                                                                  3/6             1,240
-          3/6                                                                      1,240      01:42                ×1.5
+         3/6                                                                       1,240      01:42                ×1.5
 
 
-          01:42                                                                      ×1.5
+         01:42                                                                       ×1.5
 
 
 
 
-                                          A/←         D/→             SPACE
+                                        A/←            D/→            SPACE
                                                                                                LEFT      RIGHT      DELIVER
-                                           LEFT       RIGHT           DELIVER
+                                         LEFT          RIGHT          DELIVER
 
 
 A / ← LEFT      D / → RIGHT   SPACE DELIVER
@@ -93,7 +76,7 @@ A / ← LEFT      D / → RIGHT   SPACE DELIVER
 
 
 
-GALI DASH / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                                 03 / 11
+KHABARWALA / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                                03 / 11
 UI SCREEN BOOK / 03
 
 
@@ -103,17 +86,17 @@ Optional two-button assist
 PC WEB / 16:9
 
                                                                                                     3/6              1,240
-          3/6                                                                         1,240      01:42                 ×1.5
+         3/6                                                                          1,240      01:42                 ×1.5
 
 
-          01:42                                                                         ×1.5
+         01:42                                                                          ×1.5
 
 
 
 
-                                          A/←         D/→              SPACE
+                                        A/←            D/→             SPACE
                                                                                                   LEFT    RIGHT
-                                           LEFT       RIGHT            DELIVER
+                                         LEFT          RIGHT           DELIVER
 
 
 A / ← LEFT      D / → RIGHT   SPACE DELIVER
@@ -124,7 +107,7 @@ A / ← LEFT      D / → RIGHT   SPACE DELIVER
 
 
 
-GALI DASH / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                                     04 / 11
+KHABARWALA / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                                    04 / 11
 UI SCREEN BOOK / 04
 
 
@@ -166,7 +149,7 @@ Optional screen; Play directly launches selected district.
 
 
 
-GALI DASH / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                                                                              05 / 11
+KHABARWALA / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                                                                             05 / 11
 UI SCREEN BOOK / 05
 
 
@@ -178,7 +161,7 @@ PC WEB / 16:9
 
 
 
-                                           Opening the bazaar…
+                                          Opening the bazaar…
                                                                                         Opening the bazaar…
 
                                                                                                        64%
@@ -198,7 +181,7 @@ Automatically enters the route; no second tap.
 
 
 
-GALI DASH / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                                          06 / 11
+KHABARWALA / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                                         06 / 11
 UI SCREEN BOOK / 06
 
 
@@ -210,18 +193,18 @@ PC WEB / 16:9
 
 
 
-                                                      PAUSED
+                                                       PAUSED
                                                                                        PAUSED
-                                                       RESUME
+                                                        RESUME
                                                                                        RESUME
 
-                                                       Restart                          Restart
+                                                        Restart                         Restart
 
 
                                                                                        Settings
-                                                       Settings
+                                                        Settings
                                                                                         Home
-                                                        Home
+                                                         Home
 
 
 
@@ -234,23 +217,23 @@ Resume returns to the same run.
 
 
 
-GALI DASH / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                               07 / 11
+KHABARWALA / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                              07 / 11
 UI SCREEN BOOK / 07
 
 
 
 Results and instant replay
-                                                                                         MOBILE WEB
+                                                                                                             MOBILE WEB
 PC WEB / 16:9
 
 
-                                                                                                             GOLD
+                                                                                                                                 GOLD
 
 
 
-                                                                                                        2,430
-                                                                                                       6 / 6 delivered
-                            GOLD                                                                      +24 coins • +270 XP
+                                                                                                                            2,430
+                                                                                                                           6 / 6 delivered
+                            GOLD                                                                                          +24 coins • +270 XP
 
 
 
@@ -265,20 +248,20 @@ PC WEB / 16:9
                      PLAY AGAIN
 
                             Home
-                                                                                                       PLAY AGAIN
+                                                                                                                           PLAY AGAIN
 
-                                                                                                            Home
+                                                                                                                                Home
 
 
 Play Again launches the next shift.
 
 
-  Score, parcels delivered and medal are primary. PLAY AGAIN immediately starts a run.
+  Score, deliveries, earned medal and rewards are primary. A short original fanfare celebrates completion.
   No forced share, shop, account or waiting for celebration effects.
 
 
 
-GALI DASH / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                                         08 / 11
+KHABARWALA / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                                                            08 / 11
 UI SCREEN BOOK / 08
 
 
@@ -288,10 +271,10 @@ Learn while riding
 PC WEB / 16:9
 
                                                                                                3/6                          1,240
-          3/6                                                                    1,240      01:42                                ×1.5
+         3/6                                                                     1,240      01:42                                ×1.5
 
 
-          01:42                                                                    ×1.5
+         01:42                                                                     ×1.5
 
                                                                                                      Tap DELIVER when it glows
 
@@ -300,9 +283,9 @@ PC WEB / 16:9
 
 
 
-                                          A/←         D/→              SPACE
+                                        A/←            D/→             SPACE
                                                                                              LEFT      RIGHT                     DELIVER
-                                           LEFT       RIGHT            DELIVER
+                                         LEFT          RIGHT           DELIVER
 
 
 A / ← LEFT      D / → RIGHT   SPACE DELIVER
@@ -313,7 +296,7 @@ A / ← LEFT      D / → RIGHT   SPACE DELIVER
 
 
 
-GALI DASH / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                                              09 / 11
+KHABARWALA / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                                             09 / 11
 UI SCREEN BOOK / 09
 
 
@@ -355,7 +338,7 @@ PC WEB / 16:9
 
 
 
-                                                      DONE
+                                                       DONE
                                                                                                             DONE
 
 
@@ -368,7 +351,7 @@ Optional; default settings already playable.
 
 
 
-GALI DASH / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                                  10 / 11
+KHABARWALA / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                                 10 / 11
 UI SCREEN BOOK / 10
 
 
@@ -380,11 +363,11 @@ Original UI design system
 
                                                                                                                 PLAY
 
-       MARIGOLD                TEAL                   ROSE
+       MARIGOLD                TEAL              ROSE
                                                                                                           DISTRICTS
 
 
-         CYAN               TERRACOTTA                INK                                                NOT READY
+         CYAN               TERRACOTTA            INK                                                    NOT READY
 
 
 
@@ -400,5 +383,5 @@ Original UI design system
 
 
 
-GALI DASH / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                                                 11 / 11
+KHABARWALA / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                                                11 / 11
 

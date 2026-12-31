@@ -14,7 +14,7 @@ from reportlab.lib.utils import ImageReader
 from PIL import Image
 import json
 from io import BytesIO
-F=os.environ.get('AKHBARWALA_FONTS', 'fonts')
+F=os.environ.get('KHABARWALA_FONTS', 'fonts')
 for n,p in [('DM',f'{F}/dm-sans/DMSans_400Regular.ttf'),('DM-B',f'{F}/dm-sans/DMSans_700Bold.ttf'),('DM-I',f'{F}/dm-sans/DMSans_400Regular_Italic.ttf'),('Barlow',f'{F}/barlow-condensed/BarlowCondensed_700Bold.ttf'),('Mono',f'{F}/dm-mono/DMMono_400Regular.ttf')]:
     pdfmetrics.registerFont(TTFont(n,p))
 W,H=A4
@@ -208,7 +208,7 @@ def mini_graph(c,x,y,w,h):
         circ(c,x+xx*w,y+yy*h,5,AMBER if i==0 else TEAL);tx(c,x+xx*w,y+yy*h-2,str(i+1),5,white,'DM-B','center')
 def frame(c,title):
     rect(c,7,5,501,176,DARK,r=9);rect(c,13,11,489,164,'#F6F4E8',r=6);rect(c,13,151,489,24,TEAL,r=5)
-    tx(c,25,159,title,11,white,'DM-B');tx(c,489,160,'PEDAL & PARCEL',8,'#C1ECE7','DM-B','right')
+    tx(c,25,159,title,11,white,'DM-B');tx(c,489,160,'KHABARWALA',8,'#C1ECE7','DM-B','right')
 def btn(c,x,y,w,h,s,active=False):
     rect(c,x,y,w,h,TEAL if active else '#E1EBE5',LINE if not active else None,r=4)
     tx(c,x+8,y+h/2-3,s,8,white if active else INK,'DM-B')
@@ -224,7 +224,7 @@ def ui(c,k):
         return
     frame(c,{'mainmenu':'TITLE / MAIN MENU','select':'DISTRICTS & CONTRACTS','loadout':'SHIFT BRIEFING','pause':'PAUSED / SETTINGS','results':'SHIFT RESULTS','tutorial':'TRAINING YARD'}.get(k,'MENU'))
     if k=='mainmenu':
-        place_art(c,1,25,20,229,120);rect(c,25,20,229,38,DARK);tx(c,35,40,'PEDAL & PARCEL',18,white,'Barlow');tx(c,35,27,'GALI DASH',9,AMBER,'DM-B')
+        place_art(c,1,25,20,229,120);rect(c,25,20,229,38,DARK);tx(c,35,40,'KHABARWALA',18,white,'Barlow');tx(c,35,27,'KHABARWALA',9,AMBER,'DM-B')
         for i,l in enumerate(['Continue','Districts','Daily Seed','Practice','Settings','Credits / Quit']):btn(c,273,124-i*17,208,14,l,i==0)
     elif k=='select':
         for i,l in enumerate(['Dilli Bazaar','Pink City Lanes','Ghat Quarter','Pete Market','Lantern Chowk']):btn(c,25,123-i*22,116,18,l,i==0)
@@ -379,12 +379,12 @@ def measure(text,w,fs,ld):
     p=Paragraph(escape(text),ParagraphStyle('p',fontName='DM',fontSize=fs,leading=ld));return p.wrap(w,1000)[1]
 def footer(c,num,total,doc):
     line(c,39,40,W-39,40,LINE,.7)
-    tx(c,39,25,'PEDAL & PARCEL  /  '+doc+'  /  V1.2  /  CONCEPT',8,MUTED,'DM-B')
+    tx(c,39,25,'KHABARWALA  /  '+doc+'  /  V1.2  /  CONCEPT',8,MUTED,'DM-B')
     tx(c,W-39,25,f'{num:02d} / {total:02d}',8,MUTED,'Mono','right')
 def cover(c,tech,total):
     rect(c,0,0,W,H,DARK)
-    rect(c,40,H-83,150,20,AMBER,r=4);tx(c,49,H-76,'GALI DASH  /  INDIA EDITION',8,INK,'DM-B')
-    tx(c,40,H-160,'PEDAL',76,white,'Barlow');tx(c,40,H-228,'& PARCEL',76,AQUA,'Barlow')
+    rect(c,40,H-83,150,20,AMBER,r=4);tx(c,49,H-76,'KHABARWALA  /  INDIA EDITION',8,INK,'DM-B')
+    c.drawImage('media/branding/Khabarwala_Wordmark.png',40,H-247,width=407,height=159,mask='auto')
     tx(c,41,H-271,'TECHNICAL ARCHITECTURE' if tech else 'GAME DESIGN DOCUMENT',24,white,'Barlow')
     tx(c,41,H-295,'Engine-independent mobile + PC web architecture' if tech else 'One-click Indian old-town arcade courier',13,'#C5DFDC','DM')
     if tech:
@@ -497,7 +497,7 @@ def quick_ui_page(c,i,p,total):
         if th>h-38.1:print('UI OVERFLOW',i,heading,th,h)
     footer(c,i+3,total,'GDD');c.showPage()
 def make(data,path,tech=False):
-    total=len(data)+2;c=canvas.Canvas(path,pagesize=A4,pageCompression=1);c.setTitle('Pedal & Parcel: Gali Dash – '+('Engine-Independent Technical Architecture' if tech else 'Game Design Document'));c.setAuthor('Original concept specification');c.setSubject('Original bicycle courier arcade concept')
+    total=len(data)+2;c=canvas.Canvas(path,pagesize=A4,pageCompression=1);c.setTitle('खबरवाला (Khabarwala) – '+('Engine-Independent Technical Architecture' if tech else 'Game Design Document'));c.setAuthor('Original concept specification');c.setSubject('Original bicycle courier arcade concept')
     cover(c,tech,total);toc(c,data,tech,total)
     for i,p in enumerate(data):
         c.bookmarkPage(f'sec{i}');c.addOutlineEntry(p[0],f'sec{i}',level=0,closed=False)
@@ -508,7 +508,7 @@ def make(data,path,tech=False):
 def screen_book(path):
     from reportlab.lib.pagesizes import landscape
     sw,sh=landscape(A4); book=canvas.Canvas(path,pagesize=(sw,sh),pageCompression=1)
-    book.setTitle('Gali Dash - Mobile and PC UI Screen Book');book.setAuthor('Original UI concept')
+    book.setTitle('खबरवाला (Khabarwala) - Mobile and PC UI Screen Book');book.setAuthor('Original UI concept')
     screens=[
        ('home','One-click home','PLAY is the only required entry. Districts and Settings are optional.','First load: auto-select Dilli Bazaar. Returning: next playable shift.'),
        ('hud','Live gameplay HUD','3 ride actions: Left, Right, Deliver. The bicycle moves forward automatically.','PC: A/D or arrows + Space. Mobile: three thumb-friendly controls.'),
@@ -516,15 +516,15 @@ def screen_book(path):
        ('districts','Optional district picker','Browse regional art only if desired; the selected district PLAY launches immediately.','Locked districts clearly state the unlock requirement.'),
        ('loading','Cold-loading state','One Play action starts loading and automatically enters the run when ready.','No countdown or second Start button; Retry/Back only on failure.'),
        ('pause','Pause and resume','Pause freezes timer and motion, including on browser blur.','Resume continues same shift; Restart, Settings and Home are optional.'),
-       ('results','Results and instant replay','Score, parcels delivered and medal are primary. PLAY AGAIN immediately starts a run.','No forced share, shop, account or waiting for celebration effects.'),
+       ('results','Results and instant replay','Score, deliveries, earned medal and rewards are primary. A short original fanfare celebrates completion.','No forced share, shop, account or waiting for celebration effects.'),
        ('hint','Learn while riding','A single short in-world hint appears during the first safe section.','No separate tutorial screen; hints disappear on action or timeout.'),
        ('settings','Optional settings','Audio, quality, motion and two-button assistance stay out of the Play path.','Defaults are already playable; changes are saved locally.'),
        ('system','Original UI design system','Marigold primary actions, deep ink text, cyan delivery states and teal secondary actions.','Use 56 CSS px ride targets, 44 CSS px menu targets and responsive safe areas.')
     ]
     total=len(screens)+1
     rect(book,0,0,sw,sh,DARK);rect(book,38,sh-70,200,19,AMBER,r=4)
-    tx(book,49,sh-64,'GALI DASH  /  ORIGINAL UI & UX',9,INK,'DM-B')
-    tx(book,38,sh-143,'PEDAL & PARCEL',61,white,'Barlow');tx(book,38,sh-185,'QUICK-PLAY SCREEN BOOK',30,AQUA,'Barlow')
+    tx(book,49,sh-64,'KHABARWALA  /  ORIGINAL UI & UX',9,INK,'DM-B')
+    book.drawImage('media/branding/Khabarwala_Wordmark.png',38,sh-191,width=320,height=125,mask='auto');tx(book,386,sh-143,'QUICK-PLAY',34,white,'Barlow');tx(book,386,sh-185,'SCREEN BOOK',34,AQUA,'Barlow')
     tx(book,40,sh-215,'Mobile web + desktop web  |  One-click entry  |  Three ride actions',15,'#D7E6DE','DM-B')
     quick.viewport(book,'home',125,100,432,243,False)
     quick.viewport(book,'home',577,100,118,242.6,True)
@@ -539,11 +539,11 @@ def screen_book(path):
        else:quick.pair(book,k,38,y,sw-76,h)
        rect(book,38,53,sw-76,51,LIGHT,r=7)
        par(book,a,50,94,sw-100,11.6,14,INK);par(book,b,50,76,sw-100,10.8,13,MUTED)
-       line(book,38,39,sw-38,39,LINE,.7);tx(book,38,22,'GALI DASH  /  UI SCREEN BOOK  /  ORIGINAL DESIGN  /  V1.2',8,MUTED,'DM-B')
+       line(book,38,39,sw-38,39,LINE,.7);tx(book,38,22,'KHABARWALA  /  UI SCREEN BOOK  /  ORIGINAL DESIGN  /  V1.2',8,MUTED,'DM-B')
        tx(book,sw-38,22,f'{idx+1:02d} / {total:02d}',9,MUTED,'Mono','right');book.showPage()
     book.save()
 
 if __name__=='__main__':
-    make(GDD,'tmp/pdfs/quick/Pedal_and_Parcel_Game_Design_Document.pdf')
-    make(TDD,'tmp/pdfs/quick/Pedal_and_Parcel_Engine_Independent_Technical_Architecture.pdf',True)
-    screen_book('tmp/pdfs/quick/Gali_Dash_Mobile_PC_UI_Screen_Book.pdf')
+    make(GDD,'tmp/pdfs/quick/Khabarwala_Game_Design_Document.pdf')
+    make(TDD,'tmp/pdfs/quick/Khabarwala_Engine_Independent_Technical_Architecture.pdf',True)
+    screen_book('tmp/pdfs/quick/Khabarwala_Mobile_PC_UI_Screen_Book.pdf')

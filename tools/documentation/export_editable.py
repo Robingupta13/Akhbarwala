@@ -6,8 +6,8 @@ from quickplay_theme import GDD, TDD
 def export(data, name, filename):
     out = Path("docs") / filename
     lines = [
-        f"# Akhbarwala — {name}", "",
-        "> Baseline v1.2, 31 December 2026. The existing design document used the working title Pedal & Parcel: Gali Dash. The repository and ongoing project are named Akhbarwala. Original design text is preserved.", "",
+        f"# खबरवाला (Khabarwala) — {name}", "",
+        "> Baseline v1.2, branding and award presentation revision, 31 December 2026. The canonical title is खबरवाला (Khabarwala). Core scoring and gameplay rules remain unchanged.", "",
         "This is an editable export of the latest source data in `tools/documentation/quickplay_theme.py`.", ""
     ]
     for i, (title, intent, kind, caption, blocks) in enumerate(data, 1):

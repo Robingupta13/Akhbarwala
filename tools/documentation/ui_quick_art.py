@@ -72,14 +72,10 @@ def controls_pc(c,W,H,assist=False):
  if not assist:
   x=W/2+112;rect(c,x-62,17,124,36,MARIGOLD,CYAN,r=7);tx(c,x,30,'SPACE',15,DEEP,'DM-B','center');tx(c,x,8,'DELIVER',10,CREAM,'DM-B','center')
 def logo(c,x,y,w,h,fs):
- # Sculpted arch-inspired original title block; no imitation of existing title marks.
- shape=c.beginPath();shape.moveTo(x,y);shape.lineTo(x,y+h*.62);shape.curveTo(x,y+h*.83,x+w*.3,y+h*.98,x+w*.5,y+h);shape.curveTo(x+w*.7,y+h*.98,x+w,y+h*.83,x+w,y+h*.62);shape.lineTo(x+w,y);shape.close()
- c.setFillColor(C(DEEP));c.setStrokeColor(C(MARIGOLD));c.setLineWidth(3);c.drawPath(shape,fill=1,stroke=1)
- line(c,x+10,y+8,x+w-10,y+8,MARIGOLD,2)
- # Small petal accents at arch shoulders, not UI controls.
- for dx in (16,w-16):circ(c,x+dx,y+h*.5,4,MARIGOLD)
- tx(c,x+w/2,y+h*.70,'PEDAL & PARCEL',fs*.27,CREAM,'DM-B','center')
- tx(c,x+w/2,y+h*.27,'GALI DASH',fs,MARIGOLD,'Barlow','center')
+ # Shared original bilingual wordmark; RAQM-shaped Devanagari.
+ c.saveState();c.setFillAlpha(1);c.setStrokeAlpha(1)
+ c.drawImage('media/branding/Khabarwala_Wordmark.png',x,y+(h-w*430/1100)/2,width=w,height=w*430/1100,mask='auto');c.restoreState()
+
 def frame_scene(c,W,H,mobile,wide_id,phone_id):
  if mobile:mobile_art(c,phone_id,0,0,W,H)
  else:place_art(c,wide_id,0,0,W,H)
@@ -164,12 +160,20 @@ def pause(c,W,H,mobile):
  btn(c,x+24,y+hh-197,ww-48,49,'Restart','teal',fs=19)
  btn(c,x+24,y+hh-254,ww-48,43,'Settings','light',fs=18)
  btn(c,x+24,y+hh-307,ww-48,43,'Home','light',fs=18)
+def award(c,x,y,r):
+ # Reward badge: marigold medallion, ribbon, and restrained celebratory confetti.
+ for side in (-1,1):
+  poly(c,[(x+side*r*.24,y-r*.40),(x+side*r*.77,y-r*.48),(x+side*r*1.18,y-r*1.02),(x+side*r*.48,y-r*.80)],PINK)
+  for j in range(3):
+   circ(c,x+side*(r+11+8*j),y+(-1)**j*(r*.25+5*j),2.5,[MARIGOLD,CYAN,PINK][j])
+ circ(c,x,y,r,'#B5792A',CREAM,2)
+ circ(c,x,y,r*.82,MARIGOLD,CREAM,1)
 def result(c,W,H,mobile):
  frame_scene(c,W,H,mobile,16,3)
  if mobile:
   ww=W-54;x=27;y=H-235;hh=206
   shadow_panel(c,x,y,ww,hh,DEEP,MARIGOLD,20)
-  circ(c,W/2,y+hh-37,26,MARIGOLD,CREAM,2);tx(c,W/2,y+hh-42,'GOLD',11,DEEP,'DM-B','center')
+  award(c,W/2,y+hh-37,24);tx(c,W/2,y+hh-42,'GOLD',11,DEEP,'DM-B','center')
   tx(c,W/2,y+hh-94,'2,430',48,white,'Barlow','center')
   tx(c,W/2,y+hh-125,'6 / 6 delivered',17,CREAM,'DM-B','center')
   tx(c,W/2,y+hh-152,'+24 coins   •   +270 XP',13,MARIGOLD,'DM-B','center')
@@ -180,7 +184,7 @@ def result(c,W,H,mobile):
   fade(c,0,0,W-335,H,.30)
   ww=360;x=38;y=51;hh=407
   shadow_panel(c,x,y,ww,hh,DEEP,MARIGOLD,20)
-  circ(c,x+ww/2,y+hh-62,40,MARIGOLD,CREAM,3);tx(c,x+ww/2,y+hh-69,'GOLD',17,DEEP,'DM-B','center')
+  award(c,x+ww/2,y+hh-62,39);tx(c,x+ww/2,y+hh-69,'GOLD',17,DEEP,'DM-B','center')
   tx(c,x+ww/2,y+hh-145,'2,430',61,white,'Barlow','center')
   tx(c,x+ww/2,y+hh-183,'6 / 6 delivered',23,CREAM,'DM-B','center')
   tx(c,x+ww/2,y+hh-218,'+24 coins   •   +270 XP',18,MARIGOLD,'DM-B','center')

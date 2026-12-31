@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Akhbarwala: deterministic, original mobile gameplay concept animation.
+"""Khabarwala: deterministic, original mobile gameplay concept animation.
 This is a scripted visual prototype, not a recording of a playable build.
 Run from repo root: python tools/gameplay_concept/render_gameplay.py --output ...
 Requires Pillow, Python 3, FFmpeg. Optional soundtrack supplied via --audio.
@@ -640,6 +640,10 @@ def hero():
     a=a.resize((int(a.width*k),int(a.height*k)),Image.Resampling.LANCZOS)
     return a.crop(((a.width-W)//2,(a.height-H)//2,(a.width+W)//2,(a.height+H)//2))
 
+@lru_cache(maxsize=1)
+def wordmark():
+    return Image.open(ROOT/'media/branding/Khabarwala_Wordmark.png').convert('RGBA').resize((672,263),Image.Resampling.LANCZOS)
+
 def menu(t):
     im=hero().copy()
     # Readable title and one-click start in the UI book's marigold/ink palette.
@@ -648,9 +652,8 @@ def menu(t):
         a=round(180*max(0,1-y/480)+160*max(0,(y-850)/430))
         ld.line((0,y,W,y),fill=(18,43,50,min(225,a)))
     im.paste(overlay,(0,0),overlay);d=ImageDraw.Draw(im)
-    txt(d,(W/2,62),'MOBILE GAMEPLAY CONCEPT',23,CREAM,anchor='mt',stroke=2,stroke_fill=INK)
-    txt(d,(W/2,104),'AKHBARWALA',92,GOLD,'display','mt',4,INK)
-    txt(d,(W/2,204),'INDIAN NEWSPAPER DELIVERY',25,CREAM,'bold','mt',2,INK)
+    mark=wordmark();im.paste(mark,((W-mark.width)//2,37),mark);d=ImageDraw.Draw(im)
+    txt(d,(W/2,300),'INDIAN NEWSPAPER DELIVERY',25,CREAM,'bold','mt',2,INK)
     pressed=t>2.35
     y=1003+(5 if pressed else 0)
     rounded(d,(115,y+8,605,y+110),35,'#744B2B')
@@ -664,26 +667,44 @@ def menu(t):
     return im
 
 def results(t):
-    im=Renderer(40.95).render();rect_tone(im,(0,0,W,H),INK,204);d=ImageDraw.Draw(im)
-    for i in range(40):
-        rng=random.Random(i+987);x=rng.randrange(25,W-25);y=(rng.randrange(-500,H)+int(t*90*(.65+rng.random())))%H
-        co=[GOLD,CYAN,CORAL,'#78C68E'][i%4];d.rounded_rectangle((x,y,x+7,y+19),2,fill=co)
-    rounded(d,(33,245,687,1096),34,INK,'#84B8B2',3)
-    d.ellipse((277,280,443,446),fill='#B97D28',outline=GOLD,width=6)
-    d.ellipse((291,293,429,431),fill=GOLD,outline='#FFEDAE',width=4)
-    d.line([(325,358),(348,383),(398,332)],fill=INK,width=16,joint='curve')
-    d.ellipse((317,350,333,366),fill=INK);d.ellipse((390,324,406,340),fill=INK)
-    txt(d,(360,461),'SHIFT COMPLETE',58,GOLD,'display','mt')
-    txt(d,(360,546),'DILLI BAZAAR  •  MORNING SHIFT',21,CREAM,anchor='mt')
-    txt(d,(360,602),'2,180',100,WHITE,'display','mt')
-    txt(d,(360,709),'FINAL SCORE',24,CYAN,anchor='mt')
-    rounded(d,(76,772,644,862),22,'#24505A')
-    txt(d,(110,818),'DELIVERIES',23,CREAM,anchor='lm');txt(d,(609,818),'6 / 6',42,GOLD,anchor='rm')
-    txt(d,(110,903),'Delivery points',22,CREAM,anchor='lm');txt(d,(610,903),'1,080',26,WHITE,anchor='rm')
-    txt(d,(110,947),'Time bonus',22,CREAM,anchor='lm');txt(d,(610,947),'+900',26,WHITE,anchor='rm')
-    txt(d,(110,991),'Completion bonus',22,CREAM,anchor='lm');txt(d,(610,991),'+200',26,WHITE,anchor='rm')
-    rounded(d,(73,1040,647,1157),28,GOLD,CREAM,3)
-    txt(d,(360,1098),'PLAY AGAIN',48,INK,'display','mm')
+    im=Renderer(40.95).render();rect_tone(im,(0,0,W,H),INK,214);d=ImageDraw.Draw(im)
+    # A short radiant entrance settles into static rewards; replay never waits.
+    for i in range(18):
+        a=2*math.pi*i/18+.05
+        pts=[(360,235),(360+900*math.cos(a),235+900*math.sin(a)),(360+900*math.cos(a+.04),235+900*math.sin(a+.04))]
+        d.polygon(pts,fill='#30535A')
+    for i in range(76):
+        rng=random.Random(i+987);x=rng.randrange(20,W-20);y=(rng.randrange(-500,H)+int(t*90*(.65+rng.random())))%H
+        co=[GOLD,CYAN,CORAL,'#78C68E'][i%4]
+        if i%3==0:d.polygon([(x,y),(x+8,y+5),(x+2,y+14),(x-6,y+7)],fill=co)
+        else:d.rounded_rectangle((x,y,x+7,y+19),2,fill=co)
+    rounded(d,(33,217,687,1157),36,INK,'#A37939',4)
+    rounded(d,(45,228,675,1144),30,INK,'#FFE7A6',2)
+    # Completion trophy rather than claiming an uncalibrated medal rank.
+    cy=267;cx=360
+    d.polygon([(cx-45,cy+35),(cx-95,cy+99),(cx-42,cy+84),(cx-12,cy+125),(cx+4,cy+49)],fill=CORAL)
+    d.polygon([(cx+45,cy+35),(cx+95,cy+99),(cx+42,cy+84),(cx+12,cy+125),(cx-4,cy+49)],fill=CORAL)
+    d.ellipse((cx-89,cy-89,cx+89,cy+89),fill='#8B5622',outline=GOLD,width=5)
+    d.ellipse((cx-75,cy-75,cx+75,cy+75),fill='#F4B83D',outline=CREAM,width=4)
+    d.arc((cx-52,cy-44,cx-9,cy+13),55,310,fill=INK,width=7)
+    d.arc((cx+9,cy-44,cx+52,cy+13),230,505,fill=INK,width=7)
+    d.polygon([(cx-35,cy-47),(cx+35,cy-47),(cx+25,cy-9),(cx+10,cy+7),(cx+8,cy+29),(cx+28,cy+29),(cx+28,cy+42),(cx-28,cy+42),(cx-28,cy+29),(cx-8,cy+29),(cx-10,cy+7),(cx-25,cy-9)],fill=INK)
+    txt(d,(360,414),'SHIFT COMPLETE',57,GOLD,'display','mt')
+    txt(d,(360,484),'DILLI BAZAAR  •  MORNING SHIFT',21,CREAM,anchor='mt')
+    txt(d,(360,532),'2,180',93,WHITE,'display','mt')
+    txt(d,(360,630),'FINAL SCORE',22,CYAN,anchor='mt')
+    rounded(d,(78,675,642,753),22,'#24505A')
+    txt(d,(105,714),'DELIVERIES',22,CREAM,anchor='lm');txt(d,(615,714),'6 / 6',40,GOLD,anchor='rm')
+    for y,label,value in [(786,'Delivery points','1,080'),(826,'Time bonus','+900'),(866,'Completion bonus','+200')]:
+        txt(d,(110,y),label,22,CREAM,anchor='lm');txt(d,(610,y),value,25,WHITE,anchor='rm')
+    rounded(d,(80,904,640,982),20,'#0F4D56',GOLD,2)
+    txt(d,(218,928),'+21 COINS',29,GOLD,'display','mm')
+    txt(d,(218,957),'EARNED',15,CREAM,anchor='mm')
+    d.line((360,918,360,968),fill='#BD9C5B',width=2)
+    txt(d,(502,928),'+120 XP',29,GOLD,'display','mm')
+    txt(d,(502,957),'BASE XP',15,CREAM,anchor='mm')
+    rounded(d,(73,1021,647,1129),28,GOLD,CREAM,3)
+    txt(d,(360,1075),'PLAY AGAIN',48,INK,'display','mm')
     txt(d,(360,1201),'SCRIPTED GAMEPLAY CONCEPT',18,CREAM,anchor='mm')
     return im
 
@@ -706,7 +727,7 @@ def encoded_frame(i):
 
 def main():
     ap=argparse.ArgumentParser()
-    ap.add_argument('--output',type=Path,default=ROOT/'media/gameplay-concept/Akhbarwala_Mobile_Gameplay_Concept.mp4')
+    ap.add_argument('--output',type=Path,default=ROOT/'media/gameplay-concept/Khabarwala_Mobile_Gameplay_Concept_Web.mp4')
     ap.add_argument('--audio',type=Path)
     ap.add_argument('--preview',type=Path)
     ap.add_argument('--workers',type=int,default=min(9,os.cpu_count() or 4))
@@ -719,8 +740,8 @@ def main():
     args.output.parent.mkdir(parents=True,exist_ok=True)
     cmd=['ffmpeg','-hide_banner','-loglevel','error','-y','-f','image2pipe','-vcodec','mjpeg','-framerate',str(FPS),'-i','pipe:0']
     if args.audio:cmd+=['-i',str(args.audio)]
-    cmd+=['-c:v','libx264','-preset','medium','-crf','25','-pix_fmt','yuv420p','-r',str(FPS),'-movflags','+faststart']
-    if args.audio:cmd+=['-c:a','aac','-b:a','160k','-af','volume=1.40,afade=t=out:st=46.8:d=1.2','-t',str(DURATION)]
+    cmd+=['-c:v','libx264','-preset','medium','-crf','28','-pix_fmt','yuv420p','-r',str(FPS),'-movflags','+faststart']
+    if args.audio:cmd+=['-c:a','aac','-b:a','160k','-t',str(DURATION)]
     else:cmd+=['-an']
     cmd+=[str(args.output)]
     start=time.time()

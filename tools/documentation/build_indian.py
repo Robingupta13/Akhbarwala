@@ -13,7 +13,7 @@ from reportlab.lib.utils import ImageReader
 from PIL import Image
 import json
 from io import BytesIO
-F=os.environ.get('AKHBARWALA_FONTS', 'fonts')
+F=os.environ.get('KHABARWALA_FONTS', 'fonts')
 for n,p in [('DM',f'{F}/dm-sans/DMSans_400Regular.ttf'),('DM-B',f'{F}/dm-sans/DMSans_700Bold.ttf'),('DM-I',f'{F}/dm-sans/DMSans_400Regular_Italic.ttf'),('Barlow',f'{F}/barlow-condensed/BarlowCondensed_700Bold.ttf'),('Mono',f'{F}/dm-mono/DMMono_400Regular.ttf')]:
     pdfmetrics.registerFont(TTFont(n,p))
 W,H=A4
@@ -207,7 +207,7 @@ def mini_graph(c,x,y,w,h):
         circ(c,x+xx*w,y+yy*h,5,AMBER if i==0 else TEAL);tx(c,x+xx*w,y+yy*h-2,str(i+1),5,white,'DM-B','center')
 def frame(c,title):
     rect(c,7,5,501,176,DARK,r=9);rect(c,13,11,489,164,'#F6F4E8',r=6);rect(c,13,151,489,24,TEAL,r=5)
-    tx(c,25,159,title,11,white,'DM-B');tx(c,489,160,'PEDAL & PARCEL',8,'#C1ECE7','DM-B','right')
+    tx(c,25,159,title,11,white,'DM-B');tx(c,489,160,'KHABARWALA',8,'#C1ECE7','DM-B','right')
 def btn(c,x,y,w,h,s,active=False):
     rect(c,x,y,w,h,TEAL if active else '#E1EBE5',LINE if not active else None,r=4)
     tx(c,x+8,y+h/2-3,s,8,white if active else INK,'DM-B')
@@ -223,7 +223,7 @@ def ui(c,k):
         return
     frame(c,{'mainmenu':'TITLE / MAIN MENU','select':'DISTRICTS & CONTRACTS','loadout':'SHIFT BRIEFING','pause':'PAUSED / SETTINGS','results':'SHIFT RESULTS','tutorial':'TRAINING YARD'}.get(k,'MENU'))
     if k=='mainmenu':
-        place_art(c,1,25,20,229,120);rect(c,25,20,229,38,DARK);tx(c,35,40,'PEDAL & PARCEL',18,white,'Barlow');tx(c,35,27,'GALI DASH',9,AMBER,'DM-B')
+        place_art(c,1,25,20,229,120);rect(c,25,20,229,38,DARK);tx(c,35,40,'KHABARWALA',18,white,'Barlow');tx(c,35,27,'KHABARWALA',9,AMBER,'DM-B')
         for i,l in enumerate(['Continue','Districts','Daily Seed','Practice','Settings','Credits / Quit']):btn(c,273,124-i*17,208,14,l,i==0)
     elif k=='select':
         for i,l in enumerate(['Dilli Bazaar','Pink City Lanes','Ghat Quarter','Pete Market','Lantern Chowk']):btn(c,25,123-i*22,116,18,l,i==0)
@@ -373,14 +373,14 @@ def measure(text,w,fs,ld):
     p=Paragraph(escape(text),ParagraphStyle('p',fontName='DM',fontSize=fs,leading=ld));return p.wrap(w,1000)[1]
 def footer(c,num,total,doc):
     line(c,39,40,W-39,40,LINE,.7)
-    tx(c,39,25,'PEDAL & PARCEL  /  '+doc+'  /  V1.1  /  CONCEPT',8,MUTED,'DM-B')
+    tx(c,39,25,'KHABARWALA  /  '+doc+'  /  V1.1  /  CONCEPT',8,MUTED,'DM-B')
     tx(c,W-39,25,f'{num:02d} / {total:02d}',8,MUTED,'Mono','right')
 def cover(c,tech,total):
     rect(c,0,0,W,H,DARK)
-    rect(c,40,H-83,150,20,AMBER,r=4);tx(c,49,H-76,'GALI DASH  /  INDIA EDITION',8,INK,'DM-B')
-    tx(c,40,H-160,'PEDAL',76,white,'Barlow');tx(c,40,H-228,'& PARCEL',76,AQUA,'Barlow')
+    rect(c,40,H-83,150,20,AMBER,r=4);tx(c,49,H-76,'KHABARWALA  /  INDIA EDITION',8,INK,'DM-B')
+    c.drawImage('media/branding/Khabarwala_Wordmark.png',40,H-247,width=407,height=159,mask='auto')
     tx(c,41,H-271,'TECHNICAL ARCHITECTURE' if tech else 'GAME DESIGN DOCUMENT',24,white,'Barlow')
-    tx(c,41,H-295,'Engine-independent specification | Gali Dash' if tech else 'A joyful Indian old-town courier adventure',13,'#C5DFDC','DM')
+    tx(c,41,H-295,'Engine-independent specification | Khabarwala' if tech else 'A joyful Indian old-town courier adventure',13,'#C5DFDC','DM')
     if tech:
         c.saveState();c.translate(40,310);c.scale((W-80)/515,220/186);display(c,'arch');c.restoreState()
     else:place_art(c,16,40,310,W-80,220)
@@ -465,7 +465,7 @@ def art_page(c,i,p,total):
         if th>h-38.1:print('OVERFLOW',i,heading,th,h)
     footer(c,i+3,total,'GDD');c.showPage()
 def make(data,path,tech=False):
-    total=len(data)+2;c=canvas.Canvas(path,pagesize=A4,pageCompression=1);c.setTitle('Pedal & Parcel: Gali Dash – '+('Engine-Independent Technical Architecture' if tech else 'Game Design Document'));c.setAuthor('Original concept specification');c.setSubject('Original bicycle courier arcade concept')
+    total=len(data)+2;c=canvas.Canvas(path,pagesize=A4,pageCompression=1);c.setTitle('खबरवाला (Khabarwala) – '+('Engine-Independent Technical Architecture' if tech else 'Game Design Document'));c.setAuthor('Original concept specification');c.setSubject('Original bicycle courier arcade concept')
     cover(c,tech,total);toc(c,data,tech,total)
     for i,p in enumerate(data):
         c.bookmarkPage(f'sec{i}');c.addOutlineEntry(p[0],f'sec{i}',level=0,closed=False)
@@ -473,5 +473,5 @@ def make(data,path,tech=False):
         else:page(c,i,p,tech,total)
     c.save()
 if __name__=='__main__':
-    make(GDD,'tmp/pdfs/revised/Pedal_and_Parcel_Game_Design_Document.pdf')
-    make(TDD,'tmp/pdfs/revised/Pedal_and_Parcel_Engine_Independent_Technical_Architecture.pdf',True)
+    make(GDD,'tmp/pdfs/revised/Khabarwala_Game_Design_Document.pdf')
+    make(TDD,'tmp/pdfs/revised/Khabarwala_Engine_Independent_Technical_Architecture.pdf',True)
