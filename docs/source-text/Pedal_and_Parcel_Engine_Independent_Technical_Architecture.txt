@@ -1,0 +1,1629 @@
+  GALI DASH / INDIA EDITION
+
+
+
+
+PEDAL
+& PARCEL
+TECHNICAL ARCHITECTURE
+Engine-independent mobile + PC web architecture
+
+
+
+           PRESENTATION                                                                        UI, world visuals, FX
+
+
+
+           APPLICATION                                                                       Flow + orchestration
+
+
+
+           DOMAIN                                                                             Rules + transactions
+
+
+
+           ADAPTERS                                                                  Input, physics, world, storage
+
+
+
+
+DESIGN BRIEF
+
+A playful Indian old-town arcade courier for mobile and PC web. Press PLAY once to
+auto-ride, shift Left / Right and tap Deliver. No login, manual throttle, required tutorial or
+pre-run setup.
+
+
+
+
+VERSION 1.2                                                                                                     31 DEC 2026
+
+30 PAGES • ENGINE-NEUTRAL SYSTEM DESIGN
+
+
+Prepared as a production planning baseline; values require playtest and profiling.
+CONTENTS
+Technical architecture / engine independent
+
+
+01    Technical overview & architecture          3    15    Save system & progression                  17
+
+
+
+02    Project layout & dependencies              4    16    Art pipeline & toon shader integration 18
+
+
+03    Bootstrap, scenes & lifetime               5    17    Audio, haptics & VFX                       19
+
+
+
+04    Game flow state machine                    6    18    Mobile web & PC performance budgets20
+
+
+05    Unified three-action input adapter         7    19    Testing strategy & acceptance              21
+
+
+
+06    Auto-ride lane motor & physics             8    20    Build, release & telemetry                 22
+
+
+
+07    Camera, visibility & rendering             9    21    Risks, decisions & implementation plan23
+
+
+08    Contract data & validation                10    22    Portable interface contracts               24
+
+
+
+09    Auto-route & lane authoring               11    23    Simulation tick & event ordering           25
+
+
+
+10    Single-tap delivery transaction           12    24    Runtime data examples                      26
+
+
+
+11    Scoring, combo & rewards                  13    25    Event contracts & integration              27
+
+
+
+12    Hazards, NPCs & scheduling                14    26    Requirements traceability & quality        28
+                                                            gates
+
+13    Clock, checkpoint & recovery              15    27    Web runtime & responsive deployment29
+
+
+14    Responsive screen architecture            16    28    Quick-play sequence & UI acceptance 30
+
+
+
+
+  Reading note: version 1.2 defines engine-agnostic web delivery, three discrete ride intents, automatic
+  launch and responsive UI. Performance values are unmeasured design budgets.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                               02 / 30
+TECHNICAL ARCHITECTURE / 01
+
+
+
+Technical overview & architecture
+A portable architecture with strict gameplay ownership and thin engine adapters.
+
+
+
+
+           PRESENTATION                                                             UI, world visuals, FX
+
+
+
+           APPLICATION                                                            Flow + orchestration
+
+
+
+           DOMAIN                                                                  Rules + transactions
+
+
+
+           ADAPTERS                                                       Input, physics, world, storage
+
+
+
+
+Figure 01 | Runtime layers and communication boundaries.
+
+
+
+    Platform assumptions                                    Architecture
+  Engine-independent game architecture with                Presentation (browser DOM/canvas or
+  browser-first delivery: mobile web                       engine UI + world render) consumes
+  portrait/landscape and PC web landscape,                 immutable snapshots. Application owns
+  optional PC native adapter. Standard web                 QuickPlay, flow and run session
+  runtime can use JS/WASM with                             orchestration. Domain owns auto-route,
+  WebGL2-class rendering; WebGPU optional                  lanes, cargo, scoring, progression.
+  only after capability test. No account/install           Infrastructure ports abstract asset loading,
+  requirement. Reference targets mobile                    clock, input, physics, render, storage, audio
+  30fps and PC 60fps; confirm baseline                     and browser lifecycle; no specific engine
+  devices.                                                 concepts required.
+
+
+
+
+    Ownership                                               Constraints
+  QuickPlayCoordinator selects playable                    One Play activation -> one pending session
+  contract and validated default                           -> auto-enter ride when ready, no
+  cargo/module. RunSession owns                            confirmation/briefing/tutorial gate. Three
+  authoritative time/state; AutoRideMotor                  default gameplay intents
+  follows spline and lane slot; DeliveryService            (Left/Right/Deliver), optional two-button
+  validates one tap; HazardDirector owns                   assist. Offline-capable local data if cached;
+  schedules. UI commands never mutate                      initial URL may need network. No online
+  score, cargo or motor directly.                          services required for core loop.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                       03 / 30
+TECHNICAL ARCHITECTURE / 02
+
+
+
+Project layout & dependencies
+Keep assets, code and editor tooling isolated.
+
+
+
+
+    01                           02                              03                        04
+    DOMAIN                       APPLICATION                     ADAPTERS                  TOOLS
+
+    Pure rules                   Session services                Platform ports            Validation / tests
+
+
+
+
+                                A consistent sequence; each step has one clear owner.
+
+
+
+Figure 02 | Proposed project and assembly dependency topology.
+
+
+
+    Folder layout                                                  Modules / libraries
+  game/{core,features,presentation,infrastruct                    Domain has no engine dependencies;
+  ure,content,worlds,tools,tests}; feature                        Application references Domain;
+  folders: Bike, Delivery, Route, Hazard, Score,                  EngineAdapters implements portable
+  Progression, UI, Audio. content/{definitions,t                  interfaces; Presentation references
+  emplates,materials,meshes,textures,animati                      Application/adapter view interfaces;
+  on,lighting}. Resource bundles optional after                   AuthoringTools references data schema
+  profiling; local worlds first.                                  only; tests split unit + runtime integration. No
+                                                                  circular dependencies.
+
+
+
+
+    Packages & version control                                     Build configurations
+  Pin toolchain/compiler/engine version and                       Dev adds diagnostics; QA release-like web
+  dependency lockfile. Commit source,                             with lane/handoff fixtures; Release
+  content definitions, configuration and                          mobile/desktop web bundle with hashed
+  package manifests; ignore build caches,                         assets and capability-based rendering.
+  generated objects, logs and local outputs.                      Optional native PC build via adapter. Quality
+  Git LFS or equivalent for binary                                Auto/Low/High affects only visual detail,
+  textures/audio/meshes. CI checks                                never gameplay. Lock dependencies and
+  dependency drift.                                               validate asset manifest.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                           04 / 30
+TECHNICAL ARCHITECTURE / 03
+
+
+
+Bootstrap, scenes & lifetime
+Only the composition root constructs cross-scene services.
+
+
+
+
+     01                      02                        03                   04                  05
+     BOOT                    FRONTEND                  LOAD WORLD           RUN                 UNLOAD
+
+     Services                Menu                      Bind refs            Simulate            Dispose
+
+
+
+
+                                  A consistent sequence; each step has one clear owner.
+
+
+
+Figure 03 | Scene lifecycle and runtime composition.
+
+
+
+    World structure                                                 Initialization order
+  Bootstrap loads small WebShell (title UI,                        Bootstrap adapters, local settings/profile,
+  settings, manifest, lightweight hero).                           manifest/catalog validation and minimal UI.
+  Frontend hosts optional districts/settings.                      Prefetch first/next district when allowed.
+  District world streaming loads geometry,                         Play intent -> select default
+  routes, hazards and UI. GameplaySystems                          contract/module/cargo -> async
+  binds run session, auto motor, pad and HUD.                      load/validate world -> bind
+  Results overlay renders final snapshot.                          route/motor/hazards/session -> switch
+  Unload district bundles safely.                                  input context to Ride -> interactive and
+                                                                   clock start. No briefing/countdown state.
+
+
+
+
+    Lifetime contract                                               Fault handling
+  Initialize(context), BeginRun(), Freeze(),                       If required bundle or catalog invalid, show
+  Resume(), Shutdown(); disposal idempotent,                       Retry/Back with explicit reason, no false
+  cancellation/generation IDs reject stale                         success. Retry uses same QuickPlay intent
+  loads. Browser background and page hide                          and auto-enters on readiness. Double taps
+  freeze session; clear pending edges. Release                     collapse into one operation. If storage/audio
+  handles and pools before unloading;                              blocked, gracefully run without
+  persistent services store IDs not                                persistence/audio; never force
+  engine/DOM objects.                                              sign-in/install.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                       05 / 30
+TECHNICAL ARCHITECTURE / 04
+
+
+
+Game flow state machine
+Explicit transitions eliminate menu and restart race conditions.
+
+
+
+
+     01                              02                               03                       04
+     HOME                            LOAD / READY                     PLAYING                  RESULTS
+
+     One click                       Autostart                        Pause / recover          Replay direct
+
+
+
+
+                                    A consistent sequence; each step has one clear owner.
+
+
+
+Figure 04 | Application states, run states and allowed transitions.
+
+
+
+    States                                                              State invariants
+   Boot -> Home -> LoadingRun (skip visible                            Clock starts once on first playable tick. Only
+   loader if ready) -> Playing <-> Paused;                             Playing/Recovery advance clock; Paused
+   Playing -> Recovery -> Playing;                                     preserves prior state and input cleared.
+   Playing/Recovery -> Finalizing -> Results.                          Input Ride enabled Playing only; menu
+   Results primary QuickPlay repeats                                   contexts exclusive. Finalizing snapshots
+   loading/playing automatically. Optional                             once when all required complete or time
+   Districts/Settings pushed over Home/Pause.                          zero. No extra depot return or confirm.
+   No mandatory Briefing, Loadout or
+   Countdown.
+
+
+
+
+    Transition authority                                                Browser edge cases
+   QuickPlayCoordinator accepts                                        Visibility hidden, page hide or lost focus ->
+   Click/Touch/Enter one edge with                                     pause; resume explicitly to avoid
+   idempotency key and generation; sets                                unattended play. Resize/orientation reflows
+   Pending flag synchronously; auto-selects                            view, no state reset. Loading cancellation via
+   valid suggested contract and default                                Back invalidates generation; timeout ->
+   equipment; transition when                                          Retry/Back. Audio gesture failure remains
+   worldReady=true. FlowController validates                           muted. Results duplication ignored.
+   adjacency, queues transitions at safe frame
+   boundary; no nested double starts.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                            06 / 30
+TECHNICAL ARCHITECTURE / 05
+
+
+
+Unified three-action input adapter
+Mobile touch and PC keyboard converge to the same three discrete gameplay intents.
+
+
+
+
+     01                             02                             03                      04
+     TOUCH / KEYS                   EDGE BUFFER                    RIDE INTENTS            DOMAIN
+
+     Buttons / A D Space            No repeat                      L / R / Deliver         Lane + handoff
+
+
+
+
+                                   A consistent sequence; each step has one clear owner.
+
+
+
+Figure 05 | Pointer/keyboard/gamepad signals normalize to Left, Right, Deliver.
+
+
+
+    Action map                                                        Touch / keyboard normalization
+  Ride: ShiftLeft(edge), ShiftRight(edge),                          On each pointer-down or non-repeat
+  Deliver(edge). Utility Pause(edge) is                             keydown buffer Intent
+  separate UI command. PC: A/D or arrows and                        {kind,seq,captureTime,pointerId?}. Button
+  Space; mobile: three actual on-screen                             pressed visual state on down; release clears
+  buttons; controller optional D-pad/X or                           state, no gameplay repeat. Prevent
+  equivalent. Menu context: focus navigation,                       scrolling/Space page jump only while ride
+  Submit, Cancel, pointer. No                                       active and input target game.
+  pedal/brake/analog steer/bell/route map.                          Pointercancel/lost capture releases visual
+                                                                    and clears unconsumed edges. No gesture
+                                                                    or hold requirement.
+
+
+
+
+    Deterministic conflict rules                                      Device and tests
+  In same tick opposing shifts cancel;                              Track input mode; update UI hints.
+  repeated keydown ignored; one next shift                          Resize/reflow does not change intents. Clear
+  can queue while lane transition active.                           held/pending edges on
+  Deliver independent edge, dedup by seq,                           blur/pause/orientation gesture cancel. Tests:
+  accepted only with stable eligible lane/no                        tap left, right, space; two-finger
+  hard hit. Optional auto-deliver assist                            simultaneous; press-repeat; touch
+  generated by domain at valid center, no                           cancellation; keyboard focus; no accidental
+  physical Deliver control. Pause wins over ride                    browser scroll; assist with two controls.
+  intents.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                       07 / 30
+TECHNICAL ARCHITECTURE / 06
+
+
+
+Auto-ride lane motor & physics
+No throttle or steering axis; deterministic route follow and safe lateral slot transitions.
+
+
+
+      AUTHOR ROUTE + LANE SLOTS
+
+
+                                                            R                              PAD
+
+
+
+
+                                      C                                                              AUTO
+                                                                                                    CONTINUE
+
+
+
+                    L
+
+
+                              Automatic route travel → left/right shifts → matching lane delivery
+
+Figure 06 | Auto-forward progress along spline and three lateral lane slots.
+
+
+
+    Motor state                                                       Automatic speed
+   Route sample by arc-length s -> center P(s),                      Target speed min(module max,
+   tangent T(s), lateral N(s), legal lane set. State                 curve/grade/grip limit, approach pad cap,
+   {routeId,s,laneCurrent,laneTarget,laneProgre                      crossing limit, hazard safety cap). v
+   ss,v}; fixed 50 Hz. Desired pose =                                approaches target with bounded
+   P(s)+N(s)*offset(lane) interpolated via                           accel/decel (4/8 m/s² initial); s += v*dt.
+   smoothstep across ~0.32 s for shift. Bike                         Cruise ~5 m/s, max 8, fragile pad cap 3.5.
+   visual lean from lane interpolation derivative;                   Red crossing no safe lane -> target 0 before
+   collider stays upright.                                           stop line; resume automatically when clear.
+
+
+
+
+    Lane shift validity                                               Collision response
+   Tap delta ±1 only legal neighboring slot and                      Sweep capsule from prior pose to next,
+   swept clearance; reject if at boundary or                         classify soft/hard by collider and actual
+   blocked. One queued next shift max. Narrow                        normal speed. Soft slowdown; hard event
+   segments preview/merge via authored                               immunity/collision recovery as before,
+   transition with required path and no forced                       disarm delivery. Keep no manual speed
+   collision. Auto-follow junction direction and                     decision. If ground/path unavailable, safe
+   loop spline; no steering angle or reverse.                        checkpoint fallback. Use adapter collision
+                                                                     tests with tolerances.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                          08 / 30
+TECHNICAL ARCHITECTURE / 07
+
+
+
+Camera, visibility & rendering
+Stable framing and occlusion rules preserve playability.
+
+
+
+
+                                                                               LOOK-AHEAD
+                                                   2                           2–5 m
+
+
+
+                                                                               ORTHOGRAPHIC
+                                                                               9.5 m
+
+
+
+                                                                               CAMERA ANGLES
+                                                                               55° / 35°
+
+
+
+Figure 07 | Camera target, damping, look-ahead and occlusion ray.
+
+
+
+    Camera rig                                                       Occlusion management
+  Follow anchor P(s)+T(s)*lookahead (2-5m).                         Sphere sweep camera-to-rider and forward
+  Portrait camera centered along tangent                            preview anchors against Occluder layer;
+  about 50-55° down; landscape 55°                                  fade tagged meshes using per-instance
+  down/30° diagonal. Use orthographic or                            material properties or shader dither. Restore
+  perspective framing chosen by test; ensure                        after clear using hysteresis 0.15 s; no
+  all legal lanes and 12+ m anticipation visible.                   instantiated materials. Never fade barriers or
+  Adapter provides safe-area aspect, dynamic                        active pad/rule markers.
+  FOV and smooth rotation. Snap only on
+  recovery warp.
+
+
+
+
+    Visual feedback                                                  Render budgets
+  Visual lane lean from lateral interpolation,                      Forward or deferred renderer with baked
+  pedal/wheel angle from traveled distance,                         lighting/light probes, limited shadow
+  speed blend normalized. No camera snaps at                        cascades, bounded dynamic shadows; GPU
+  aspect change; interpolate framing and fade                       instancing/static batching for modular
+  scenery. Reduced-motion cuts shake.                               props. Target <250 draw calls and <1.0M
+  Camera presentation independent of                                visible triangles in baseline scene; verify with
+  simulation; mobile portrait retains lane                          GPU capture and engine profiler. Quality
+  visibility.                                                       lowers shadows, foliage, particles, not
+                                                                    gameplay visibility.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                          09 / 30
+TECHNICAL ARCHITECTURE / 08
+
+
+
+Contract data & validation
+Authoring assets become immutable runtime specifications.
+
+
+
+
+     01                              02                          03                         04
+     CATALOG                         CONTRACT                    STOP + CARGO               VALIDATE
+
+     District IDs                    Mode / seed                 Pad / parcel               Reachability
+
+
+
+
+                                    A consistent sequence; each step has one clear owner.
+
+
+
+Figure 08 | Definition relationships and object IDs.
+
+
+
+    Definitions                                                     Module & tuning definitions
+   ContractDef {id,districtId,mode,durationSec,                   BikeModuleDef {id,slotCapacity,maxSpeedM
+   seed,minRequired,thresholds,routeId,stopRef                    ps,cruiseMps,accelMps2,brakeMps2,laneShif
+   s,defaultModuleId,deadlinePolicy}; StopDef {                   tSec}; ParcelTypeDef {id,slotCost,basePoints
+   id,routeArcRange,targetLane,radius,type,req                    ,maxHandoffSpeed,icon}; HazardDef {id,type,
+   uired,deadline?,basePoints,autoSpeedCap};                      colliderClass,pathId,telegraphSec,cycle,spee
+   RouteDef {spline/arc                                           d,cooldown}; ScoringProfile {medal
+   samples,legalLaneSets,merge                                    thresholds,rewards,caps}.
+   windows,loop,checkpoints}; DistrictDef
+   {id,worldKey,bundleKey,routeIds,hazards}.
+
+
+
+
+    Validation rules                                                Editor workflow
+   Unique stable IDs and references; valid route                  Validate records on import/CLI validate-all
+   samples and legal target lanes; reachable                      with clickable issue IDs in authoring tools.
+   sequence and safe lane transitions; ready                      Bake spline arc samples, lane masks, stop
+   window around 1.2 s at speed cap;                              corridors and checkpoints. At runtime copy
+   auto-default module fits all required cargo;                   immutable definitions and reject invalid
+   deadline<duration, minRequired<=count,                         contract before session start; automatically
+   ordered thresholds. No required user                           choose default cargo/module, no user
+   loadout. Every route starts on safe 5 s                        confirmation.
+   section.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                      10 / 30
+TECHNICAL ARCHITECTURE / 09
+
+
+
+Auto-route & lane authoring
+A fixed route circuit removes route decisions from the three-button MVP.
+
+
+
+      AUTHOR ROUTE + LANE SLOTS
+
+
+                                                            R                              PAD
+
+
+
+
+                                      C                                                               AUTO
+                                                                                                     CONTINUE
+
+
+
+                    L
+
+
+                              Automatic route travel → left/right shifts → matching lane delivery
+
+Figure 09 | Authored spline with left/center/right slots, pad lanes and automatic loop.
+
+
+
+    Route model                                                       Lane and stop placement
+   RouteDef spline with sampled arc length s,                        Three slots when width allows; narrow bits
+   tangent/normal, lane offsets, legal lane                          carry merge schedule and preview. Stop
+   masks, curve speed cap, checkpoints, pad                          corridor has start/end arc length, target lane,
+   corridors and crossing stop lines. Route                          speed cap, stop ID and priority. Validate no
+   loops automatically at end if unfinished.                         unavoidable gap: sample coverage, lane
+   Junction direction encoded; no player path                        width/collider margins, allowed shift
+   overlay, branch menu or route control.                            durations, min spacing and all required stops
+                                                                     reachable.
+
+
+
+
+    Navigation state                                                  Offline content validator
+   RouteService exposes current s, lane, next                        Simulate path with legal lane graph per
+   incomplete stop, distance, active beacon                          segment and dynamic hazard schedules;
+   and loop count. Auto-select next reachable                        ensure at least one sequence reaches every
+   incomplete stop by traversal order; no                            required stop and safe start. Assert merging
+   manual stop cycling. World cues: cyan                             transitions; minimum reaction simulation.
+   arrow/pad, amber telegraph. Missed stop                           Validate no route contains required manual
+   revisitable on next lap until timeout.                            brake, turn choice or forced collision. Report
+                                                                     errors by stable route ID.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                           11 / 30
+TECHNICAL ARCHITECTURE / 10
+
+
+
+Single-tap delivery transaction
+Eligibility based on route position; exactly one completed parcel per accepted tap.
+
+
+
+
+     01                            02                             03                        04
+     ELIGIBLE                      TAP                            VALIDATE                  COMMIT
+
+     Lane + corridor               Input edge                     Collision guard           One score event
+
+
+
+
+                                  A consistent sequence; each step has one clear owner.
+
+
+
+Figure 10 | Pad approach -> tap -> atomic commit -> score, with no hold/release state.
+
+
+
+    Cargo and defaults                                              Eligibility / phase
+  QuickPlay chooses validated                                      At stable lane equal targetLane and s inside
+  defaultModuleId and loads required parcel                        [startS,endS], speed <=cap, loaded correct
+  units automatically. CargoInventory                              unit, not completed, no recovery:
+  immutable unit IDs/type/stop/status.                             ready=true. phase=(s-startS)/(endS-startS),
+  Optional parcels fit capacity when allowed;                      clamped 0..1. Auto-speed shapes corridor
+  no UI management. Match next                                     duration ~1.2 s. Valid tap anywhere phase
+  completed-false target stop via lane and                         0..1; perfect [0.375,0.625]. Button ready
+  corridor; no manual inventory selection.                         cyan, perfect gold rim.
+
+
+
+
+    Atomic commit                                                   Exit and assist tests
+  On Deliver edge (or assist at phase center),                     Passing required stop without completion
+  revalidate session Playing, lane, corridor,                      emits MissedStop once per pass and clears
+  speed, cargo and no hard collision.                              streak. Assisted auto-delivery emits one
+  Idempotency key (runId,stopId,seq):                              synthetic intent at midpoint if still eligible;
+  consume one unit, mark completion,                               optional wider perfect band. Unit test
+  calculate score, publish event once. 0.35 s                      boundary phase, wrong lane, duplicate
+  cooldown. Invalid/early tap reject reason no                     sequence, pause, hard-hit priority, auto pass
+  score/cargo mutation; no combo penalty.                          and replay.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                         12 / 30
+TECHNICAL ARCHITECTURE / 11
+
+
+
+Scoring, combo & rewards
+Deterministic calculations with idempotent results.
+
+
+
+
+     01                               02                          03                         04
+     DELIVERY                         MULTIPLY                    ADD BONUSES                RESULT
+
+     base + streak                    integer floor               precision/time             UUID + medal
+
+
+
+
+                                     A consistent sequence; each step has one clear owner.
+
+
+
+Figure 11 | Score calculation tree and result transaction.
+
+
+
+    Score function                                                   End calculation
+   floor(base*(4+min(streak,4))/4)+(perfect?50                     final=max(0,deliveries+15*min(60,max(0,floo
+   :0)+(priorityOnTime?30:0). Capture streak                       r(secondsRemaining)))+(noHardHit?300:0)+
+   before increment. Reset on hard collision,                      (allRequired?200:0)). Finish immediately
+   expired priority or missed required stop on                     when all required delivered or at timer zero.
+   exit. Invalid/early tap does not reset.                         Medal eligible if contract minimum (>=60%
+   DeliveryCommitted owns quality and time.                        required) achieved, plus thresholds; gold all
+   No duplicate score.                                             required and <=1 hard collision. No depot
+                                                                   finish condition.
+
+
+
+
+    Rewards                                                          QA boundaries
+   XP = 20*required + 10*optional +                                Score 230 for
+   medalBonus (0/50/100/150). Coins =                              standard/streak2/perfect/on-time, capped
+   min(floor(final/100), incomplete?10:50).                        streak, time floor and completion gates. All
+   Result event contains UUID runId, contractId,                   delivered -> final instantly; timeout with
+   seed, score, medal, stats, mode, assist flags.                  minimum can medal, below minimum none.
+   ProfileStore stores last processed result IDs                   Gold with two hard hits capped if silver
+   to prevent duplicate reward.                                    qualifies. Early tap no streak reset; missed
+                                                                   pass reset. Duplicate result UUID no extra
+                                                                   reward.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                       13 / 30
+TECHNICAL ARCHITECTURE / 12
+
+
+
+Hazards, NPCs & scheduling
+Authored schedules and safe gaps, not random unavoidable collisions.
+
+
+
+
+     01                               02                          03                         04
+     IDLE                             TELEGRAPH                   ACTIVE                     COOLDOWN
+
+     Check safety                     Warn >1 s                   Move / gate                Return / repeat
+
+
+
+
+                                     A consistent sequence; each step has one clear owner.
+
+
+
+Figure 12 | Hazard state timeline and collision routing.
+
+
+
+    Scheduling                                                       NPC movement
+   HazardDirector creates deterministic                            Spline/waypoint runner with speed, wait,
+   per-run RNG from contract seed (separate                        state; optional local separation via simple
+   streams for cosmetic and gameplay). Hazard                      overlap. Avoid general-purpose navigation
+   states Idle -> Telegraph -> Active ->                           mesh overhead for predictable lanes.
+   Cooldown -> Idle. Schedule time uses run                        Pedestrians stop at crossing signal, service
+   clock; pause freezes. No random chosen                          carts wait at endpoints. Use object pooling
+   engine global state for gameplay.                               for respawn/ambient NPCs.
+
+
+
+
+    Fairness checks                                                  Collision pipeline
+   Before activation/spawn: at least 8 m                           Collider tags Soft/Hard/NonCollision. Motor
+   forward notice, validate one safe reachable                     sweeps longitudinal/lateral poses,
+   neighboring lane or automatic pre-crossing                      dedupes/sorts contacts; one hard event per
+   wait. Never spawn inside safety corridor.                       immunity. Hard event overrides Deliver on
+   Crossings stop motor safely if none open.                       same tick and clears pending lane transition
+   Gates stay open while occupied. Authoring                       as appropriate. Recovery auto-resumes
+   simulation verifies lane transitions and no                     path; no steer or brake input.
+   unavoidable contact.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                          14 / 30
+TECHNICAL ARCHITECTURE / 13
+
+
+
+Clock, checkpoint & recovery
+A consistent simulation clock with recoverable failures.
+
+
+
+
+     01                              02                              03                         04
+     HARD HIT                        PIP -1                          RECOVER                    RESUME
+
+     Deduplicate                     Combo reset                     Warp if zero               Immune window
+
+
+
+
+                                    A consistent sequence; each step has one clear owner.
+
+
+
+Figure 13 | Timer ownership, stability reducer, checkpoint relocation.
+
+
+
+    Clock abstraction                                                     Stability handling
+   IClock monotonic delta; fixed ticks advance                           3 pips; hard contact reduces 1, clears
+   only Playing/Recovery; starts on first                                combo/pending delivery, sets immunity 1.1 s
+   interactive frame, not loading.                                       and Recovery. Motor slows/disables lane
+   Background/blur/paused freeze. Auto wait at                           change while recovering then resumes
+   crossing counts run time; load does not.                              auto-route. At zero checkpoint relocation
+   Timer expiry wins safely before delivery at                           safe pose, pips 1 and 12 s penalty; keep
+   terminal tick. UI ceil(remaining). Tests                              completed cargo/score.
+   injected clock.
+
+
+
+
+    Checkpoint policy                                                     Test cases
+   Track activated checkpoint IDs; when pips                             Collision at pips1; checkpoint obstructed ->
+   reach 0 choose nearest activated                                      alternate safe pose; timer expires mid
+   checkpoint by route distance, fallback                                recovery; double collision same tick; pause
+   depot. Relocate to safe spawn pose, clear                             during recovery; repair patch only at depot
+   velocity, snap camera, set pips=1, add 12                             once; reset on retry; restore no completed
+   seconds elapsed. Completed                                            stop. Check no negative remaining or
+   stops/inventory/score persist. Run may                                stability.
+   finish if penalty expires timer.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                            15 / 30
+TECHNICAL ARCHITECTURE / 14
+
+
+
+Responsive screen architecture
+One-click Play, original bazaar UI and three responsive controls.
+
+
+
+
+     01                            02                            03                       04
+     HOME                          QUICK PLAY                    RUN HUD                  RESULTS
+
+     Optional tabs                 No setup                      3 ride inputs            Replay direct
+
+
+
+
+                                  A consistent sequence; each step has one clear owner.
+
+
+
+Figure 14 | One-click screen state, responsive layout and immutable HUD snapshot.
+
+
+
+    Screen contracts                                               Responsive presentation
+  HomeVM: PlayEnabled, suggested route,                           DOM overlay or engine UI adapter uses input
+  optional Districts/Settings. LoadingVM:                         mode + CSS viewport safe insets and layout
+  actual progress/indeterminate and failure                       breakpoints. Portrait phone: left/right thumb
+  Retry/Back. HudVM: parcelsDone/required,                        cluster, separate Deliver bottom-right; PC:
+  remaining, score, multiplier, pips,                             compact keycaps, keyboard and pointer
+  deliverReady/perfect, hint, paused. PauseVM                     menu. Landscape mobile maintains touch.
+  Resume/Restart/Home/Settings. ResultsVM:                        Render scale independent of CSS UI targets.
+  score, delivered, medal, PlayAgain target. No                   Three ride commands only.
+  briefing/loadout VM.
+
+
+
+
+    One-click launch                                               Accessibility and UX tests
+  UI submits QuickPlay once; pending latch                        Focus order and enter/escape; buttons real
+  disables Play, dispatches coordinator. Ready                    accessible names; 44 CSS px menu/56
+  -> enter ride automatically; cold -> loader                     gameplay targets; 12 px gaps; color and icon
+  auto completes. First playable tick starts                      states; reduced motion. No horizontal scroll
+  timer. Home/settings/districts optional;                        or hidden overlay on 360×800, 740×360,
+  district Play selects and launches directly.                    1280×720. Browser background pause,
+  Results main action same path.                                  orientation reflow, pointercancel and
+                                                                  one-click cold/warm tests.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                     16 / 30
+TECHNICAL ARCHITECTURE / 15
+
+
+
+Save system & progression
+Versioned local JSON with crash-safe writes.
+
+
+
+
+     01                             02                             03                       04
+     RESULT                         DTO                            TEMP + CHECK             ATOMIC SAVE
+
+     UUID                           Version/revision               Validate parse           Primary + backup
+
+
+
+
+                                   A consistent sequence; each step has one clear owner.
+
+
+
+Figure 15 | Profile persistence, temporary write, backup and recovery.
+
+
+
+    Schema                                                               Write protocol
+  ProfileSave {schemaVersion,profileId,revisio                      Browser IFileStore adapter: IndexedDB
+  n,bestMedalsByContract,bestScoreByMode,                           transaction or equivalent durable local
+  unlockedCosmetics,equippedCosmetics,xp,                           storage; local key fallback for small
+  coins,seenHintIds,lastPlayableContractId,pro                      profile/settings if supported. Validate
+  cessedRunIds}; no active run save. Settings                       schema/checksum (corruption only);
+  separate: audio, quality, reduced motion,                         preserve prior good revision/backup. Native
+  autoDeliverAssist, input bindings, control                        adapter may use atomic temp/replace. If
+  side. Profile auto-created locally, no login.                     blocked/quota fails, allow session and visibly
+                                                                    notify save unavailable; no play gate.
+
+
+
+
+    Progression logic                                                    Migration & QA
+  Compute district gate from authoritative                          Migrate version N to N+1 with pure functions
+  medal records, not redundant unlock flags.                        and fixtures, keep backup before migration.
+  Update best medal and score only on                               Reject unsupported newer version, do not
+  qualified result; separate                                        overwrite. Test crash between temp
+  standard/relaxed/assist board keys. Process                       write/replace, invalid JSON, duplicate UUID,
+  result ID once; cap recent IDs to reasonable                      permission error, disk full and old schema.
+  bound and commit before enabling result                           Saving failure offers Retry/Continue without
+  actions.                                                          save.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                          17 / 30
+TECHNICAL ARCHITECTURE / 16
+
+
+
+Art pipeline & toon shader integration
+A portable cartoon-rendering specification for vibrant Indian old-town modular assets.
+
+
+
+
+     01                             02                             03                      04
+     DCC SOURCE                     EXPORT                         IMPORT                  WORLD
+
+     Scale/pivot                    glTF or FBX                    LOD/material            Entity template
+
+
+
+
+                                   A consistent sequence; each step has one clear owner.
+
+
+
+Figure 16 | DCC export, import preset, entity template assembly and validation.
+
+
+
+    3D conventions                                                   Engine-independent toon shading
+  Canonical meter scale, Y-up, bicycle forward                      Material model separates base albedo,
+  +Z; adapters convert axes. DCC exports glTF                       shadow tint, ramp texture or smoothstep,
+  or FBX with transformations applied,                              rim amount, roughness, AO and optional
+  mesh/LOD groups, simplified collision and                         emissive. Diffuse uses broad
+  stable asset IDs. Modular old-town bays,                          two/three-band gradient softened by a
+  roofs, shutters, arched façades, awnings and                      ramp; ambient contributes readable cool
+  shop props use snap-grid and ground                               shadows. Specular restricted to
+  pivots.                                                           metal/glazed details. Optional rim accent, no
+                                                                    hard requirement for outlines. Store shader
+                                                                    parameters in portable material definitions.
+
+
+
+
+    Animation and look                                               Production and QA
+  Bike visual separate from collider; animation                     Shared 1K/2K atlases/trim sheets, palette
+  graph speed, steer, handoff, recovery and                         variants and instancing/LOD. Browser-ready
+  success. Wheel/crank from distance, lean                          texture compression supported per
+  from steer; constraints keep hands/feet                           capability; fallback lower-res atlas. Keep
+  placed. Customers wave/accept on                                  memory and download bounded. Validate
+  committed events. Background steam,                               collider classes, pad anchor/lane, shader
+  banners and cook gestures are cosmetic,                           ramp, rig/root motion, asset origin/license.
+  pooled, and never authoritative.                                  Noon/dusk and low-tier contrast tests.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                        18 / 30
+TECHNICAL ARCHITECTURE / 17
+
+
+
+Audio, haptics & VFX
+Event-driven sensory feedback with explicit pooling.
+
+
+
+
+    01                            02                            03                       04
+    EVENT                         EFFECT MAP                    POOL                     PLAY
+
+    Committed                     Audio/VFX/haptic              Borrow                   Return on expiry
+
+
+
+
+                                 A consistent sequence; each step has one clear owner.
+
+
+
+Figure 17 | Committed gameplay events mapped to effects, audio and haptics.
+
+
+
+    Audio routing                                                 VFX mapping
+  Mixer buses                                                    DeliveryCommitted -> cyan ring, floating
+  Master/Music/SFX/UI/Ambience; original                         points, vendor wave and parcel sparkle;
+  menu/run/last20s/results loops. Web                            Rejected -> amber icon/click; HardCollision
+  adapter requests resume audio context in                       -> small dust and thud; PriorityLow -> pulse
+  initial Play click/tap; if blocked, remain                     and subtle beep. Cosmetic steam, awning
+  muted and optional sound button. Bounded                       and flag loops use separate budget. FX never
+  spatial sounds for bicycle bell (automatic),                   determines score/contact/state.
+  chai kettle, market murmur and cart warning.
+
+
+
+
+    Pooling                                                       Accessibility
+  Warm pools: 12 rings, 12 point toasts, 16 dust                 Reduced motion eliminates shake and large
+  bursts, 8 icons, bounded ambient FX. Return                    particles; disable vibration independently.
+  by lifetime or shutdown. Cap voices and                        Visual equivalent for all audio/haptic cues.
+  particle emitters; drop decorative FX first                    Mix volume logarithmically with zero as
+  during performance pressure. Optional brief                    mute. Test at zero volume, colorblind palette
+  haptic patterns for success or hit.                            and reduced FX; ambient props never
+                                                                 occlude active pad.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                       19 / 30
+TECHNICAL ARCHITECTURE / 18
+
+
+
+Mobile web & PC performance budgets
+Fast first playable run and responsive UI on two distinct reference tiers.
+
+
+
+
+     01                            02                            03                        04
+     SHELL                         PREFETCH                      PLAY                      RENDER
+
+     Lightweight                   District bundle               Cold/warm                 30 / 60 fps
+
+
+
+
+                                  A consistent sequence; each step has one clear owner.
+
+
+
+Figure 18 | Web shell and bundle warm-up, mobile 30fps and PC 60fps target tiers.
+
+
+
+    Initial targets                                                 Startup budget
+  Mobile web baseline reference agreed                            Lightweight shell (HTML/CSS/runtime
+  Android/iOS phone: 30 fps p95 <=33.3 ms;                        bootstrap) aim <=1 MB compressed
+  desktop reference 1080p 60 fps p95 <=16.67                      excluding streamed district. First playable
+  ms. No assumed measured results. Fixed                          district target <=12 MB compressed with
+  gameplay 50 Hz independent of render FPS.                       progressive textures/resources; prefetch
+  Dynamic resolution/quality lowers                               while title visible if network/device permits.
+  decorative shadow/foliage/FX; no hazard                         Warm Play -> interactive p95 <=1.5s target;
+  removal or control/timer changes.                               cold time measured separately, show real
+                                                                  progress and auto-start.
+
+
+
+
+    Runtime memory and GPU                                          Test matrix
+  Mobile target peak <350 MB app resources                        Low/mid Android Chrome-class and iOS
+  where feasible; desktop <1.2 GB process                         Safari-class browsers, portrait 360×800 +
+  budget. Atlas/LOD and instancing, bounded                       landscape, PC Chrome/Edge/Firefox-class
+  voices, pooled NPC/FX, compressed texture                       keyboard/mouse; verify selected actual
+  capability, fewer shadows on low tier. Profile                  browser versions and devices before signoff.
+  visible camera lane geometry; avoid                             Test network slow/blocked, launch
+  per-frame allocations, batch UI changes.                        warm/cold, 10 replays, blur/resume and 180 s
+                                                                  run CPU/GPU/GC/p95.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                        20 / 30
+TECHNICAL ARCHITECTURE / 19
+
+
+
+Testing strategy & acceptance
+Automated domain tests plus scene, UI and playtest coverage.
+
+
+
+
+     01                            02                          03                         04
+     UNIT                          INTEGRATION                 PLAYTEST                   GATE
+
+     Pure rules                    World + lifecycle           UX + access                Release criteria
+
+
+
+
+                                  A consistent sequence; each step has one clear owner.
+
+
+
+Figure 19 | Test pyramid and release acceptance gates.
+
+
+
+    Unit tests                                                    Runtime integration tests
+  Pure rules: QuickPlay contract/default                        Browser-like world load, click/tap Play ->
+  module selection, idempotent launch, lane                     interactive without second input,
+  move validity and cancellation, auto-speed                    auto-motion first frame, left/right/Deliver
+  clamp, pad phase single-tap boundaries,                       edges, 2-button assist, collision, timeout/all
+  missed stop, score/medal/reward,                              required completion, pause/visibility/focus
+  time/finalization, save migration. Fake                       and orientation reflow. Retry/Play again, no
+  clock/input; no engine dependency.                            duplicate workers/events after ten launches.
+
+
+
+
+    QA & UX                                                       Acceptance gates
+  Manual matrix mobile portrait/landscape                       One Play activation starts interactive
+  touch, PC keyboard/mouse, device resize,                      session automatically under normal
+  orientation, safe insets, audio blocked, local                readiness; no required subsequent tap,
+  storage blocked, slow network, first-time                     briefing or countdown. <=3 default ride
+  and returning, no forced menu,                                controls, 2 assist. All required stops
+  focus/accessibility, reduced effects. Test                    reachable, no duplicate cargo/score. p95
+  multi-touch, repeat keys, pointercancel and                   mobile 33.3ms and PC 16.67ms goals on
+  browser Back.                                                 agreed baseline; actual measurement
+                                                                required.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                        21 / 30
+TECHNICAL ARCHITECTURE / 20
+
+
+
+Build, release & telemetry
+Reproducible builds and minimal privacy-sensitive data.
+
+
+
+
+     01                               02                          03                         04
+     VALIDATE                         TEST                        BUILD                      SMOKE
+
+     Catalog                          Domain + runtime            Pinned version             Publish artifact
+
+
+
+
+                                     A consistent sequence; each step has one clear owner.
+
+
+
+Figure 20 | CI pipeline and release artifacts.
+
+
+
+    CI pipeline                                                      Build settings
+   Locked checkout -> schema/route validator                       Web entry shell + versioned hashed bundles,
+   -> unit -> headless browser runtime                             manifest, cache strategy, asset compression
+   integration -> produce mobile/PC web build                      and capability detection. Serve over
+   -> test hosting/static served bundle ->                         supported secure origin; cache shell/district
+   smoke one-click launch, lane and delivery ->                    when appropriate, invalidate stale manifest
+   audit license/assets and publish artifact with                  coherently. No mandatory install/PWA
+   commit/version/test report. Optional native                     onboarding. Native PC optional via adapter.
+   PC output separate.                                             Release debug disabled.
+
+
+
+
+    Telemetry                                                        Distribution & compliance
+   MVP has local session debug summary only:                       Host game URL for mobile and PC; optional
+   contract, seed, duration, frame stats,                          native build separate. Responsive no-install
+   outcomes, failure codes. No third-party SDK                     landing and browser-supported audio/local
+   required. If analytics later approved, request                  storage fallbacks. Ship license notices,
+   consent, aggregate events, document                             accessibility/control guide, release notes
+   retention, avoid player names or precise                        and target browser/device matrix. Do not
+   location. Offline game works without service.                   reuse existing game interface/assets/music.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                           22 / 30
+TECHNICAL ARCHITECTURE / 21
+
+
+
+Risks, decisions & implementation plan
+Prioritize the vertical slice and prove uncertain mechanics early.
+
+
+
+
+     01                            02                             03                         04
+     W1–2                          W3–4                           W5–7                       W8–9
+
+     Core loop                     Vertical slice                 Content tools              QA & release
+
+
+
+
+                                  A consistent sequence; each step has one clear owner.
+
+
+
+Figure 21 | Development sequence, decision gates and technical risks.
+
+
+
+    Milestones                                                          Risk register
+  W1-2 browser shell and one-click                                 High: browser first load ->
+  coordinator, auto lane motor,                                    prefetch/cache/progressive bundles;
+  touch/keyboard intents, pad. W3-4                                portrait visibility -> lane-aware camera and
+  HUD/menu/result, art/score/save/perf                             phone mockups; touch scroll/cancel ->
+  vertical slice. W5-7 districts/TOON quality                      Pointer adapter tests; lane timing ->
+  tiers and browser testing. W8-9 polish,                          validated corridors and assist; frame latency
+  accessibility and deployment; estimates not                      -> quality tiers. Medium: audio
+  commitments.                                                     permissions/storage failures -> graceful
+                                                                   muted/session-only play.
+
+
+
+
+    Open decisions                                                      Definition of done
+  Engine/platform adapter choice; rendering                        Feature has code, unit/scene tests, data
+  backend; UI toolkit; kinematic motor vs                          validation, UX/accessibility, profiling where
+  dynamic after playtest; Windows baseline                         hot, reviewed PR and documentation. Design
+  GPU; mobile scope; route graph baking tool;                      numerical targets are hypotheses until
+  texture compression and audio                                    validated. No change to rule formula without
+  procurement. Record ADR with context,                            updating GDD, implementation tests and
+  decision, alternatives, impact and owner.                        tuning definitions.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                       23 / 30
+TECHNICAL ARCHITECTURE / 22
+
+
+
+Portable interface contracts
+Separate stable gameplay APIs from engine-specific adapters.
+
+
+
+
+     01                            02                            03                           04
+     APPLICATION                   PORTS                         ADAPTERS                     PLATFORM
+
+     Use cases                     Interfaces                    Implementations              Engine / OS
+
+
+
+
+                                  A consistent sequence; each step has one clear owner.
+
+
+
+Figure 22 | Dependency inversion: application owns the interfaces, adapters implement them.
+
+
+
+    Clock and input ports                                          World and physics ports
+  IClock.Now() monotonic;                                         IWorld.LoadAsync(worldId,cancel)->WorldH
+  IRunClock.Advance(dt,state);                                    andle; UnloadAsync; ResolveAnchor; IRoute.S
+  IInputSource.PollEdges()->Intent[]                              ample(s)->{pose,tangent,laneMask,speedLi
+  {kind:Left/Right/Deliver,seq,captureTime};                      mit}; IPhysicsQuery.SweepCapsule;
+  SetContext(Menu/Ride/Disabled); Clear();                        IBody.Move(pose). Adapter owns renderer
+  optional Pause utility separated. Browser                       and handles; domain sees values only.
+  pointer/keyboard and native adapters                            IViewport.Size/SafeInsets/Mode for UI.
+  implement same contract. Fake ports test
+  quickplay.
+
+
+
+
+    Data and storage ports                                         Presentation and implementation
+  ICatalog.SuggestRoute(profile,requested?)->                     IEventSink.Publish(EventEnvelope);
+  ContractDef; Load default validated module;                     IViewHost.Render(ViewSnapshot);
+  IFileStore.Read/WriteAtomic (browser                            IAudioPort.Play(key, position?, volume);
+  transaction/native replace); IResourceStore.                    IHapticPort.Pulse(patternId);
+  AcquireAsync(bundleKey,cancel,progress)->                       IResourceStore.Acquire(assetId) -> handle
+  handle. IAudioPort.ResumeFromGesture                            and Release(handle). Adapters own engine
+  best-effort. All errors explicit; loader auto                   resource lifecycle; application owns
+  starts after readiness.                                         orchestration. Contract tests run against
+                                                                  real and fake adapters.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                       24 / 30
+TECHNICAL ARCHITECTURE / 23
+
+
+
+Simulation tick & event ordering
+Define authoritative ordering even when render and simulation rates differ.
+
+
+
+
+     01                            02                             03                        04
+     INPUT                         CLOCK / HAZARD                 MOTOR / HIT               COMMIT
+
+     Sample edges                  Advance tick                   Resolve contacts          Publish snapshot
+
+
+
+
+                                  A consistent sequence; each step has one clear owner.
+
+
+
+Figure 23 | Fixed simulation order; presentation reads the completed snapshot.
+
+
+
+    Frame phases                                                    Tick algorithm
+  Browser event adapter buffers inputs;                            1 Consume Left/Right/Deliver edges; 2
+  scheduler fixed ticks; presentation                              advance clock, expire deadline/terminate at
+  interpolation + camera + reactive responsive                     zero; 3 update hazards; 4 automatic speed +
+  DOM/canvas HUD; process event FX; render.                        lane/spline movement and sweeps; 5 hard
+  Rendering 30/60/120 Hz independent of                            contact/recovery wins; 6 derive eligible pad
+  clock. Browser hidden freezes rather than                        and phase, apply tap/assist; 7 commit
+  catch up; resize updates UI/camera only.                         score/cargo, mark missed exits; 8 finish if all
+                                                                   required; 9 publish ordered snapshot.
+
+
+
+
+    Determinism boundary                                            Concurrency policy
+  Domain uses tick index, seeded RNG                               All authoritative domain mutations on one
+  streams and integer points. Floating point                       simulation thread. Background asset
+  geometry from physics adapters may differ                        loads/storage can queue immutable
+  slightly by backend; avoid promising                             completion notices; use generation IDs and
+  cross-engine bitwise replay. Use                                 cancellation. Never call UI or save write while
+  tolerance-based geometry tests. Record                           holding simulation locks. Cap catch-up at 4
+  seed and input trace for same-engine                             ticks/frame; log overload and prefer slowing
+  diagnostic replay.                                               simulation over dropped gameplay events.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                          25 / 30
+TECHNICAL ARCHITECTURE / 24
+
+
+
+Runtime data examples
+Schema examples make content integration unambiguous.
+
+
+
+
+     01                             02                             03                        04
+     CONTRACT                       STOP                           MODULE                    RUN STATE
+
+     Immutable IDs                  Pose + cargo                   Capacity / speed          Mutable state
+
+
+
+
+                                   A consistent sequence; each step has one clear owner.
+
+
+
+Figure 24 | Contract, stop and module examples with stable identifiers.
+
+
+
+    Contract definition example                                      Stop definition example
+  id:dilli.morning.01; districtId:dilli;                            id:s03; routeId:dilli.loop.a; targetLane:Right;
+  mode:Standard; durationSec:180; seed:18421;                       startS:68.0; endS:72.2; parcelType:Fragile;
+  minRequired:4 of 6; routeId:dilli.loop.a;                         speedCapMps:3.5; required:true;
+  requiredStopIds:[s01..s06]; optional:[];                          deadline:null. Corridor ~1.2s at cap; canonical
+  defaultModuleId:balanced; thresholds:{bronz                       meter arc-length. Engine adapter converts
+  e:850,silver:1450,gold:2300}. Validated                           coords. Eligible only stable correct lane,
+  default cargo; no player setup.                                   selected cargo and valid phase.
+
+
+
+
+    Module / surface example                                         Data lifecycle
+  balanced {capacitySlots:8,maxSpeedMps:8,c                         Definition versioned immutable after
+  ruiseMps:5,accelMps2:4,brakeMps2:8,laneShi                        validation. RunState {sessionId,tick,elapsed,s
+  ftSec:.32}; laneOffsetsM:[-1.6,0,1.6]; wetRoad                    ,laneCurrent,laneTarget,v,inventory,complete
+  {grip:.8,speedFactor:.9}. Legal lane mask &                       dSet,points,streak,pips,dedupKeys,loopCoun
+  merge windows authored per route. Module                          t}; profile persist result once. No active run
+  selected by contract, not manual.                                 save/mandatory profile. Input actions stored
+                                                                    as edges for diagnostic replay.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                         26 / 30
+TECHNICAL ARCHITECTURE / 25
+
+
+
+Event contracts & integration
+Typed events communicate what occurred, never ask consumers to guess.
+
+
+
+
+     01                            02                            03                        04
+     COMMAND                       DOMAIN                        EVENT                     SUBSCRIBERS
+
+     Attempt release               Atomic commit                 Immutable envelope        HUD / FX / save
+
+
+
+
+                                  A consistent sequence; each step has one clear owner.
+
+
+
+Figure 25 | Domain commits facts; presentation, progression and diagnostics subscribe.
+
+
+
+    Envelope                                                        Additional events
+  EventEnvelope{type,runId,tick,seq,payload}.                     RunStarted {contractId,seed,moduleId};
+  QuickPlayRequested{requestId,requestedCo                        StopChanged {activeId,pathVersion};
+  ntract?}; RunReady{contractId,seed};                            StabilityChanged {value,cause};
+  LaneShifted{from,to};                                           CheckpointActivated {id}; RunFinalized
+  DeliverReadyChanged{stopId,phase,ready};                        {resultId,score,medal,stats}; ProfileSaved
+  DeliveryCommitted{stopId,parcelId,quality,p                     {revision,status}. Preserve event order;
+  oints,streakAfter}; DeliveryRejected{reason};                   immutable payloads contain values/IDs, not
+  MissedStop{stopId,pass}; HardCollision;                         entity references.
+  TimerExpired.
+
+
+
+
+    Delivery sequence example                                       Reliability
+  Tap/Space -> Intent Deliver(seq143) -> fixed                    Subscribers cannot mutate domain directly;
+  tick motor/hazard resolution -> eligibility                     enqueue commands for next safe tick.
+  from lane/corridor -> ScoreCalculator ->                        Per-run sequence monotonic, subscribers
+  RunSession atomic commit ->                                     idempotent where side effects matter. If a
+  DeliveryCommitted -> HUD score pop,                             cosmetic consumer fails, log and continue; if
+  vendor FX/audio; if all required then                           authoritative commit fails, roll back or reject
+  RunFinalized. Duplicate request or intent                       before mutation. Result saves use result
+  does not mutate. No hold/release state.                         UUID.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                        27 / 30
+TECHNICAL ARCHITECTURE / 26
+
+
+
+Requirements traceability & quality gates
+Map design promises to systems, tests and measurable outcomes.
+
+
+
+
+    01                           02                           03                        04
+    REQUIREMENT                  SYSTEM                       TEST CASE                 QUALITY GATE
+
+    GDD rules                    Owner / port                 Expected output           Pass criteria
+
+
+
+
+                                A consistent sequence; each step has one clear owner.
+
+
+
+Figure 26 | Requirement-to-system-to-test-to-release acceptance chain.
+
+
+
+    R-01 ride and route                                         R-03 scoring and session
+  GDD one-click and lane rules -> QuickPlayC                   ScoreCalculator + RunSession: 100 base,
+  oordinator/AutoRideMotor/RouteService;                       streak2, perfect+priority ->230; time only
+  test cold/warm Play, no confirmation, lane                   playing/recovery; finish instantly all required
+  tap/queue/blocked edge, safe speed,                          or expiry; hard collision wins same tick.
+  reachable pad, first 5 s safe. R-02 delivery:                Stability recovery/checkpoint penalty and
+  valid single tap commits once; early/invalid                 no duplicate result UUID. No manual depot
+  preserves cargo and streak; missed stop                      condition.
+  resets; assist 2-button mode.
+
+
+
+
+    R-05 UI and progression                                     R-06 performance and resilience
+  FlowController/ViewModels/Profile: single                    Mobile/PC browser startup and p95 frame
+  Play to ride; one Play Again to ride; no                     budgets; warm Play <=1.5s target, cold loads
+  obligatory setup; optional district launches                 automatically start; test slow/no network
+  directly. Mobile portrait/landscape and                      with cache policy, audio gesture, storage
+  desktop UI safe areas, 3 ride targets,                       quota, 10 replays and no leaks. Every design
+  focus/keyboard, visibility pause, save                       requirement maps to fixture/test ID.
+  blocked handling. Profile auto-creates;
+  progression preserved.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                     28 / 30
+TECHNICAL ARCHITECTURE / 27
+
+
+
+Web runtime & responsive deployment
+Portable browser adapter supports mobile and PC without a native install.
+
+
+
+
+     01                             02                              03                        04
+     BROWSER SHELL                  CAPABILITIES                    BUNDLE                    ACTIVE RIDE
+
+     Touch / keys                   Render tier                     Async + cache             Single session
+
+
+
+
+                                   A consistent sequence; each step has one clear owner.
+
+
+
+Figure 27 | Shell, capability detection, cached bundles, world load and one-click session.
+
+
+
+    Web shell contract                                                 Loading strategy
+   HTML document + lightweight render                                Initial shell shows Play as soon as possible;
+   surface; CSS responsive UI or equivalent                          manifest validates version, prefetch
+   accessible overlay; browser adapter wraps                         selected first district opportunistically.
+   pointer/keyboard, visibility, orientation,                        Click/Enter latches request and unlocks
+   storage, audio and async resource loading.                        audio best-effort. Ready bundle -> bind
+   Render choice through capability probe and                        world -> auto-start. Cold load real progress,
+   measured device tests; no required specific                       cache verified assets, failure only
+   engine or API.                                                    Retry/Back. Do not gate play on service
+                                                                     worker or login.
+
+
+
+
+    Mobile browser behavior                                            Deployment and resilience
+   Use CSS safe-area insets, dynamic viewport                        Host versioned static assets and cache
+   dimensions and device pixel ratio cap; page                       manifest; validate fallback for unsupported
+   scroll disabled only in ride focus. Touch                         render features, asset corruption, storage
+   targets mapped to actual pointer events,                          disabled, audio blocked or offline initial load.
+   never screen-space physics. Orientation                           Avoid downloading entire five district
+   reflow retains session and camera. Visibility                     catalog upfront. Cache policy must match
+   pause clears input; Resume explicitly on                          version; no mandatory PWA/installation.
+   return.                                                           Optional native PC adapter shares same
+                                                                     domain.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                            29 / 30
+TECHNICAL ARCHITECTURE / 28
+
+
+
+Quick-play sequence & UI acceptance
+Single user action is the sole prerequisite for starting a normal run.
+
+
+
+
+     01                              02                             03                        04
+     PLAY CLICK                      DEFAULT ROUTE                  WORLD READY               AUTO RIDE
+
+     Latch request                   No setup                       Load / bind               Start tick
+
+
+
+
+                                    A consistent sequence; each step has one clear owner.
+
+
+
+Figure 28 | Click Play -> select default -> load/validate -> activate ride -> auto-motion.
+
+
+
+    Pseudocode                                                         One-click result retry
+   OnPlay(requestId,requestedDistrict?){ if                           OnPlayAgain(resultUUID): select current if
+   pending or active return; pending=true; pick                       incomplete else next available; finalize local
+   healthy contract and module; begin async                           transaction once; invoke same QuickPlay
+   EnsureBundle; when current generation valid                        path. Use result UUID dedup for rewards and
+   + world initialized: create RunSession, switch                     click request UUID for start; no forced share,
+   Ride input, start first tick, hide loader;                         shop or animation wait. District Play passes
+   pending=false; }. If error -> Retry/Back. No                       selected route into same path.
+   additional button required on success.
+
+
+
+
+    UI state and target checks                                         Test scripts
+   Only 3 default ride inputs and pause utility.                      Cold fresh URL -> click Play -> automatic
+   Mobile 360×800+ landscape: >=56 CSS px                             active movement without second click.
+   ride targets, >=44 menu, 12 px gaps, no                            Warm replay -> one Play Again -> active
+   clipping. Desktop keyboard A/D/Space and                           motion. Double-click Play -> one session.
+   Enter Play. Touch and mouse menus same                             Rotate phone while moving -> pause/reflow
+   commands, no forced                                                if needed, same run; return browser focus ->
+   profile/district/settings. No mini-map or                          one Resume. Audio denied or storage quota
+   cargo select during normal ride.                                   -> still playable; slow bundle -> meaningful
+                                                                      progress and auto-start.
+
+
+
+
+PEDAL & PARCEL / TAD / V1.2 / CONCEPT                                                                           30 / 30
+

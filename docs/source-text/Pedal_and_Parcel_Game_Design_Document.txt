@@ -1,0 +1,1830 @@
+  GALI DASH / INDIA EDITION
+
+
+
+
+PEDAL
+& PARCEL
+GAME DESIGN DOCUMENT
+One-click Indian old-town arcade courier
+
+
+
+
+DESIGN BRIEF
+
+A playful Indian old-town arcade courier for mobile and PC web. Press PLAY once to
+auto-ride, shift Left / Right and tap Deliver. No login, manual throttle, required tutorial or
+pre-run setup.
+
+
+
+
+VERSION 1.2                                                                            31 DEC 2026
+
+37 PAGES • MOBILE + PC / QUICK-PLAY / UI MOCKUPS
+
+
+Prepared as a production planning baseline; values require playtest and profiling.
+CONTENTS
+Design specification / one-click mobile and PC web edition
+
+
+01    Game vision & concept                        3    19    Home menu: one-click Play                     21
+
+
+02    Core loop & session flow                     4    20    Districts: optional side screen               22
+
+
+03    Camera & player readability                  5    21    One-click loading & automatic start           23
+
+
+04    Three-button controls & auto-ride            6    22    Pause and resume: keep it simple              24
+
+
+05    Rider & bicycle concept                      7    23    Results: one-click replay                     25
+
+
+06    Parcel & equipment catalog                   8    24    Learn during the first ride                   26
+
+
+07    Single-tap delivery interaction              9    25    Art, VFX & audio guide                        27
+
+
+08    Scoring & medals                            10    26    Production scope & acceptance                 28
+
+
+09    Run rules & regulations                     11    27    Roadside dhaba concept                        29
+
+
+10    Contract progression & difficulty           12    28    Chai and snack kiosk                          30
+
+
+11    District & route design                     13    29    Kirana shop and general store                 31
+
+
+12    District concept: Dilli Bazaar              14    30    South Indian roadside eatery                  32
+
+
+13    District concept: Pink City Lanes           15    31    Street prop and storefront kit                33
+
+
+14    District concept: Ghat Quarter              16    32    Friendly neighborhood cast                    34
+
+
+15    District concept: Pete Market               17    33    Dhaba road and sunset connector               35
+
+
+16    District concept: Lantern Chowk             18    34    Settings and accessibility screen             36
+
+
+17    NPCs, hazards & behavior                    19    35    Responsive UI design system                   37
+
+
+18    Live gameplay HUD: PC and mobile            20
+
+
+
+
+  Reading note: version 1.2 simplifies Play to one click and 3 ride actions (2 with assist). Responsive
+  original UI mockups are design references, not screenshots of a completed 3D game.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                     02 / 37
+GAME DESIGN / 01 / ART DIRECTION
+
+
+
+Game vision & concept
+A cheerful cycle courier races the clock through India-inspired old-town lanes.
+
+
+
+
+Illustration 01 | Gameplay concept: courier approaches a cyan delivery mat outside an old-town shop.
+
+
+
+    High concept                                                   Design pillars
+  PEDAL & PARCEL: GALI DASH is an original                       One-tap entry, three playable inputs, and a
+  single-player quick-play bicycle courier game                  clear street ahead. Readable at speed: bold
+  set in fictional Indian old-town streets. The                  shapes, clear lanes and color-coded
+  bike automatically moves forward. Tap left or                  objectives. Joyful mastery: perfect delivery
+  right to change lane, then tap Deliver when a                  timing, clean streaks and expressive
+  shop drop zone lights up. One Play tap starts                  shopkeepers. Invented locations, original
+  an automatically selected route. Friendly                      characters and a vibrant soft-toon aesthetic;
+  vendors, colorful storefronts and instant                      never copy another game’s specific interface
+  parcel rewards bring each bazaar to life.                      or assets.
+
+
+
+
+    Audience and positioning                                       Product scope
+  Players aged 10+; casual arcade, cycling and                   Mobile web first (portrait, landscape
+  route-planning fans. Standard run 3-5                          adaptive) and PC web (landscape; keyboard
+  minutes; campaign session 15-30 minutes.                       or mouse). Play directly in the browser, no
+  Friendly controls, vivid stylized buildings and                install, account, character selection or
+  tiny animated details encourage replay.                        pre-run configuration. Target 30 fps mobile
+  Skilled players optimize route order, combos                   and 60 fps desktop on agreed baseline
+  and cornering.                                                 devices. Optional PC native build may reuse
+                                                                 the same portable systems. Five
+                                                                 Indian-inspired fictional districts.
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                     03 / 37
+GAME DESIGN / 02
+
+
+
+Core loop & session flow
+Press Play once, automatically ride, dodge and deliver, then replay.
+
+
+
+
+     01                              02                              03                       04
+     PLAY                            AUTO RIDE                       DELIVER                  REPLAY
+
+     One click                       Left / right                    Single tap               One click again
+
+
+
+
+                                    A consistent sequence; each step has one clear owner.
+
+
+
+Illustration 02 | One-click core loop, with no blocking tutorial or pre-run menu.
+
+
+
+    One-click entry                                                    Second-to-second loop
+   Visit game URL -> lightweight title screen ->                      Bike auto-cruises along the authored street
+   tap/click PLAY (or Enter) -> gameplay                              route. Tap Left/Right to shift one lane, dodge
+   automatically. Pick the first available Dilli                      cones and carts, line up with glowing shop
+   Bazaar contract for a new player; otherwise                        pads, then tap Deliver once while active.
+   choose next unlocked, uncompleted                                  Normal or perfect handoff commits
+   contract or last played route. Auto-select                         immediately; customer waves and points
+   compatible cargo and module. No login,                             pop. Auto-continue after every delivery.
+   route selection, briefing, loadout, mandatory
+   tutorial, or countdown.
+
+
+
+
+    Run loop                                                           Replay loop
+   A 180 s maximum standard shift begins once                         Results shows delivery progress, score,
+   the world is interactive. Six stops in first                       medal and one large PLAY AGAIN / NEXT
+   contract; later 8-10. Complete all required                        SHIFT action. Tap it once to begin next
+   deliveries -> immediate celebration/results;                       suggested run, no intermediate menus.
+   or timer expiry -> results. Missed stops may                       Optional district choice and settings remain
+   reappear during automatic route loop if time                       on home/pause; no required navigation.
+   remains.                                                           Automatic safe stopping, restart and
+                                                                      recovery keep the ride simple.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                           04 / 37
+GAME DESIGN / 03
+
+
+
+Camera & player readability
+The road must be readable before the player commits.
+
+
+
+
+                                                                               LOOK-AHEAD
+                                                   2                           2–5 m
+
+
+
+                                                                               ORTHOGRAPHIC
+                                                                               9.5 m
+
+
+
+                                                                               CAMERA ANGLES
+                                                                               55° / 35°
+
+
+
+Illustration 03 | Camera framing, forward look-ahead, route edges and approach cone.
+
+
+
+    Camera model                                                   Framing
+  Elevated trailing three-quarter camera                          Rider in lower-middle, forward street clear,
+  follows authored route tangent. PC                              obstacle and delivery pad anticipation
+  landscape: approximately 55° downward                           visible. Look-ahead based on auto-speed
+  and 30° diagonal, balanced field of view.                       (2-5 m). Fade occluding foliage and awnings.
+  Mobile portrait: near-centred 50-55°                            In portrait, crop peripheral building dressing
+  downward to show rider lower-middle and                         before hiding road; in landscape, reveal extra
+  12+ m ahead; preserve all available lane slots                  scenery without changing mechanics.
+  in view. Smooth rotation on bends.
+
+
+
+
+    Visual hierarchy                                               Accessibility
+  Cyan chevrons/pad = upcoming eligible                           Reduced motion removes shake and large
+  delivery, amber warning plus shape =                            sweeps; optional fixed camera, UI scaling,
+  obstacle, coral = contact, gold rim = perfect                   high contrast markers, and widened delivery
+  timing feedback, violet = optional bonus.                       timing. A 2-button assist automatically
+  HUD is sparse, never obstructs upcoming                         delivers in a valid lane. No
+  lane gaps. The art palette supports these                       pause-on-first-handoff tutorial; brief
+  cues rather than competing with them.                           contextual hint overlays only.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                      05 / 37
+GAME DESIGN / 04 / RESPONSIVE UI
+
+
+
+Three-button controls & auto-ride
+Left. Right. Deliver. The bicycle handles forward movement automatically.
+
+
+                                                                                              MOBILE WEB / ASSIST
+
+                                                                                                     3/6           1,240
+PC WEB / 16:9
+                                                                                                  01:42              ×1.5
+
+
+
+      3/6                                                                 1,240
+      01:42                                                                   ×1.5
+
+
+
+
+                              A/←         D/→        SPACE
+                              LEFT         RIGHT      DELIVER
+
+
+
+A / ← LEFT      D / → RIGHT          SPACE DELIVER                                                 LEFT    RIGHT
+
+
+
+
+Illustration 04 | PC keyboard controls and mobile touch buttons, with optional two-button mode.
+
+
+
+    Exactly three ride inputs                                       Auto-ride model
+  Mobile WEB: large LEFT and RIGHT thumb                           Follow authored route centerline and tangent.
+  buttons plus one DELIVER button on                               Three lateral slots when width allows: left,
+  bottom-right. PC WEB: left/right arrows or A/D;                  center, right. Initial cruise 5.0 m/s; max 8.0 m/s
+  Space for Deliver. Tap one lane at a time; one                   by auto module. Lane changes ease over
+  tap is one action. Escape or the small pause                     0.28-0.36 s; no reverse. Auto-reduce speed
+  icon is a menu utility, not a ride action. No                    for curves, narrow sections, red crossings,
+  pedal, brake, gear, bell, route-map, cargo or                    eligible pad and fragile cargo.
+  aim button.
+
+
+
+
+    Simple input rules                                              Two-button assist
+  Single press edge shifts one legal lane, no                      Optional Accessibility toggle: Deliver becomes
+  repeated shift from held key. If both left/right                 automatic at valid pad center, leaving LEFT and
+  pressed in same tick, cancel lateral request.                    RIGHT only. Default three buttons retain skill
+  One queued next shift allowed until current                      timing. Touch targets at least 56 CSS px,
+  move settles. Reject boundary or blocked lane                    keyboard rebind and left-handed mirrored
+  gently with icon pulse; no score penalty.                        optional layout. Large touch controls, no
+  Delivery tap independent of lane change but                      multi-gesture requirements.
+  succeeds only in eligible stable lane.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                                06 / 37
+GAME DESIGN / 05 / ART DIRECTION
+
+
+
+Rider & bicycle concept
+A recognizable courier silhouette with modular equipment.
+
+
+
+
+Illustration 05 | Original courier and cargo-cycle character development plate.
+
+
+
+    Rider design                                                     Bicycle design
+  Original courier character                                       Compact step-through cargo frame, chunky
+  (player-customizable): friendly adult Indian                     tires, cheery contrasting frame, front basket,
+  rider, saffron helmet, teal delivery jacket,                     rear rack, bell and reflectors. Rear rack, crate
+  practical shoes, expressive eyebrows and                         and lightweight bag are swappable modules.
+  rounded limbs. Distinct friendly 1:5                             Wheel and crank animations support arcade
+  head-to-body stylization; avoid existing                         speed; visible handlebar silhouette and
+  characters, celebrity likenesses and brand                       consistent collider.
+  logos. Gear has purposeful silhouette.
+  Concept variants show cap/helmet and
+  different outfit proportions; unify final rider
+  asset and always equip a helmet during
+  gameplay.
+
+
+
+    Animation states                                                 Customization
+  Idle foot down; push-off; cruise; sprint lean;                   Jacket palettes inspired by marigold, teal,
+  brake lean back; left/right turn; handoff reach;                 indigo, rose and leaf; helmet colors, reflective
+  stumble recovery; success gesture; relaxed                       stripes, basket styles and decals. Colors do
+  results pose. Use blended speed/steer                            not replace route UI semantics. Cosmetics
+  parameters and hand/foot IK or equivalent                        change appearance only and are optional
+  constraints. Keep recovery light, no injury                      outside quick-play. Contract selects all
+  depiction.                                                       gameplay stats automatically.
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                           07 / 37
+GAME DESIGN / 06
+
+
+
+Parcel & equipment catalog
+Each item changes the handling or decision, not the basic input.
+
+
+
+
+                                               !                              +
+          Standard box                    Fragile crate                  Chilled pouch                 Oversized tube
+            1 slot / 100                    2 slots / 150                   1 slot / 130                    2 slots / 160
+
+
+
+
+       LIGHT BAG 4 slots                           BALANCED 8 slots                        CARGO 10 slots
+
+
+
+
+Illustration 06 | Original parcel silhouettes, cargo modules and support tools.
+
+
+
+    Delivery cargo                                                     Automatic bike modules
+   Standard box base 100; fragile crate base                          Balanced rack, light bag, cargo basket
+   150 and requires auto-slow <=3.5 m/s;                              remain internal tuning presets (capacity and
+   chilled pouch base 130 before deadline;                            maximum cruise). Contract selects a
+   oversized tube base 160 requires broad pad.                        validated module that fits required cargo;
+   Cargo assigned to required/optional stops                          auto-reserve optional parcels only if
+   automatically. Show only active parcel icon                        capacity allows. New player never sees a
+   near pad; no player cargo management.                              loadout screen. Refill at depot only if route
+                                                                      data explicitly supports auto-refill.
+
+
+
+
+    Automatic helpers                                                  Object readability
+   Safety-aware auto-speed cap for curves,                            Parcel silhouette, type pictogram and cyan
+   crossings, fragile pads; bell/background cue                       target beacon identify delivery. Eligible stop
+   can play automatically when approaching a                          automatically selects matching cargo unit;
+   designated interaction, no button.                                 one tap commits once. All stops reachable,
+   Recovery/repair patch at safe checkpoint                           correct cargo assured by content validation,
+   applies automatically once if enabled.                             no manual cycling or route overlay.
+   Cosmetic gear chosen outside quick-play,
+   not required.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                                       08 / 37
+GAME DESIGN / 07
+
+
+
+Single-tap delivery interaction
+Align with the cyan pad and press Deliver once.
+
+
+
+
+     01                             02                             03                       04
+     AUTO RIDE                      READY GLOW                     TAP DELIVER              SCORE
+
+     Route moves                    Correct lane                   One tap only             Auto continue
+
+
+
+
+                                   A consistent sequence; each step has one clear owner.
+
+
+
+Illustration 07 | Ready glow, one-tap delivery, and immediate celebration.
+
+
+
+    Approach window                                                   Single tap
+  Each stop has an authored target lane and                         Tap Deliver or Space once while button is
+  approach corridor. Auto-cruise slows to <=5                       glowing cyan; no hold, release, aim or
+  m/s normal or <=3.5 m/s fragile; target                           throwing gesture. Within normalized
+  beacon turns cyan when in eligible lane,                          approach phase 0..1, valid tap completes
+  correct cargo, approach and speed. Ready                          normal delivery; center phase 0.375..0.625
+  corridor traverses in about 1.2 s, validated                      earns perfect bonus (gold rim). Timing
+  during route authoring.                                           measured by position along corridor, not
+                                                                    user-held duration.
+
+
+
+
+    Success and recovery                                              Assist
+  On valid tap, short cheerful parcel transfer                      Two-button mode auto-delivers at midpoint
+  animates to shop mat, vendor waves, one                           when aligned. Optional widened perfect
+  score event, stop complete, next beacon                           band (45%) and reduced motion.
+  activates. Debounce 0.35 s. Auto-continue                         Assist-specific personal best category if
+  forward. Wrong lane or early tap: small                           desired; campaign progression unchanged.
+  amber hint, no cargo consumption or combo                         Hard collision in same tick takes priority over
+  penalty. Passing entire eligible stop without                     handoff.
+  success breaks streak; loop can revisit.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                         09 / 37
+GAME DESIGN / 08
+
+
+
+Scoring & medals
+Transparent performance: skill, safety and route decisions.
+
+
+
+
+   Delivery base                                                 100
+
+                                                                                  EXAMPLE TOTAL
+   Streak bonus                                                  50
+
+
+   Perfect                                                       50                   230
+   Priority                                                      30                100 × 1.5 + 50 + 30
+
+
+
+
+Illustration 08 | Score breakdown dashboard and medal scale.
+
+
+
+    Formula                                                     End-of-run calculation
+  Per successful delivery: base(type) × combo                  Final score = total delivery points + 15 ×
+  multiplier + precision bonus + on-time                       eligible seconds remaining (cap 60 s) +
+  bonus. Precision: normal +0, perfect +50.                    safety bonus (300 if no hard collisions) +
+  On-time priority +30. Combo multiplier = 1 +                 completion bonus (200 if all required stops
+  min(streak before success, 4) × 0.25; apply                  complete). Clamp at >=0. No double bonus
+  floor to multiplied base. Example: standard,                 after retry or checkpoint replay.
+  streak 2, perfect, on-time = 230 points.
+
+
+
+
+    Medals                                                      Combo & feedback
+  Contract-specific Bronze/Silver/Gold via                     Completed delivery increases streak by 1;
+  calibrated thresholds. Bronze also needs                     hard collision, expired priority or passing a
+  >=60% required stops; gold requires all                      missed required stop resets it. Early or
+  required stops and <=1 hard collision. A route               invalid Deliver taps do not reset streak and
+  completes immediately when all required                      never consume cargo. Quick score pop on
+  deliveries are done; time-out results may                    success, gold rim on perfect; combo shown
+  qualify if minimum achieved. No mandatory                    as small multiplier near score.
+  depot return. Initial 8-stop thresholds
+  850/1450/2300.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                    10 / 37
+GAME DESIGN / 09
+
+
+
+Run rules & regulations
+Consistent rules define a fair arcade contract.
+
+
+
+
+                P                                 !                               ×                     D
+          ELIGIBLE PAD                       CROSSING                           BARRIER             CHECKPOINT
+
+            Slow / align                    Wait for open                     Avoid hard hit        Recover safely
+
+
+
+
+Illustration 09 | Road rules, stop restrictions, safety and recovery signs.
+
+
+
+    Win / end conditions                                                 Stability and recovery
+   Run ends immediately on all required stop                           Start with 3 pips; hard collision costs one,
+   deliveries or timer expiry. Bronze or higher                        auto-slow/1.1 s recovery and immunity. At
+   needs contract minimum completion (at                               zero, teleport to nearest safe activated
+   least 60% required) plus score threshold. No                        checkpoint, restore one pip, add 12 s time
+   manual return-to-depot objective. Below                             penalty and clear combo while retaining
+   minimum, show earned points and capped                              completed deliveries and remaining cargo.
+   rewards, no medal; one tap Play Again.                              No manual respawn screen.
+
+
+
+
+    Traffic safety                                                       Timing and pause
+   Soft contact slows only; hard barrier or                            Clock counts active ride/recovery only
+   designated cart impact recovers.                                    (including automatic waiting within route
+   Auto-brake before red crossing if all legal                         schedule). Background browser tab, loss of
+   paths closed, resume automatically when                             focus and manual pause freeze time.
+   open. Lane shift blocked if no safe legal slot.                     Resume with one tap. Retry resets
+   Always telegraph hazards; no intentional                            cargo/score by same seed. Replayed or
+   harm or collision score.                                            duplicate result never awards twice.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                                11 / 37
+GAME DESIGN / 10
+
+
+
+Contract progression & difficulty
+Unlock skill challenges in a predictable progression.
+
+
+
+
+     01                       02                        03                        04                05
+     DILLI                    PINK CITY                 GHAT                      PETE              LANTERN
+
+     Wide lanes               Crossings                 Slopes                    Gates             Dusk
+
+
+
+
+                                    A consistent sequence; each step has one clear owner.
+
+
+
+Illustration 10 | District progression path with medal gates and challenge variants.
+
+
+
+    District structure                                                 Difficulty curve
+   Five districts, each with three authored                           D1 Dilli Bazaar: 6 stops, wide safe bends. D2
+   contracts and optional repeatable challenge.                       Pink City Lanes: 8 stops, shop crossings. D3
+   One click Play auto-selects next                                   Ghat Quarter: sloped lanes and tight turns.
+   uncompleted available contract; first Dilli                        D4 Pete Market: lively carts and gates. D5
+   Bazaar always works. Earn bronze on two                            Lantern Chowk: dusk, priorities and mixed
+   contracts to open next district. District                          surfaces. All are fictional layouts inspired by
+   selection is optional, not required to launch.                     regional architecture.
+
+
+
+
+    Challenge variants                                                 Tuning knobs
+   Standard 180 s shift by default; relaxed +60                       Per contract: required/optional stops,
+   s, practice and express modes may open                             duration, pad width, priority deadlines,
+   from optional district screen after core                           hazard frequency, traffic schedules, grip and
+   launch. No choice required for Play. Easy                          medal thresholds. Teach a single new
+   first 5 s and safe first delivery. Optional                        interaction before pairing with another.
+   dhaba loop uses same controls.                                     Ambient decoration is never a required
+                                                                      hazard.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                            12 / 37
+GAME DESIGN / 11
+
+
+
+District & route design
+Compact, branching neighborhoods favor route literacy.
+
+
+    DEPOT / STOPS / SHORTCUTS
+
+
+
+                                     1                              2                                  3
+
+
+
+                                                                A
+               D
+
+
+                                                                     5                                     4
+                                 6
+
+                                                                                               D = depot | A = alternate junction
+
+
+Illustration 11 | Original top-down Dilli Bazaar route sketch with depot, branches and pads.
+
+
+
+    Lane metrics                                                         Authoring pattern
+   Design authored one-direction route                                  Path follows one main loop with six to ten
+   spline/circuit through a fictional street grid.                      stop corridors attached to left/right lane IDs.
+   Rideable road width roughly 4.8-6.0 m for                            Curved road, lane shift windows, hazard
+   three slots, each lane center spacing 1.4-1.8                        telegraphs and safe recovery anchors.
+   m; narrow areas may use two/one slots with                           Auto-follow junction direction; no map
+   advance merging. Bike capsule radius ~0.55                           choice in MVP. Later branches only if
+   m. 2.2 m customer pad clearance.                                     automatically chosen by authored rules, with
+                                                                        same inputs.
+
+
+
+
+    Route validation                                                     Navigation affordances
+   All required pads reachable with valid lane                          Large world-space route chevrons, cyan
+   transitions, physical clearance and                                  active pad icon and next shop silhouette.
+   auto-speed caps. Never reduce lane count                             Input is lateral lane slot only. Stop ID hidden
+   without preview/merge transition. Hazards                            unless needed in debugging. No mini-map,
+   enforce at least one safe lane or an                                 manual route selection, or waypoint overlay
+   automatic stop and safe restart. Ensure                              during normal play; show progress 3/6
+   ready windows ~1.2 s at capped speed.                                instead.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                                      13 / 37
+GAME DESIGN / 12 / ART DIRECTION
+
+
+
+District concept: Dilli Bazaar
+Old Delhi-inspired fictional lane: arched storefronts, bustling shops and warm colors.
+
+
+
+
+Illustration 12 | Dilli Bazaar: original old-town buildings and a welcoming bicycle delivery lane.
+
+
+
+    Visual setting                                                       Gameplay ingredients
+   Weathered plaster, sandstone arches,                                Six stops: tea kiosk, kirana, home, parcel
+   balcony jharokhas, narrow painted shutter                           counter, flower seller and snack shop. Wide
+   fronts, small chai and snack stalls, fabric                         lanes, obvious depot landmark, walkers
+   awnings, rooftop tanks and balcony plants.                          behind sidewalks and a safe opening stretch.
+   Marigold, cream, coral and teal give an                             First-run teaches two lane taps and
+   energetic look. Stylized architecture is                            single-tap delivery during live ride. Auto-slow
+   inspired by old Delhi, not an exact street.                         near first pad; no briefing or manual brake.
+
+
+
+
+    Modular art kit                                                      Sound and fun
+   2 m/4 m ground shop bays, repeatable                                Chai kettle hiss, light market murmur, bicycle
+   upper-floor plaster panels, inset arches, metal                     bell, cloth-flap loops and an original bouncy
+   shutter, wood balcony rail, awning, door,                           percussion/melody. Friendly proprietor reacts
+   weathered decals and roof trim. Use gentle                          to accepted package; no real brands or
+   shape exaggeration and grounded contact                             existing music. Background characters are
+   shadows. Decorations do not obscure pad                             noncolliding unless designated hazard.
+   rings.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                             14 / 37
+GAME DESIGN / 13 / ART DIRECTION
+
+
+
+District concept: Pink City Lanes
+Jaipur-inspired pastel heritage architecture, arcades and textile stalls.
+
+
+
+
+Illustration 13 | Pink City Lanes: painted pink façades, ornamental balconies and curved courier street.
+
+
+
+    Visual setting                                                    Gameplay ingredients
+  Rose and terracotta plaster, ornate arched                        Eight stops, signal-controlled crossings,
+  windows, sandstone lintels, stylized jaali                        pedestrians on perimeter paths, temporary
+  lattice, painted wooden shutters and colorful                     market setup zone and marked safe lane
+  textiles. Teal accents and marigold garlands                      gaps. Transition telegraphs appear at least
+  separate interactable shops from scenery.                         one second ahead; bicycle automatically
+  Fictional district, not a copied monument or                      waits if all lanes blocked. Left/right inputs shift
+  historical layout.                                                to safe opening.
+
+
+
+
+    Level logic                                                       Asset production
+  Authored crossings have guaranteed safe                           Modular arch tops and pillars, carved-window
+  gaps. Sidewalk NPCs remain background                             silhouette, stone trim, bright doors, textile
+  unless designated hazards. Curvature                              racks, fabric canopies, small planters and
+  changes automatic cruising speed; lane shift                      painted shop symbols. Keep ornate details in
+  slots remain readable. Active drop is beside                      color/normal maps while preserving a bold
+  doorway with clear cyan pad, correct lane and                     chunky outline. Gold trails in mood studies are
+  ready interval.                                                   illustrative only; use cyan for active in-game
+                                                                    routing.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                             15 / 37
+GAME DESIGN / 14 / ART DIRECTION
+
+
+
+District concept: Ghat Quarter
+Varanasi-inspired sloping old-town homes, narrow curves and terraced skyline.
+
+
+
+
+Illustration 14 | Ghat Quarter: fictional stone terraces, clay pots and a protected riverside route.
+
+
+
+    Visual setting                                                      Gameplay ingredients
+   Stacked cream and rust-colored homes, clay                         Automatic slope/curvature speed modifier;
+   pots, terraced background steps, warm stone                        gradual climbs and descent curves vary
+   walls, railings, shaded chai kiosk and distant                     rhythm. Broad protected route stays
+   water. The river and ceremonial areas are                          physically separate from steps and river
+   scenery, never obstacles or delivery                               edges. Narrow track merges supported with
+   platforms; portray cultural landmarks                              visual lead time; no manual throttle or brake.
+   respectfully.
+
+
+
+
+    Rules and hazards                                                   Readability
+   Parapets block unsafe edges; ground marks                          Keep a clear camera corridor with occlusion
+   warn of wet cobbles. Automatic safe speed                          fades for tall houses and awnings. Place
+   cap before curves. Tire streak and warning                         directional pictograms before switchbacks.
+   icon as traction cue. Initial maximum slope 12                     Terraced building silhouettes distinguish
+   degrees for standard routes; narrow sections                       elevation. Optional photo landmark stop is
+   always have safe lane or automatic wait.                           safely placed near a broad plaza.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                            16 / 37
+GAME DESIGN / 15 / ART DIRECTION
+
+
+
+District concept: Pete Market
+Bengaluru-inspired old market pocket with flower sellers and produce carts.
+
+
+
+
+Illustration 15 | Pete Market: tiled storefronts, flower baskets and a safe market-side courier lane.
+
+
+
+    Visual setting                                                     Gameplay ingredients
+   Traditional tiled or corrugated roofs, painted                     Eight to ten stops, flower cart pullouts, service
+   metal shutters, flower garlands, vegetable                         cart cycles and wide delivery pads. Moving
+   crates, banana leaves, banyan foliage, old                         carts use authored tracks. Market loop with
+   shopfronts and local roadside eatery                               obvious side gaps and automatic junction
+   counters. Rich greens, yellow-orange flowers,                      routing. Player only shifts lane and taps
+   turquoise doors and warm pavement catch                            Deliver; no alternate route menu.
+   sunlight.
+
+
+
+
+    Hazard specification                                               Asset kits
+   Service cart activates with beacon, fixed                          Flower stall, produce cart, covered eatery,
+   start/end waits, and no spawn within unsafe                        metal serving vessels, service cart, curb paint,
+   rider radius. Parked auto-rickshaws and                            tiled roof pieces, painted pillar, lamp post,
+   scooters occupy designated bays. Gates                             tree canopy, crates and road mat. Main
+   remain open while rider is inside threshold;                       delivery lane remains intentionally uncluttered
+   alternate route available when lane blocked.                       even in busy market art.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                             17 / 37
+GAME DESIGN / 16 / ART DIRECTION
+
+
+
+District concept: Lantern Chowk
+Lucknow-inspired old-town dusk with festive warm lighting.
+
+
+
+
+Illustration 16 | Lantern Chowk: dusk street with carved arches, little restaurants and glowing lights.
+
+
+
+    Visual setting                                                     Gameplay ingredients
+   Sandstone-inspired arches, old painted                             Ten stops, three priority windows, mixed grip
+   storefronts, warm glowing snack shops, string                      surfaces, alternating crossings and two
+   lights, festive flags and amber windows. Indigo                    shortcut branches. Combine previous
+   sky and violet shadows complement saffron                          interactions without introducing unseen
+   highlights. Keep generous ambient light so                         hazards. An optional dhaba at route end
+   navigation never depends on glow alone.                            offers a cheerful visual finale.
+
+
+
+
+    Lighting rules                                                     Mastery challenge
+   Baked or precomputed indirect light for                            Gold asks clean lane changes, precise priority
+   façades, carefully bounded real-time shadow                        handoffs and fast completion before timeout.
+   near rider, emissive sign accents and small                        Timer ends on all required deliveries; no
+   bloom. Color-coded objective mat always                            manual depot return. Optional relaxed/assist
+   cyan; warning amber with shape cues.                               mode uses same one-click entry and
+   Reduced-motion disables flashing and strong                        controls. Dusk routes retain safe readable
+   pulse.                                                             gaps.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                           18 / 37
+GAME DESIGN / 17 / ART DIRECTION
+
+
+
+NPCs, hazards & behavior
+All threats telegraph and recover; no harmful gameplay.
+
+
+
+
+Illustration 17 | Safe roadside encounter with parked auto-rickshaw, cart and clear path.
+
+
+
+    NPC roster                                                       Static hazards
+  Friendly customers, chai vendors, flower                          Cones/puddles: soft slowdown.
+  sellers, cooks, grocery shoppers and walkers                      Bollards/fences: hard collision if above
+  follow authored sidewalk routes. Cyclists and                     threshold. Parked rickshaw or scooter:
+  service carts travel assigned paths. Delivery                     designated hard obstacle outside safe lane.
+  customer waves while bike approaches valid                        Closed gate: visible early warning. Decorative
+  pad. No NPC is a target; animals remain                           items such as pots and flower bundles use
+  behind barriers or in scenery.                                    noncollision layers unless deliberately
+                                                                    marked.
+
+
+
+
+    Dynamic hazards                                                  Fairness
+  Crossing amber countdown; pedestrians stop                        Never spawn obstacle within 8 m of
+  at marked endpoints. Service cart uses                            immediate path. Deterministic schedules and
+  beacon and short horn cue. Spawn outside                          safe gaps or alternate routes. Test palette
+  safety radius and reserve corridors. Apply                        variants, reduced motion, audio-off. Keep
+  hard collision before handoff when same tick.                     traffic icon and warnings readable over
+  Treat vehicles as playful predictable hazards,                    colorful buildings and bustling visual dressing.
+  not actual street chaos.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                          19 / 37
+GAME DESIGN / 18 / RESPONSIVE UI
+
+
+
+Live gameplay HUD: PC and mobile
+The bazaar fills the screen. Only three large touch controls and essentials remain.
+
+
+                                                                                                    MOBILE WEB
+
+                                                                                                         3/6           1,240
+PC WEB / 16:9
+                                                                                                      01:42              ×1.5
+
+
+
+       3/6                                                                    1,240
+       01:42                                                                       ×1.5
+
+
+
+
+                              A/←          D/→          SPACE
+                               LEFT         RIGHT        DELIVER
+
+
+
+A / ← LEFT      D / → RIGHT           SPACE DELIVER                                                    LEFT    RIGHT      DELIVER
+
+
+
+
+Illustration 18 | Desktop 16:9 and mobile portrait HUD, delivery-ready state; original menu art and labels.
+
+
+
+    Top glanceable HUD                                                  Mobile control layout
+   Top-left parcel progress 3/6 and timer;                             Two thumb controls Left/Right at bottom-left,
+   top-right score 1,240 + small x1.5 multiplier and                   large round Deliver at bottom-right. Inactive
+   Pause utility. Stability: three compact pips near                   neutral icon; cyan READY ring and gold rim for
+   score only; hide inventory, map, gear, speed                        perfect phase. Keep minimum 56 CSS px hit
+   and complex stats. No decorative badges if no                       targets, 12 px gaps, browser safe insets and
+   meaningful state.                                                   unobstructed route area between.
+
+
+
+
+    PC control layout                                                   Instant feedback
+   Keyboard A/D or arrows, Space = Deliver.                            Score pop and perfect sparkle last <1 s; soft
+   Compact keycap hints shown for first run or on                      amber hint for invalid tap. Customer wave and
+   focus change; no giant mouse steering overlay                       parcel transfer are cosmetic. Priority warning
+   unless touch device detected. Pause icon                            only near deadline. Never block normal play;
+   accessible to mouse or Esc. Keep route cues                         show one contextual hint at a time. Reduced
+   on road rather than a mini-map.                                     effects maintains all essential cues.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                                    20 / 37
+GAME DESIGN / 19 / RESPONSIVE UI
+
+
+
+Home menu: one-click Play
+The primary action starts gameplay immediately; all other actions are optional.
+
+
+                                                                                                    MOBILE WEB
+
+
+PC WEB / 16:9
+                                                                                                                 PEDAL & PARCEL
+
+
+
+                                                                                                            GALI DASH
+             PEDAL & PARCEL
+
+
+        GALI DASH
+
+
+               PLAY
+
+       Districts        Settings
+
+                                                                                                                     PLAY
+
+PLAY begins immediately — no setup.                                                                      Districts            Settings
+
+
+
+
+Illustration 19 | Original mobile portrait and PC landing screens with a single prominent Play action.
+
+
+
+    Primary entry                                                       First-time and return flow
+   On page load show hero art with Gali Dash title,                    Default: Dilli Bazaar/Morning Parcel Run.
+   one large marigold PLAY button, and minimal                         Returning player: auto-next unlocked
+   optional Districts and Settings actions. No                         incomplete route, otherwise last playable.
+   profile prompt, tutorial gate, difficulty chooser,                  Click/tap Play -> preload/validate if needed ->
+   loading confirmation, or character selection.                       auto ride directly; no second confirmation or
+   First focus = Play; Enter activates it.                             Start Shift button. No sign-in or install required.
+
+
+
+
+    Visual direction                                                    Browser launch behavior
+   Original ornamental arch logo with                                  Play activation requests audio permission
+   hand-painted teal, marigold and rose accents;                       through user gesture and starts exactly one
+   Indian architectural hero image, warm color                         pending run. If assets already ready, transition
+   gradients, bold chunky type, large friendly                         directly; cold loads display inline progress then
+   primary action, restrained corner buttons. All                      auto-enter as soon as ready. No mandatory
+   copy actionable; open background remains                            countdown. Reduced motion instant transition.
+   visible.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                                             21 / 37
+GAME DESIGN / 20 / RESPONSIVE UI
+
+
+
+Districts: optional side screen
+Choose an Indian city-inspired neighborhood only when the player wants to.
+
+
+                                                                                                              MOBILE WEB
+
+                                                                                                                  Districts
+PC WEB / 16:9
+
+       Districts
+
+
+
+
+                                                                                                                          Dilli Bazaar
+                                                                                                                          6 deliveries • 3 shifts
+
+                                                                                                                             0 / 3 complete
+      Dilli Bazaar                                  Pink City Lanes              Ghat Quarter
+      6 deliveries • 0 / 3 complete
+                                                        LOCKED                       LOCKED
+
+                         PLAY
+                                                                                                                                  PLAY
+                                                          Earn 2 bronze medals to unlock the next district.
+
+                                                                                                                                    1/5
+
+
+
+                                                                                                                   Next: Pink City Lanes · 2 bronze medals
+
+
+
+Optional screen; Play directly launches selected district.
+
+
+Illustration 20 | Optional district carousel/list, lock states, direct route Play in PC and mobile layouts.
+
+
+
+    Optional exploration                                                        Direct start
+   Home secondary Districts launches a simple                                 Selecting an unlocked card’s PLAY button
+   illustrated district picker. Show five region                              starts its suggested contract immediately.
+   cards: Dilli Bazaar, Pink City Lanes, Ghat                                 Card selection alone preview updates art; no
+   Quarter, Pete Market, Lantern Chowk. Display                               separate briefing or confirmation. Locked card
+   selected card artwork, medals and unlock                                   explains requirement (2 bronzes in previous
+   status; no forced map preview or contract                                  district); button disabled. Default Play remains
+   setup.                                                                     fastest path.
+
+
+
+
+    PC / mobile layout                                                          Best and error states
+   Desktop: two to three cards or a horizontal                                Present medal/progress only if meaningful, e.g.
+   scroller with district title and direct Play.                              2/3 shifts completed or locked. Invalid route
+   Mobile: one selected art card with touch                                   data: disabled Play with clear error and Back;
+   swipe/left-right optional picker; all navigation                           default route still available. No empty save
+   also accessible through visible prev/next                                  prompt, no login requirement.
+   controls. Maintain distinct ride controls only in
+   actual game.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                                                                 22 / 37
+GAME DESIGN / 21 / RESPONSIVE UI
+
+
+
+One-click loading & automatic start
+A loading state is not a second confirmation; gameplay starts itself when ready.
+
+
+                                                                                                      MOBILE WEB
+
+
+PC WEB / 16:9
+
+
+
+
+                               Opening the bazaar…
+                                                                                                         Opening the bazaar…
+
+                                                64%                                                                     64%
+
+                                   Starts automatically when ready                                          Starts automatically when ready
+
+
+
+
+Automatically enters the route; no second tap.
+
+
+Illustration 21 | Cold-load progress state followed automatically by the first safe riding section.
+
+
+
+    Warm path                                                            Cold path
+   If shell and district bundle ready, Play                            If assets not prepared, use a lightweight
+   immediately creates session, selects auto                           progress overlay over colorful bazaar scene
+   cargo, enables simulation at spawn and starts                       with actual load progress or indeterminate bar.
+   clock. Initial route has safe 5 s, short contextual                 Show one concise message: “Opening the
+   auto-ride hint. No countdown, separate Start,                       bazaar…”; suppress gameplay controls until
+   or mandatory briefing. Aim warm start <=1.5 s                       ready. Auto-enter gameplay after load
+   from Play to interactive, subject to profiling.                     completes without another tap.
+
+
+
+
+    Error handling                                                       Session integrity
+   Only genuine failure presents Retry or Back.                        Disable Play immediately after click to stop
+   Retry repeats pending start with one click;                         duplicate runs; use generation/cancellation on
+   success auto-plays. If browser requires audio                       repeated actions. Save is read locally before
+   interaction, initial Play is user gesture; game                     route choice. Clock begins only when playable,
+   remains playable muted if audio blocked. No                         pauses on browser background. A warm or
+   blocking permissions popup, no install prompt.                      cold route must reach the same initial state.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                                                         23 / 37
+GAME DESIGN / 22 / RESPONSIVE UI
+
+
+
+Pause and resume: keep it simple
+A small pause utility freezes the run and gives one-tap Resume.
+
+
+                                                                                           MOBILE WEB
+
+
+PC WEB / 16:9
+
+
+
+
+                                      PAUSED                                                         PAUSED
+                                         RESUME
+                                                                                                      RESUME
+
+                                          Restart                                                       Restart
+
+
+                                         Settings                                                     Settings
+
+
+                                           Home                                                         Home
+
+
+
+
+Resume returns to the same run.
+
+
+Illustration 22 | Paused game overlay on PC and mobile: Resume, Restart, Settings, Home.
+
+
+
+    Pause overlay                                                    Resume behavior
+  Freeze sim, timer, input and hazard schedules.                    Resume same run/position with a short safe
+  Screen overlay over dimmed live scene. Main                       input reset, no countdown. Browser
+  action RESUME in marigold; secondary Restart                      background or focus loss automatically
+  and Home (confirm loss only for                                   pauses; on return show Resume so user does
+  abandonment), Settings as small link. Escape                      not accidentally drive while tab not focused.
+  or pause icon resumes. No complex in-run                          Holding old input does not carry through.
+  menus.
+
+
+
+
+    Device adaptation                                                Settings remain optional
+  Pause button top-right outside ride control                       Audio, accessibility, visual quality and control
+  region, large enough for touch. Keyboard Esc                      layout accessible outside gameplay. No
+  and mouse; allow focus trap and                                   required choices before Play. A selected
+  screen-reader label in menu. Overlay and                          2-button assist applies on resume at next safe
+  controls remain inside safe areas, scaled on                      simulation boundary. Save preferences locally;
+  orientation change.                                               no account.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                             24 / 37
+GAME DESIGN / 23 / RESPONSIVE UI
+
+
+
+Results: one-click replay
+Reward the run, show the score and invite immediate next shift.
+
+
+                                                                                                 MOBILE WEB
+
+
+PC WEB / 16:9
+                                                                                                               GOLD
+
+
+
+                                                                                                          2,430
+                                                                                                         6 / 6 delivered
+                                                                                                        +24 coins • +270 XP
+
+                    GOLD
+
+
+
+                2,430
+              6 / 6 delivered
+             +24 coins • +270 XP
+
+
+
+
+               PLAY AGAIN
+
+                    Home
+
+
+                                                                                                         PLAY AGAIN
+
+
+Play Again launches the next shift.                                                                           Home
+
+
+
+
+Illustration 23 | Rich but minimal result screen with medal, deliveries, score and Play Again.
+
+
+
+    Results essentials                                                   Reward economy
+   Show medal or shift complete, large final score,                    XP = 20×required + 10×optional + medal bonus
+   parcels delivered and best improvement if any.                      (50/100/150). Coins = min(floor(score/100),
+   Show earned coins/XP only when useful;                              50); incomplete cap 10. Unlock cosmetic
+   detailed breakdown under optional details.                          assets only. Result commit idempotent by run
+   Incomplete still friendly; highlight next                           UUID; no ad, shop or account gate before
+   actionable tip, not punishment.                                     replay.
+
+
+
+
+    Primary action                                                       Friendly feedback
+   PLAY AGAIN starts next recommended route if                         Animated marigold/confetti sparkle and
+   completed or same route if incomplete; one                          customer celebration with reduced-motion
+   click/tap from results to auto ride. Secondary                      alternative; sound optional. Use a central large
+   Home and Details; optional Next district                            medal/score with clear colors and supporting
+   through district screen. If save fails, allow retry                 text, no forced animation wait. Button
+   of save or replay without persistence; no                           becomes active as soon as result state
+   duplicate rewards.                                                  committed.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                                         25 / 37
+GAME DESIGN / 24 / RESPONSIVE UI
+
+
+
+Learn during the first ride
+A contextual tutorial that never blocks the one-click game start.
+
+
+                                                                                                MOBILE WEB
+
+                                                                                                    3/6                          1,240
+PC WEB / 16:9
+                                                                                                 01:42                                ×1.5
+
+
+
+       3/6                                                                    1,240
+       01:42                                                                       ×1.5                   Tap DELIVER when it glows
+
+
+
+
+                                  SPACE when the pad lights up
+
+
+
+
+                              A/←          D/→           SPACE
+                               LEFT         RIGHT        DELIVER
+
+
+
+A / ← LEFT      D / → RIGHT           SPACE DELIVER                                               LEFT    RIGHT                       DELIVER
+
+
+
+
+Illustration 24 | In-world first pad hint and the three ride controls during normal gameplay.
+
+
+
+    Immediately playable                                                Teach by feedback
+   New player enters first contract after Play with                   Successful lane move -> hint disappears;
+   automatically moving bicycle. First 5 seconds                      successful handoff -> celebratory point pop. If
+   safe and clear. Tiny “Tap LEFT / RIGHT” hint                       player misses first pad, automatically continue
+   when safe lane shift appears; first slow wide                      loop and show brief next opportunity; after
+   pad displays “Tap DELIVER” when ready. No                          repeated misses offer timing assist in
+   separate tutorial level, mandatory completion,                     pause/settings, not blocking gameplay.
+   dialog, or countdown.
+
+
+
+
+    Adaptive hints                                                      Acceptance
+   Touch labels match buttons; keyboard shows                         Play without prior instruction within one click.
+   A/D and Space. Show one hint only, dismiss                         First 10-second observation validates users
+   after action or timeout; never cover road,                         understand auto-forward and can change
+   arrows or pause. Auto-delivery assist replaces                     lanes. No gating route unlock or settings on
+   Deliver instruction with “Ride through glowing                     tutorial completion. Store seen hint IDs locally
+   pad.”                                                              and permit reset in Settings.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                                                 26 / 37
+GAME DESIGN / 25 / ART DIRECTION
+
+
+
+Art, VFX & audio guide
+A cohesive original low-poly visual language.
+
+
+
+
+Illustration 25 | Original regional building kit with arches, windows, parapets and saturated toon materials.
+
+
+
+    3D cartoon style                                                   Palette and readability
+   Chunky rounded proportions, bevel accents,                        Marigold #F9B83D, mango #F47D47,
+   broad painterly color blocks, subtle                              turquoise #27A7A2, terracotta #BE5947,
+   hand-painted variation and expressive                             indigo #37567F, rose #E77995, leaf #73AF73
+   objects. Soft diffuse/cel ramps, baked or                         and warm sand #F3D2A0. Route/cyan,
+   real-time ambient occlusion, gentle rim light,                    warn/amber with pictograms, collision/coral,
+   warm highlights/cool shadow palette and                           optional/violet remain reserved UI semantics.
+   minimal specular streaks. No exact imitation
+   of a released game shader or assets.
+
+
+
+
+    Asset targets                                                      VFX and audio
+   Rider 8-12k triangles, bike 3-5k, buildings 1-3k,                 Delivery: expanding ring, parcel sparkle,
+   props 100-700, NPCs 2-4k. Use modular bays,                       vendor wave. Brake: small stylized dust,
+   roofs, arches, trim and decals, 1K/2K atlases                     softened haptic. Warning: gentle visual
+   and shared material families. Use                                 chevron. Original music and ambience with
+   LOD/instancing, bounded shadows and                               light rhythmic accents, kettle/soft bells,
+   simplified colliders. Fine texture detail must                    market murmur. Produce/license art, fonts,
+   not distract.                                                     icons and audio; no reused game recordings.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                           27 / 37
+GAME DESIGN / 26
+
+
+
+Production scope & acceptance
+A practical roadmap from vertical slice to content-complete.
+
+
+
+
+     01                               02                               03                         04
+     GRAYBOX                          VERTICAL                         CONTENT                    POLISH
+
+     W1–2                             W3–4                             W5–7                       W8–9
+
+
+
+
+                                     A consistent sequence; each step has one clear owner.
+
+
+
+Illustration 26 | Milestone timeline with vertical slice, content, polish and release.
+
+
+
+    MVP scope                                                             Production phases
+   Web-first mobile portrait/landscape and PC                            Weeks 1-2 blockout: browser boot, auto lane,
+   browser landscape: Dilli Bazaar, three                                single-tap pad, orientation and touch. W3-4
+   contracts, 6 stops minimum, auto-ride lane                            vertical slice: score, hazards, one-click UI,
+   motor, 3 ride inputs, one-tap handoff, three                          local save, original art. W5-7 district content,
+   hazard families,                                                      shader tier, browser perf. W8-9
+   home/HUD/pause/results/loading/optional                               QA/accessibility and deployment. Estimates
+   districts/settings and local save. No pre-run                         subject to team/asset decisions.
+   briefing/loadout.
+
+
+
+
+    Acceptance                                                            Open decisions
+   First-time Play opens interactive run without                         Baseline Android/iOS browser and PC
+   additional required input; warm p95 <=1.5 s                           hardware, render backend and engine
+   target. Exactly three default gameplay                                adapter, asset bundle budgets, shift timing,
+   actions; two with assist. Phone/desktop no                            final route count, analytics consent, audio
+   clipped buttons; all stops reachable, no                              rights. Validate data and assist behavior by
+   duplicate reward, pause/background safe.                              playtest. No finished game or measured
+   Target mobile 30fps and PC 60fps on                                   performance is assumed.
+   agreed devices.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                               28 / 37
+GAME DESIGN / 27 / ART DIRECTION
+
+
+
+Roadside dhaba concept
+Indian roadside food stop with a welcoming delivery bay.
+
+
+
+
+Illustration 27 | Dhaba concept: charpai seating, tandoor corner, steel utensils and colorful shade canopy.
+
+
+
+    Art brief                                                        Gameplay integration
+  Fictional rustic Punjabi-style dhaba near                         Wide curve opens toward a curbside pad.
+  old-town connector road. Use warm                                 Cook waves on success; optional fragile spice
+  lime-washed brick, saturated green and                            crate triggers automatic low speed. Tap
+  yellow painted trim, red cloth canopy, charpai                    Deliver once when cyan ring active. Painted
+  seating, stools, steel thali, tumblers, earthen                   pad separate from furniture and parked
+  pots and a shaded counter. Tandoor is                             vehicles; auto-checkpoint repair if route
+  visual-only behind a safe wall; no gameplay                       enables.
+  involving flames.
+
+
+
+
+    Modular set                                                      Fun beats
+  Open-front kitchen bay, counter unit,                             Steam puff above kettle, cook flips a flatbread
+  roof/awning, leaning stool, charpai, truck                        in background, customers nod or wave,
+  parking bay prop, kettle, food tray and wall                      playful parcel sparkle. All animated dressing
+  tile. Keep distinctive silhouettes and visible                    cosmetic and pooled; never forces unsafe
+  color blocks. Layer colliders on                                  contact.
+  perimeter/posts only; seating is behind
+  marked buffer.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                         29 / 37
+GAME DESIGN / 28 / ART DIRECTION
+
+
+
+Chai and snack kiosk
+A small shopfront with instantly readable props and delightful animations.
+
+
+
+
+Illustration 28 | Chai kiosk concept: kettle, tumblers, samosa and jalebi counter, painted door.
+
+
+
+    Art brief                                                         Gameplay integration
+   Compact corner kiosk with blue or teal                            Standard and chilled pouch stop. Auto-select
+   shutters, worn cream plaster, wooden display                      cargo and tap Deliver when cyan marker
+   counter, brass or steel kettle, glass tumblers                    active; proprietor smiles and tiny sparkle. Icon
+   and sweet/snack shapes. Keep storefront                           order board optional ambience. Core timing
+   scale stylized: exaggerated kettle, cloth band                    indicated through button state and pad, not
+   and warm glow.                                                    unreadable shop textures.
+
+
+
+
+    Modular set                                                       Shader notes
+   One 2 m kiosk mesh, 2 shutter variants,                           Matte painted plaster, slightly brighter satin
+   counter, snack display, kettle, tray, bench,                      kettle, warm low-cost interior glow, stylized
+   bulb, awning and decorative signs. Use simple                     soft shadows. Use muted ambient dust and a
+   geometry for food shapes; avoid real brand                        short looping steam effect with option to
+   labels and repeated clutter.                                      reduce particles.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                           30 / 37
+GAME DESIGN / 29 / ART DIRECTION
+
+
+
+Kirana shop and general store
+A colorful miniature neighborhood grocery delivery destination.
+
+
+
+
+Illustration 29 | Kirana shop concept: shelves, jars, sacks, wooden counter and painted shutters.
+
+
+
+    Art brief                                                        Gameplay integration
+  Open storefront under faded cream and                             Nearby shop accepts standard box or tube.
+  emerald paint; shelves of fictional household                     Artist authors lane and clear delivery corridor;
+  packs, sacks, oversized retro jars, tin                           bike automatically slows. Player taps Deliver
+  containers and crates. Use bold simple color                      once when ready. Correct parcel selected
+  blocks rather than tiny text. Shopkeeper with                     automatically; no cargo screen.
+  a friendly expression, no brand logos.
+
+
+
+
+    Modular set                                                      Readability
+  3 m storefront, shelf inserts, shutter variants,                  Place cyan pad on clear pavement; keep shop
+  wooden counter, jars, sacks, delivery mat,                        colors from mimicking pad/warning color.
+  storage racks. Add removable prop clusters                        Window silhouettes help players locate shop
+  controlled by density setting and visibility                      quickly from camera above the road. Ambient
+  budget.                                                           packets/containers are decorative, not
+                                                                    collectible clutter.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                          31 / 37
+GAME DESIGN / 30 / ART DIRECTION
+
+
+
+South Indian roadside eatery
+A bright local canteen and tiffin-stop visual kit.
+
+
+
+
+Illustration 30 | Eatery concept: tiled roof, open counter, idli/dosa cues and stainless steel vessels.
+
+
+
+    Art brief                                                           Gameplay integration
+   Fictional small roadside vegetarian eatery                         Chilled pouch and standard stop, optional
+   with tiled roof, warm yellow or pink walls,                        express deadline. Marked rider lane and pad;
+   banana-leaf food shapes, steel vessels,                            auto-slow and one-tap delivery. Staff waves
+   colorful shutters and simple outdoor tables.                       and success ring; seating behind sidewalk
+   Exaggerate food serving shapes and warm                            boundary.
+   counter glow for cartoon appeal.
+
+
+
+
+    Modular set                                                         Art direction
+   Roof pieces, open-front counter, idli tray,                        Matte colors with smooth bevels; selective
+   dosa griddle silhouette, stainless pots, water                     specular on steel vessels, broad shadow
+   jug, stools, banana-leaf decal and doorway.                        ramp, ambient bounce. Keep indoor/outdoor
+   Avoid animated cooking gameplay; props are                         contrast balanced so storefront remains
+   cosmetic, original forms.                                          visually legible at noon and dusk.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                          32 / 37
+GAME DESIGN / 31 / ART DIRECTION
+
+
+
+Street prop and storefront kit
+Reusable assets to populate distinct Indian-inspired old-town streets.
+
+
+
+
+Illustration 31 | Prop kit: awnings, pushcarts, scooters, flower and fruit carts, crates and benches.
+
+
+
+    Shopfront variants                                                  Street props
+   2 m/4 m modules for shuttered shop, open                           Parked auto-rickshaw/scooter designated in
+   counter, plain plaster store and balcony                           safe bay; pushcart, flower cart, produce
+   above. Recolor awning stripes, arch inserts,                       basket, milk can, crate, rope barrier, bollard,
+   shutters and railings. Make unique landmarks                       bench, roof tank, stair rail and curb decal.
+   through combinations, not dozens of bespoke                        Provide collider class and hazard icon in asset
+   meshes.                                                            metadata.
+
+
+
+
+    Production rules                                                    Density budget
+   Snap grid 1 m, sensible floor-to-floor height                      At run speed favor uncluttered road
+   and origin at ground contact; separate                             silhouette. Benchmark props per block based
+   playable collider/pad anchor from visual                           on draw calls and GPU frame time; use baked
+   mesh. Shared material families, palette                            lighting and instance-heavy dressing. Quality
+   variants, LODs, atlas UVs and instance IDs.                        tiers reduce decorative density only, never
+   Avoid tiny readable signage and actual                             active hazards.
+   commercial logos.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                           33 / 37
+GAME DESIGN / 32 / ART DIRECTION
+
+
+
+Friendly neighborhood cast
+Original expressive residents for the Indian setting.
+
+
+
+
+Illustration 32 | NPC concept lineup: vendor, shopkeeper, shopper, mechanic and dhaba cook.
+
+
+
+    Characters                                                    Behavior roles
+  Chai vendor with apron, flower seller, grocery                 Customer: idle, wave, accept parcel,
+  shopper with cloth bag, bicycle mechanic                       celebrate. Background vendor: idle, stir,
+  with tool belt, dhaba cook with simple apron.                  arrange goods. Walker: follow sidewalk, wait at
+  Diverse adult ages and silhouettes;                            crossing, resume. Mechanic: scenic or
+  family-friendly, respectful expressions and                    checkpoint cue. Interactions communicate
+  invented character designs.                                    route opportunity rather than dialogue-heavy
+                                                                 quest.
+
+
+
+
+    Rig and animation                                             Readability and inclusion
+  Shared body rig families with scalable                         Clothing palettes varied and warm; don't
+  silhouette; idle, walk, turn, gesture and                      assign hazard status based on clothing, age or
+  accept-pose clips. Low-cost facial                             identity. Use explicit shape icons and marked
+  expression states; no individual physics on                    crossing state. Keep crowd behind barriers
+  clothing. NPC paths and timing remain                          except designated, telegraphed walkers.
+  deterministic for active hazards.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                      34 / 37
+GAME DESIGN / 33 / ART DIRECTION
+
+
+
+Dhaba road and sunset connector
+A scenic mastery loop that feels playful without requiring extra game systems.
+
+
+
+
+Illustration 33 | Panorama: roadside eateries, parked decorated truck, rooftop tanks and broad sunset route.
+
+
+
+    Art brief                                                       Route opportunity
+  An original fictional town-edge panorama:                        Optional scenic loop on a later district. Wide
+  rustic painted walls, old restaurants with open                  lane, two clear delivery approaches, a gentle
+  seating, banyan tree, rooftop tanks, parked                      automatic speed curve and readable safe
+  decorated truck, warm sunset and long                            lane slots. Parked truck scenery. Player
+  curved street. Bright shadow colors, friendly                    follows route automatically; only lateral lane
+  exaggerated architecture, broad usable                           shifts and Deliver.
+  roadway.
+
+
+
+
+    Lighting and atmosphere                                         Production note
+  Golden directional light, cool lavender shadow                   Reuse dhaba, kiosk, roadside prop, foliage and
+  ramp, soft ambient contact, low haze on                          building kits. Route may be a stretch goal, not
+  background silhouettes. String lights and shop                   extra district requirement. Retain 180-second
+  glow remain subordinate to the active pad.                       standard pacing and existing input, scoring,
+  Dust particles bounded and unobtrusive.                          collision and save rules.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                          35 / 37
+GAME DESIGN / 34 / RESPONSIVE UI
+
+
+
+Settings and accessibility screen
+Optional adjustments, never a precondition to Play.
+
+
+                                                                                                MOBILE WEB
+
+                                                                                                      Settings
+PC WEB / 16:9
+
+      Settings
+                                                                                                  Sound
+
+
+
+
+                                                                                                  Quality                    AUTO
+                    Sound
+
+                    Quality                                          AUTO                         Reduced motion
+
+
+
+
+                    Reduced motion                                                                Auto-deliver (2 buttons)
+
+
+
+                    Auto-deliver (2 buttons)
+                                                                                                  Control side               RIGHT
+
+
+
+                    Control side                                     RIGHT
+
+
+
+
+                                            DONE
+
+
+                                                                                                                    DONE
+Optional; default settings already playable.
+
+
+Illustration 34 | Original settings UI in desktop and mobile web layouts.
+
+
+
+    Default-ready settings                                               Mobile and PC layout
+   Play works with sensible defaults. Settings:                        Mobile portrait vertical scroll sheet with
+   sound on/off, music/SFX levels, quality                             safe-area padding, labeled switches and
+   Auto/Low/High, reduced motion, control side,                        visible Back. Desktop centred panel with same
+   2-button auto-delivery assist and keyboard                          settings and keyboard focus. No
+   rebind. Keep core settings simple; advanced                         fullscreen/install request required. Orientation
+   controls hidden under accessible accordion.                         auto-adapts; allow fullscreen only as voluntary
+                                                                       action.
+
+
+
+
+    Two-button option                                                    Persistence and validation
+   When Auto-deliver follows correct lane                              Settings saved locally, fail gracefully if storage
+   window, hide Deliver control and keep                               blocked. Use high contrast state + label, touch
+   Left/Right. Default remains 3 buttons; option                       targets >=44 CSS px, arrows and keyboard
+   can be changed between runs or while paused,                        focus. Back returns to home or pause without
+   effective on safe resume. Explain score                             launch; Play remains available without visiting
+   category if needed, not campaign restriction.                       Settings.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                                        36 / 37
+GAME DESIGN / 35 / RESPONSIVE UI
+
+
+
+Responsive UI design system
+One UI language, two responsive layouts, three ride actions.
+
+
+
+   COLOR & SHAPE TOKENS                                                      BUTTON STATES
+
+
+                                                                                                  PLAY
+
+        MARIGOLD                  TEAL                   ROSE
+                                                                                            DISTRICTS
+
+
+           CYAN               TERRACOTTA                  INK                              NOT READY
+   TITLE: condensed, bold
+   UI: rounded sans, high contrast                                           56 px ride | 44 px menu | 12 px gap
+
+
+
+Illustration 35 | Indian-inspired palette, typography, button states, and responsive layout tokens.
+
+
+
+    Visual tokens                                                      Touch and keyboard
+   Deep ink #203747, marigold #F9B83D, rose                           Ride controls 56 CSS px minimum, preferred
+   #E77995, teal #128780, cyan #54D2CB,                               68-76, 12 px gap; menu controls 44 CSS px
+   terracotta #E76D4B, sandstone #F3D2A0.                             minimum. PC supports keyboard and mouse,
+   Primary action marigold with deep text,                            Enter activates Play, Escape pause/back, A/D
+   secondary teal, objective cyan ring, perfect                       or arrows and Space. Keycap hints optional
+   gold edge. Soft bevel, subtle shadow,                              after first run. Controls safe-area anchored,
+   decorative arch/pattern only where it aids                         not tied to render pixels.
+   identity.
+
+
+
+
+    Responsive behavior                                                Interaction rules
+   Portrait 360×800 CSS test; landscape mobile                        Buttons have idle/focus/pressed/disabled
+   740×360; desktop 1280×720 plus 1366×768,                           states, high contrast text, no inert decorations.
+   ultrawide. Adapt aspect and FOV, not route                         Warm start direct; cold progress automatically
+   rules. No horizontal scroll; lock outer scrolling                  enters. Loading and error meaningful. No
+   during active ride only. Reflow HUD to avoid                       second Play, forced menu, ad overlay, login or
+   camera occlusion; landscape reuses touch                           countdown. All screens maintain original
+   buttons.                                                           Indian-world art direction.
+
+
+
+
+PEDAL & PARCEL / GDD / V1.2 / CONCEPT                                                                              37 / 37
+

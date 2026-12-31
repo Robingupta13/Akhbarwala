@@ -1,0 +1,404 @@
+ GALI DASH / ORIGINAL UI & UX
+
+
+
+
+PEDAL & PARCEL
+QUICK-PLAY SCREEN BOOK
+Mobile web + desktop web | One-click entry | Three ride actions
+
+
+
+                                                                                  PEDAL & PARCEL
+
+
+
+                             PEDAL & PARCEL                                  GALI DASH
+
+                         GALI DASH
+
+
+                                PLAY
+                                                                                      PLAY
+                        Districts      Settings
+                                                                          Districts            Settings
+
+
+
+
+9 paired screens + design system • Version 1.2 • Original art direction                  UI mockups, not an implemented game.
+UI SCREEN BOOK / 01
+
+
+
+One-click home
+                                                                          MOBILE WEB
+PC WEB / 16:9
+
+
+                                                                                        PEDAL & PARCEL
+
+
+
+
+                  PEDAL & PARCEL
+                                                                                   GALI DASH
+
+           GALI DASH
+
+
+                     PLAY
+
+          Districts              Settings                                                   PLAY
+
+                                                                                Districts            Settings
+
+
+PLAY begins immediately — no setup.
+
+
+  PLAY is the only required entry. Districts and Settings are optional.
+  First load: auto-select Dilli Bazaar. Returning: next playable shift.
+
+
+
+GALI DASH / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                        02 / 11
+UI SCREEN BOOK / 02
+
+
+
+Live gameplay HUD
+                                                                                            MOBILE WEB
+PC WEB / 16:9
+
+                                                                                                 3/6             1,240
+          3/6                                                                      1,240      01:42                ×1.5
+
+
+          01:42                                                                      ×1.5
+
+
+
+
+                                          A/←         D/→             SPACE
+                                                                                               LEFT      RIGHT      DELIVER
+                                           LEFT       RIGHT           DELIVER
+
+
+A / ← LEFT      D / → RIGHT   SPACE DELIVER
+
+
+  3 ride actions: Left, Right, Deliver. The bicycle moves forward automatically.
+  PC: A/D or arrows + Space. Mobile: three thumb-friendly controls.
+
+
+
+GALI DASH / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                                 03 / 11
+UI SCREEN BOOK / 03
+
+
+
+Optional two-button assist
+                                                                                               MOBILE WEB / ASSIST
+PC WEB / 16:9
+
+                                                                                                    3/6              1,240
+          3/6                                                                         1,240      01:42                 ×1.5
+
+
+          01:42                                                                         ×1.5
+
+
+
+
+                                          A/←         D/→              SPACE
+                                                                                                  LEFT    RIGHT
+                                           LEFT       RIGHT            DELIVER
+
+
+A / ← LEFT      D / → RIGHT   SPACE DELIVER
+
+
+  Desktop shows the default three input actions. Mobile shows auto-delivery assist.
+  With assist, only Left and Right remain; valid delivery occurs automatically.
+
+
+
+GALI DASH / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                                     04 / 11
+UI SCREEN BOOK / 04
+
+
+
+Optional district picker
+                                                                                                                      MOBILE WEB
+PC WEB / 16:9
+
+                                                                                                                           Districts
+         Districts
+
+
+
+
+                                                                                                                                   Dilli Bazaar
+                                                                                                                                   6 deliveries • 3 shifts
+
+                                                                                                                                      0 / 3 complete
+
+        Dilli Bazaar                                         Pink City Lanes             Ghat Quarter
+        6 deliveries • 0 / 3 complete
+                                                                 LOCKED                      LOCKED
+
+                               PLAY                                                                                                        PLAY
+
+                                                                                                                                             1/5
+                                                                  Earn 2 bronze medals to unlock the next district.
+
+                                                                                                                            Next: Pink City Lanes · 2 bronze medals
+
+
+
+
+Optional screen; Play directly launches selected district.
+
+
+  Browse regional art only if desired; the selected district PLAY launches immediately.
+  Locked districts clearly state the unlock requirement.
+
+
+
+GALI DASH / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                                                                              05 / 11
+UI SCREEN BOOK / 05
+
+
+
+Cold-loading state
+                                                                                   MOBILE WEB
+PC WEB / 16:9
+
+
+
+
+                                           Opening the bazaar…
+                                                                                        Opening the bazaar…
+
+                                                                                                       64%
+                                                              64%
+                                                                                           Starts automatically when ready
+
+                                                 Starts automatically when ready
+
+
+
+
+Automatically enters the route; no second tap.
+
+
+  One Play action starts loading and automatically enters the run when ready.
+  No countdown or second Start button; Retry/Back only on failure.
+
+
+
+GALI DASH / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                                          06 / 11
+UI SCREEN BOOK / 06
+
+
+
+Pause and resume
+                                                                          MOBILE WEB
+PC WEB / 16:9
+
+
+
+
+                                                      PAUSED
+                                                                                       PAUSED
+                                                       RESUME
+                                                                                       RESUME
+
+                                                       Restart                          Restart
+
+
+                                                                                       Settings
+                                                       Settings
+                                                                                        Home
+                                                        Home
+
+
+
+
+Resume returns to the same run.
+
+
+  Pause freezes timer and motion, including on browser blur.
+  Resume continues same shift; Restart, Settings and Home are optional.
+
+
+
+GALI DASH / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                               07 / 11
+UI SCREEN BOOK / 07
+
+
+
+Results and instant replay
+                                                                                         MOBILE WEB
+PC WEB / 16:9
+
+
+                                                                                                             GOLD
+
+
+
+                                                                                                        2,430
+                                                                                                       6 / 6 delivered
+                            GOLD                                                                      +24 coins • +270 XP
+
+
+
+
+                       2,430
+                    6 / 6 delivered
+                  +24 coins • +270 XP
+
+
+
+
+                     PLAY AGAIN
+
+                            Home
+                                                                                                       PLAY AGAIN
+
+                                                                                                            Home
+
+
+Play Again launches the next shift.
+
+
+  Score, parcels delivered and medal are primary. PLAY AGAIN immediately starts a run.
+  No forced share, shop, account or waiting for celebration effects.
+
+
+
+GALI DASH / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                                         08 / 11
+UI SCREEN BOOK / 08
+
+
+
+Learn while riding
+                                                                                          MOBILE WEB
+PC WEB / 16:9
+
+                                                                                               3/6                          1,240
+          3/6                                                                    1,240      01:42                                ×1.5
+
+
+          01:42                                                                    ×1.5
+
+                                                                                                     Tap DELIVER when it glows
+
+                                              SPACE when the pad lights up
+
+
+
+
+                                          A/←         D/→              SPACE
+                                                                                             LEFT      RIGHT                     DELIVER
+                                           LEFT       RIGHT            DELIVER
+
+
+A / ← LEFT      D / → RIGHT   SPACE DELIVER
+
+
+  A single short in-world hint appears during the first safe section.
+  No separate tutorial screen; hints disappear on action or timeout.
+
+
+
+GALI DASH / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                                              09 / 11
+UI SCREEN BOOK / 09
+
+
+
+Optional settings
+                                                                                        MOBILE WEB
+PC WEB / 16:9
+
+                                                                                              Settings
+         Settings
+                                                                                          Sound
+
+
+
+                            Sound
+                                                                                          Quality                    AUTO
+
+
+
+
+                            Quality                                             AUTO
+                                                                                          Reduced motion
+
+
+
+
+                            Reduced motion                                                Auto-deliver (2 buttons)
+
+
+
+
+                            Auto-deliver (2 buttons)                                      Control side               RIGHT
+
+
+
+
+                            Control side                                        RIGHT
+
+
+
+
+                                                      DONE
+                                                                                                            DONE
+
+
+
+Optional; default settings already playable.
+
+
+  Audio, quality, motion and two-button assistance stay out of the Play path.
+  Defaults are already playable; changes are saved locally.
+
+
+
+GALI DASH / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                                  10 / 11
+UI SCREEN BOOK / 10
+
+
+
+Original UI design system
+
+   COLOR & SHAPE TOKENS                                                                       BUTTON STATES
+
+
+                                                                                                                PLAY
+
+       MARIGOLD                TEAL                   ROSE
+                                                                                                          DISTRICTS
+
+
+         CYAN               TERRACOTTA                INK                                                NOT READY
+
+
+
+
+   TITLE: condensed, bold
+   UI: rounded sans, high contrast                                                            56 px ride | 44 px menu | 12 px gap
+
+
+
+
+  Marigold primary actions, deep ink text, cyan delivery states and teal secondary actions.
+  Use 56 CSS px ride targets, 44 CSS px menu targets and responsive safe areas.
+
+
+
+GALI DASH / UI SCREEN BOOK / ORIGINAL DESIGN / V1.2                                                                                 11 / 11
+
