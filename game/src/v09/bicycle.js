@@ -5,6 +5,7 @@ import {attachCourier,poseCourier} from '../animation/skinned-cast.js';
 import {smooth,blend3} from '../animation/motion.js';
 import {cadence,frame} from './route.js';
 import {STOPS,LANES} from '../core.js';
+import {RIDER_SCALE,crashPose} from '../v14-recovery.js';
 const PI=Math.PI;
 export const THROW_TIMING=Object.freeze({pickup:.19,windup:.32,release:.43,followThrough:.59,regrip:.79,flight:.39,hide:.82,cleanup:.84});
 // Cubic Hermite through the actual release key: the throwing hand is still
@@ -32,7 +33,7 @@ function makePaper(g){
  piece(g,'box',0x587d80,.16,.067,-.01,.15,.007,.20,0,0,0,'paper');for(let k=0;k<5;k++)piece(g,'box',0x9c8e71,-.29,.010+k*.010,0,.006,.004,.49,0,0,0,'paper');g.traverse(o=>{if(o.isMesh)skinSurface(o,'paper');});return bake(g);
 }
 export function bicycle(cast){
- const group=new T.Group(),chassis=new T.Group();group.add(chassis);
+ const group=new T.Group(),chassis=new T.Group();group.add(chassis);group.scale.setScalar(RIDER_SCALE);
  // A real steering assembly: fork, front mudguard, lamp, handlebar and
  // front axle all turn about the same steering-head hinge. The rear wheel,
  // chain and cargo remain on the chassis. No sideways-rotating loose wheel.
@@ -78,7 +79,7 @@ export function bicycle(cast){
  const rider=new T.Group();rider.position.set(0,1.19,.18);group.add(rider);
  const skin=attachCourier(cast,rider);
  const positionRod=(o,A,B)=>{const a=new T.Vector3(...A),b=new T.Vector3(...B),v=b.clone().sub(a);o.position.copy(a.add(b).multiplyScalar(.5));o.scale.y=v.length();o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());};
- const reset=()=>{for(const b of bundles)b.visible=true;bikeTravel=0;lastD=null;lastX=0;};
+ const reset=()=>{rider.position.set(0,1.19,.18);rider.rotation.set(0,0,0);for(const b of bundles)b.visible=true;bikeTravel=0;lastD=null;lastX=0;};
  let bikeTravel=0,lastD=null,lastX=0;
  const localPoint=o=>rider.worldToLocal(o.getWorldPosition(new T.Vector3()));
  const gripDirections=new Map();
@@ -90,13 +91,14 @@ export function bicycle(cast){
  const pose=(d,run,throwing,reduced,feel={})=>{
   // Fixed-step simulation supplies wheelTravel. The distance-delta fallback is
   // for historical callers/replays, and never uses wall-clock sinusoids.
+  rider.position.set(0,1.19,.18);rider.rotation.set(0,0,0);
   const xx=run?.x??0;
   if(Number.isFinite(run?.wheelTravel))bikeTravel=run.wheelTravel;
   else if(lastD===null||d<lastD-.001||d-lastD>20)bikeTravel=d;
   else bikeTravel+=Math.hypot(d-lastD,xx-lastX);
   lastD=d;lastX=xx;
   const phase=cadence(bikeTravel);
-  for(const wheel of wheels)wheel.rotation.x=-bikeTravel/.55;
+  for(const wheel of wheels)wheel.rotation.x=-bikeTravel/(.55*RIDER_SCALE);
   // Abstract positive steering means right. With local forward -Z, positive
   // steering is negative right-handed yaw around the steering-head axis.
   const steering=-(feel.steer||0)*(reduced?.55:1);
@@ -130,10 +132,35 @@ export function bicycle(cast){
    armTargets.push({side,c,gripDirection:dir.toArray(),throwWeight,throwingArm:throwWeight>0,anchor:neutral.toArray()});
   }
   poseCourier(skin,phase,legTargets,armTargets,throwing,reduced,{...feel,contactRig:true,steering});
-  const n=Math.min(STOPS.length,(run?.papersRemaining??STOPS.length)+(throwing&&throwing.age<THROW_TIMING.pickup?1:0));
+  const n=Math.min(STOPS.length,(run?.papersRemaining??STOPS.length)+(run?.pendingDelivery?(run.clock-run.pendingDelivery.started>=THROW_TIMING.pickup?-1:0):(throwing&&!throwing.staged&&throwing.age<THROW_TIMING.pickup?1:0)));
   for(let i=0;i<bundles.length;i++)bundles[i].visible=i<n;
   twine.position.y=Math.max(0,n-1)*.066+.048;twine.visible=n>0;
  };
- return {group,wheels,gear,rider,skin,cargo:bundles,pedals,steeringHead,frontAssembly,gripAnchors,pose,reset};
+ const poseCrash=(d,run,reduced,feel)=>{
+  const c=run.crash,f=crashPose(c.age,c.duration,c.side);
+  // Pose the mounted rig first so the contact pose is preserved at both endpoints.
+  pose(d,run,null,reduced,feel);
+  if(f.blend>0){
+    const posed=new Map([...skin.bones].map(([n,b])=>[n,{p:b.position.clone(),q:b.quaternion.clone(),s:b.scale.clone()}]));
+    skin.sample([{name:'Idle',time:.35,weight:1}]);
+    const fold=f.phase==='down'?1:f.phase==='get-up'?.72:f.phase==='fall'?.55:.28;
+    for(const side of ['L','R']){
+      skin.bones.get('thigh_'+side)?.rotateX(-.60*fold);skin.bones.get('shin_'+side)?.rotateX(1.05*fold);
+      skin.bones.get('upper_arm_'+side)?.rotateZ((side==='L'?1:-1)*.70*fold);
+      skin.bones.get('forearm_'+side)?.rotateX(-.80*fold);
+    }
+    skin.bones.get('spine')?.rotateX(-.34*fold);
+    for(const [n,b] of skin.bones){const q=posed.get(n);b.position.lerp(q.p,1-f.blend);b.quaternion.slerp(q.q,1-f.blend);b.scale.lerp(q.s,1-f.blend);}
+  }
+  const roll=f.bikeRoll;group.rotation.z=roll;
+  // Rider transform expressed in unbanked route coordinates so torso and
+  // bicycle move independently. Keep the axle above the ground as it tips.
+  const lift=.12*Math.abs(Math.sin(roll));group.position.y+=lift;
+  rider.position.set(f.bodyX,f.bodyY-lift/RIDER_SCALE,.18).applyAxisAngle(new T.Vector3(0,0,1),-roll);
+  rider.rotation.z=f.bodyRoll-roll;
+  rider.updateWorldMatrix(true,true);
+  return f;
+ };
+ return {group,wheels,gear,rider,skin,cargo:bundles,pedals,steeringHead,frontAssembly,gripAnchors,pose,poseCrash,reset};
 }
 export function newspaper(){const g=makePaper(new T.Group());g.scale.setScalar(.85);return g;}

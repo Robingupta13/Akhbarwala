@@ -10,8 +10,10 @@ import {FollowCamera} from './camera.js';
 import {StreetEffects} from './effects.js';
 import {ART_TIME,ART_MOTION,ART_DETAIL,styleCharacterMesh} from './stylized.js';
 import {ArtRenderPipeline,studioEnvironment} from './render-pipeline.js';
+import {heightScale,ADULT_HEIGHTS,targetRect} from '../v14-recovery.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),PI=Math.PI;
 export const cleanMaterial=m=>m;
+const scaledCitizen=rig=>{rig.root.scale.setScalar(heightScale(rig.role,rig.meta.headY));return rig;};
 const V=(f)=>new T.Vector3(f.x,f.y,f.z);
 function forward(d,s){let v=s-routeAt(d);if(v<-12)v+=ROUTE_LENGTH;return d+v;}
 function sky(scene){
@@ -39,8 +41,8 @@ export class StudioScene{
   this.player=bicycle(cast);this.scene.add(this.player.group);this.playerShadow=shadow(1.7,3.4,this.texShadow);this.scene.add(this.playerShadow);
   this.player.group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
   this.pads=STOPS.map(s=>{
-   const group=new T.Group(),cart=vendorCart(s.id),citizen=cast.instantiate(s.id);group.add(cart,citizen.root);
-   cart.position.set(0,0,-.75);citizen.root.position.set(0,0,.50);const icon=marker('delivery',this.texPin);icon.position.set(0,2.75,.5);group.add(icon);
+   const group=new T.Group(),cart=vendorCart(s.id),citizen=scaledCitizen(cast.instantiate(s.id));group.add(cart,citizen.root);
+   cart.position.set(0,0,-.75);citizen.root.position.set(0,0,.50);const icon=marker('delivery',this.texPin);icon.position.set(0,ADULT_HEIGHTS[s.id]+.5,.5);group.add(icon);
    const sh=shadow(2.8,2.3,this.texShadow);sh.position.z=.08;group.add(sh);this.scene.add(group);
    const ring=readyRing();this.scene.add(ring);return {s,group,cart,citizen,icon,ring};
   });
@@ -63,8 +65,8 @@ export class StudioScene{
   this.cross=new T.Group();this.scene.add(this.cross);
   for(let i=0;i<9;i++)piece(this.cross,'box',P.lane,-3.86+i*.96,.022,0,.59,.025,2.4);
   bake(this.cross);
-  this.walkers=['resident','shopper'].map(role=>{const a=cast.instantiate(role);this.cross.add(a.root);return a;});
-  this.streetPeople=Array.from({length:6},(_,i)=>{const rig=cast.instantiate(['resident','commuter','student','shopper','chai','phool'][i]);this.scene.add(rig.root);return {rig,side:i%2===0?-1:1,phase:i*1.7};});
+  this.walkers=['resident','shopper'].map(role=>{const a=scaledCitizen(cast.instantiate(role));this.cross.add(a.root);return a;});
+  this.streetPeople=Array.from({length:6},(_,i)=>{const rig=scaledCitizen(cast.instantiate(['resident','commuter','student','shopper','chai','phool'][i]));this.scene.add(rig.root);return {rig,side:i%2===0?-1:1,phase:i*1.7};});
   this.paper=newspaper();this.scene.add(this.paper);this.paper.visible=false;
   this.throwState=null;this.waves=new Map();this.animalYield=new Map();this.broken=new Set();this.puddleHits=new Map();this.elapsed=0;this.lastX=0;this.lastSpeed=0;this.lean=0;this.steer=0;this.accel=0;this.recipientBursts=new Map();this.camPos=new T.Vector3();this.camTarget=new T.Vector3();this.cameraReady=false;
   // Pool debris; no rigid body allocation or duplicated hit events.
@@ -83,7 +85,9 @@ export class StudioScene{
   this.pipeline.configure(qa);this.pipeline.resize(this.width,this.height,ratio);ART_DETAIL.value=qa==='low'?.35:1;
  }
  resetEffects(){this.cameraReady=false;this.follow.reset();this.fx.reset();this.lastX=0;this.lastSpeed=0;this.lean=0;this.steer=0;this.recipientBursts.clear();this.throwState=null;this.paper.visible=false;this.waves.clear();this.animalYield.clear();this.broken.clear();this.puddleHits.clear();this.sparkAge=9;this.sparks.visible=false;this.player.reset();for(const x of this.debris){x.age=9;x.m.visible=false;}}
- throwPaper(e){this.throwState={...e,age:0,launch:null};this.recipientBursts.set(e.id,this.elapsed+THROW_TIMING.hide);}
+ throwPaper(e){this.throwState={...e,age:0,launch:null};if(!e.staged)this.recipientBursts.set(e.id,this.elapsed+THROW_TIMING.hide);}
+ cancelThrow(){this.throwState=null;this.paper.visible=false;}
+ celebrateDelivery(e){this.recipientBursts.set(e.id,this.elapsed);this.burst(e.perfect);}
  yieldAnimal(e){if(e.animal)this.animalYield.set(e.id,this.elapsed);}
  burst(perfect){if(this.settings.motion)return;this.sparkAge=0;this.sparkMat.color.set(perfect?0xffd354:0x79f2c2);this.sparkOrigin.copy(this.player.group.position).add(new T.Vector3(0,1.2,0));}
  nearMiss(e){if(this.settings.motion)return;this.fx.emit(this.player.group.position.clone().add(new T.Vector3(0,.8,0)),{color:0x72f3c0,count:15,side:e.side*.8,spread:.7});}
@@ -106,11 +110,11 @@ export class StudioScene{
    if(h.type==='puddle'){const age=this.elapsed-(this.puddleHits.get(h.id)??-10);model.traverse(m=>{if(m.userData.ripple){m.scale.setScalar(age<1.1?1+age*1.8:1+.07*Math.sin(this.elapsed*2));m.material.opacity=age<1.1?.48*(1-age/1.1):.20;}});}
   }
   for(const p of this.pads){const sd=forward(d,p.s.at),delta=sd-d,side=p.s.lane,done=Boolean(run?.completed.has(p.s.id)),isNext=next?.id===p.s.id;
-   p.group.visible=delta>-10&&delta<57;p.ring.visible=p.group.visible&&isNext&&!done&&delta<26;if(!p.group.visible)continue;
+   p.group.visible=delta>-10&&delta<57;p.ring.visible=false;if(!p.group.visible)continue;
    at(p.group,sd,side*5.53,.19,side<0?PI/2:-PI/2);at(p.ring,sd,LANES[side+1],0);p.ring.rotation.x=Math.atan(slope(sd));
    if(this.recipientBursts.has(p.s.id)&&this.elapsed>=this.recipientBursts.get(p.s.id)){this.recipientBursts.delete(p.s.id);this.waves.set(p.s.id,this.elapsed+1.35);if(!this.settings.motion)this.fx.emit(V(frame(sd,side*5.04,1.46)),{count:30,color:0xffd56a,spread:1.4,up:1.3,lifetime:.9});}
    p.icon.visible=(!done&&isNext)||(done&&this.waves.get(p.s.id)>this.elapsed);
-   p.icon.material.map=done?this.texSuccess:this.texPin;p.icon.position.y=2.78+(this.settings.motion?0:.09*Math.sin(this.elapsed*3.2));
+   p.icon.material.map=done?this.texSuccess:this.texPin;p.icon.position.y=ADULT_HEIGHTS[p.s.id]+.52+(this.settings.motion?0:.09*Math.sin(this.elapsed*3.2));
    const waveTime=this.waves.get(p.s.id)||0,waving=waveTime>this.elapsed;
    if(delta<37)p.citizen.animateCitizen(clock,{phase:p.s.at*.15,wave:waving?Math.min(1,(waveTime-this.elapsed)*3):0,waveSide:-side,waveAge:waving?1.35-(waveTime-this.elapsed):0,reduced:false});
   }
@@ -134,7 +138,7 @@ export class StudioScene{
   at(this.playerShadow,d,x,.023);this.playerShadow.rotation.x=-PI/2+Math.atan(slope(d));this.lastX=x;
   const t=this.throwState,feel={steer:this.steer,accel:this.accel,lean:this.lean,lateralVelocity:vel,brake:Math.max(run?.brake??0,(run?.animalBrake||run?.crossWait>0)? .6 : 0),recover:run?.recover||0,speed,clock,dt};
   if(t){
-   const beforeAge=t.age;t.age+=dt;
+   const beforeAge=t.age;t.age=t.staged&&run?Math.max(0,run.clock-t.started):t.age+dt;
    // If a slow frame straddles the release, sample the exact release pose
    // once. No launch pop from a hand already in its follow-through/regrip.
    if(!t.launch&&beforeAge<THROW_TIMING.release&&t.age>=THROW_TIMING.release){
@@ -142,11 +146,11 @@ export class StudioScene{
     t.launch=this.player.skin.grips.get(t.lane).getWorldPosition(new T.Vector3()).clone();
    }
   }
-  this.player.pose(d,run,t,this.settings.motion,feel);
+  if(run?.crash)this.player.poseCrash(d,run,this.settings.motion,feel);else this.player.pose(d,run,t,this.settings.motion,feel);
   if(t){const hand=this.player.skin.grips.get(t.lane),handAt=hand.getWorldPosition(new T.Vector3());
    if(t.age<THROW_TIMING.pickup)this.paper.visible=false;
    else if(t.age<THROW_TIMING.release){this.paper.visible=true;this.paper.position.copy(handAt);this.paper.rotation.set(.25,t.lane*.4,t.lane*.45);}
-   else{if(!t.launch)t.launch=handAt.clone();const u=clamp((t.age-THROW_TIMING.release)/THROW_TIMING.flight,0,1),target=V(frame(t.targetDistance,t.lane*5.04,1.37));this.paper.position.copy(t.launch).lerp(target,u);this.paper.position.y+=Math.sin(u*PI)*.75;this.paper.rotation.set(this.settings.motion?0:u*PI*2,t.lane*u*PI*.8,0);this.paper.visible=u<1;if(u<1&&!this.settings.motion)this.fx.emit(this.paper.position,{count:2,color:0xfff0c9,spread:.17,up:.13,lifetime:.28});}
+   else{if(!t.launch)t.launch=handAt.clone();const u=clamp((t.age-THROW_TIMING.release)/THROW_TIMING.flight,0,1),target=this.recipientWorld(t.id,t.targetDistance,t.lane);this.paper.position.copy(t.launch).lerp(target,u);this.paper.position.y+=Math.sin(u*PI)*.75;this.paper.rotation.set(this.settings.motion?0:u*PI*2,t.lane*u*PI*.8,0);this.paper.visible=u<1;if(u<1&&!this.settings.motion)this.fx.emit(this.paper.position,{count:2,color:0xfff0c9,spread:.17,up:.13,lifetime:.28});}
    if(t.age>=THROW_TIMING.cleanup){this.paper.visible=false;this.throwState=null;}
   }else this.paper.visible=false;
   this.follow.update(d,x,run?.speed||0,dt,{reduced:this.settings.motion,aspect:this.width/this.height});
@@ -161,7 +165,22 @@ export class StudioScene{
   if(this.petals.visible){for(let i=0;i<petalN;i++){const ahead=((rnd(i*37)*36-this.elapsed*.55)%36+36)%36-3,offset=-4.1+rnd(i*91)*8.2+.35*Math.sin(this.elapsed+i),height=.30+((rnd(i*11)*4.5-this.elapsed*.39)%4.5+4.5)%4.5;const f=frame(d+ahead,offset,height);this.petalsArray.set([f.x,f.y,f.z],i*3);}this.petalsGeo.attributes.position.needsUpdate=true;}
   this.pipeline.render(this.scene,this.camera);
  }
- measure(dt){if(dt<=0||dt>.7)return;this.intervals.push(dt);if(this.intervals.length>100)this.intervals.shift();this.adapt+=dt;if(this.adapt<1.7)return;this.adapt=0;const a=[...this.intervals].sort((a,b)=>a-b),fps=Math.round(a.length/a.reduce((n,v)=>n+v,0));this.performance={fps,p95:Math.round(a[Math.floor((a.length-1)*.95)]*10000)/10,drawCalls:this.pipeline.stats.drawCalls??this.renderer.info.render.calls,triangles:this.pipeline.stats.triangles??this.renderer.info.render.triangles,ratio:this.pixelRatio,ao:this.pipeline.stats.ao,bloom:this.pipeline.stats.bloom,hdr:this.pipeline.stats.hdr,geometries:this.renderer.info.memory?.geometries??0,textures:this.renderer.info.memory?.textures??0};
+ recipientWorld(id,d,lane){
+  const p=this.pads.find(p=>p.s.id===id);
+  if(p?.group.visible)return p.citizen.root.localToWorld(new T.Vector3(0,(p.citizen.meta.headY||1.8)*.64,.14));
+  return V(frame(d,lane*5.04,(ADULT_HEIGHTS[id]||1.7)*.64+.19));
+ }
+ recipientTarget(run){
+  const next=run?.nextStop;if(!next||next.delta>24||next.delta< -3||run.crash||run.pendingDelivery)return null;
+  const p=this.pads.find(q=>q.s.id===next.id);if(!p?.group.visible)return null;
+  this.camera.updateMatrixWorld(true);p.citizen.root.updateWorldMatrix(true,true);
+  const points=[],height=p.citizen.meta.headY||1.8;
+  for(const x of [-.44,.44])for(const z of [-.3,.3])for(const y of [.05,height+.10]){
+   const v=p.citizen.root.localToWorld(new T.Vector3(x,y,z));const cameraSpace=v.clone().applyMatrix4(this.camera.matrixWorldInverse);const q=v.project(this.camera);points.push([(q.x+1)*this.width/2,(1-q.y)*this.height/2,-cameraSpace.z]);
+  }
+  const rect=targetRect(points,this.width,this.height);return rect?{...rect,id:next.id,name:next.name,ready:run.opportunity?.id===next.id}:null;
+ }
+ measure(dt){if(dt<=0||!Number.isFinite(dt))return;this.intervals.push(dt);if(this.intervals.length>100)this.intervals.shift();this.adapt+=dt;if(this.adapt<1.7)return;this.adapt=0;const a=[...this.intervals].sort((a,b)=>a-b),fps=Math.round(a.length/a.reduce((n,v)=>n+v,0));this.performance={fps,p95:Math.round(a[Math.floor((a.length-1)*.95)]*10000)/10,drawCalls:this.pipeline.stats.drawCalls??this.renderer.info.render.calls,triangles:this.pipeline.stats.triangles??this.renderer.info.render.triangles,ratio:this.pixelRatio,ao:this.pipeline.stats.ao,bloom:this.pipeline.stats.bloom,hdr:this.pipeline.stats.hdr,geometries:this.renderer.info.memory?.geometries??0,textures:this.renderer.info.memory?.textures??0};
   if(this.settings.quality==='auto'&&a.length>8){
    this.slowWindows=fps<48?this.slowWindows+1:0;this.fastWindows=fps>=58?this.fastWindows+1:0;
    if(this.slowWindows>=2){this.slowWindows=0;

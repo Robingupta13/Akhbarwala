@@ -34,6 +34,15 @@ test('v13 real assets and scene graph: winding street, skinned courier, animated
  assert.ok(obj.g.position.distanceTo(new T.Vector3(f.x,f.y,f.z))<.001);assert.ok(Math.abs(obj.g.rotation.y-(f.yaw+dm.heading))<.001);
  const dogBefore=obj.g.position.clone();g.clock+=.35;v.update(g,.1,true);assert.ok(obj.g.position.distanceTo(dogBefore)>.20);
  g.distance=cow.at-15;const co=v.obstacles.find(o=>o.h.id===cow.id);v.update(g,.1,true);const frozen=co.g.position.clone();g.clock+=1;v.update(g,.1,true);assert.ok(co.g.position.distanceTo(frozen)<.001);
+ // Actual recipient projection: left/right targets in both mobile and desktop.
+ for(const size of [[390,844],[1280,720]]){
+   v.width=size[0];v.height=size[1];
+   for(const stop of STOPS){const r=new GameRun();for(const prev of STOPS.slice(0,STOPS.indexOf(stop)))r.completed.add(prev.id);
+    r.distance=stop.at-2.1;r.speed=4;r.lane=r.targetLane=stop.lane;r.x=LANES[stop.lane+1];v.follow.reset();v.update(r,.1,true);
+    const rect=v.recipientTarget(r);assert.ok(rect?.id===stop.id,JSON.stringify({stop:stop.id,size,rect}));assert.ok(rect.left>=0&&rect.top>=0&&rect.width>=16&&rect.height>=16);
+   }
+ }
+ v.width=390;v.height=844;v.follow.reset();
  g.distance=STOPS[0].at-.1;g.speed=4;g.lane=g.targetLane=-1;g.x=LANES[0];assert.ok(g.deliver());v.throwPaper(g.drain().find(e=>e.type==='delivery'));v.update(g,.25,true);assert.ok(v.paper.visible);assert.ok(v.paper.position.distanceTo(v.player.skin.grips.get(-1).getWorldPosition(new T.Vector3()))<.03);
  v.update(g,.5,true);v.update(g,.1,true);assert.equal(v.paper.visible,false);
  v.impact({name:'crate',id:'crate-1'},g);assert.ok(v.debris.some(q=>q.m.visible));v.resetEffects();assert.ok(v.debris.every(q=>!q.m.visible));

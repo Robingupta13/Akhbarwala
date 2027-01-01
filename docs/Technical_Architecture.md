@@ -126,7 +126,7 @@ Route sample by arc-length s -> center P(s), tangent T(s), lateral N(s), legal l
 
 ### Automatic speed
 
-Target speed min(module max, curve/grade/grip limit, approach pad cap, crossing limit, hazard safety cap). v approaches target with bounded accel/decel (4/8 m/s² initial); s += v*dt. Cruise ~5 m/s, max 8, fragile pad cap 3.5. Red crossing no safe lane -> target 0 before stop line; resume automatically when clear.
+Target speed min(module max, curve/grade/grip limit, approach pad cap, crossing limit, hazard safety cap). v approaches target with bounded accel/decel (4/8 m/s² initial); s += v*dt. Original cruise ~5 m/s, max 8; v0.4 arcade tuning 10.6–12.2 m/s with 16 m approach lead, fragile pad cap 3.5. Red crossing no safe lane -> target 0 before stop line; resume automatically when clear.
 
 ### Lane shift validity
 
@@ -619,3 +619,14 @@ Only 3 default ride inputs and pause utility. Mobile 360×800+ landscape: >=56 C
 ### Test scripts
 
 Cold fresh URL -> click Play -> automatic active movement without second click. Warm replay -> one Play Again -> active motion. Double-click Play -> one session. Rotate phone while moving -> pause/reflow if needed, same run; return browser focus -> one Resume. Audio denied or storage quota -> still playable; slow bundle -> meaningful progress and auto-start.
+
+## Prototype asset implementation — v0.5
+
+The Three.js adapter preloads original glTF binary models with skin indices, blend weights, inverse-bind matrices and named actions. Skeleton cloning isolates the independently animated reused actors. Courier rig clip blending preserves the original physics-driven hand/paper release and pedal positions by end-effector constraints; route and delivery logic remain engine-independent. Runtime asset manifest is in game/assets/characters/v05. The editable Blender master and scripted authoring tools are separate from the runtime build. This is an intermediate art pipeline; measure GPU skinning, triangles, draw calls, and frame intervals before a production-quality/60 FPS claim.
+
+
+## Current runtime amendment — v0.14 (Iteration 15)
+
+Overrides older assist/generic-delivery presentation rules. `GameRun.tapRecipient(id)` is the active gameplay entry point; only matching `nextStop` and lane, range, speed, cooldown, and unblocked state accept the transaction. `deliver()` remains an internal legacy/test interface, not bound to live inputs. `pendingDelivery` carries the immutable acceptance event and simulation start time. Fixed-step advance commits on arrival, cancels before release on crash, deduplicates via completed IDs, defers final results until remount if required. DOM target is projected from actual recipient bounds by `StudioScene.recipientTarget` and validated again by core; Canvas presents an approximate screen-space equivalent. Generic road taps only steer/swipe.
+
+`v14-recovery.js` holds shared timing, role scale targets, bounded screen projection and deterministic pose keys. WebGL blends current courier mounted IK with articulated recovery poses, independent body and bicycle transforms, plus scaled wheel radius. No new GLB exports required for this implementation; the existing rig is animated at runtime rather than adding authored fall clips. `GameRun.crash` locks forward/steering movement; recovery resumes the current non-intersecting lane. Audio uses existing original fanfare, brief soundtrack ducking, with acknowledgement upon actual delivery events. New diagnostics expose crash, pending delivery and recipient target state read-only. Legacy PDFs remain archival; these editable requirements supersede them.

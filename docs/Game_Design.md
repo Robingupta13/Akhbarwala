@@ -82,7 +82,7 @@ Mobile WEB: large LEFT and RIGHT thumb buttons plus one DELIVER button on bottom
 
 ### Auto-ride model
 
-Follow authored route centerline and tangent. Three lateral slots when width allows: left, center, right. Initial cruise 5.0 m/s; max 8.0 m/s by auto module. Lane changes ease over 0.28-0.36 s; no reverse. Auto-reduce speed for curves, narrow sections, red crossings, eligible pad and fragile cargo.
+Follow authored route centerline and tangent. Three lateral slots when width allows: left, center, right. Original design target: initial cruise 5.0 m/s, max 8.0 m/s; v0.4 arcade tuning uses 10.6–12.2 m/s with a 16 m delivery slowdown lead. Lane changes ease over 0.28-0.36 s; no reverse. Auto-reduce speed for curves, narrow sections, red crossings, eligible pad and fragile cargo.
 
 ### Simple input rules
 
@@ -100,11 +100,11 @@ Optional Accessibility toggle: Deliver becomes automatic at valid pad center, le
 
 ### Rider design
 
-Original courier character (player-customizable): friendly adult Indian rider, saffron helmet, teal delivery jacket, practical shoes, expressive eyebrows and rounded limbs. Distinct friendly 1:5 head-to-body stylization; avoid existing characters, celebrity likenesses and brand logos. Gear has purposeful silhouette. Concept variants show cap/helmet and different outfit proportions; unify final rider asset and always equip a helmet during gameplay.
+Original courier character (player-customizable): friendly adult Indian rider, khaki shirt and trousers with red postal-inspired trim, protective helmet, red satchel, practical shoes, expressive eyebrows and rounded limbs. Distinct friendly 1:5 head-to-body stylization; avoid existing characters, celebrity likenesses and brand logos. Gear has purposeful silhouette. Concept variants show cap/helmet and different outfit proportions; unify final rider asset and always equip a helmet during gameplay.
 
 ### Bicycle design
 
-Compact step-through cargo frame, chunky tires, cheery contrasting frame, front basket, rear rack, bell and reflectors. Rear rack, crate and lightweight bag are swappable modules. Wheel and crank animations support arcade speed; visible handlebar silhouette and consistent collider.
+v0.4 update: classic Indian utility roadster-style diamond frame, dark green enamel, spoked wheels, mudguards, chain cover, rear rack, lamp and reflectors. Rear rack, crate and lightweight bag are swappable modules. Wheel and crank animations support arcade speed; visible handlebar silhouette and consistent collider.
 
 ### Animation states
 
@@ -386,7 +386,7 @@ Never spawn obstacle within 8 m of immediate path. Deterministic schedules and s
 
 ### Top glanceable HUD
 
-Top-left parcel progress 3/6 and timer; top-right score 1,240 + small x1.5 multiplier and Pause utility. Stability: three compact pips near score only; hide inventory, map, gear, speed and complex stats. No decorative badges if no meaningful state.
+Top-left parcel progress 3/6 and timer; top-right score 1,240 + small x1.5 multiplier and Pause utility. Stability: three compact pips near score only; hide complex inventory, map and gear stats; v0.4 adds a compact remaining-paper count and retains the prototype speed readout. No decorative badges if no meaningful state.
 
 ### Mobile control layout
 
@@ -773,3 +773,19 @@ Portrait 360×800 CSS test; landscape mobile 740×360; desktop 1280×720 plus 13
 ### Interaction rules
 
 Buttons have idle/focus/pressed/disabled states, high contrast text, no inert decorations. Warm start direct; cold progress automatically enters. Loading and error meaningful. No second Play, forced menu, ad overlay, login or countdown. All screens maintain original Indian-world art direction.
+
+## Prototype art update — v0.5
+
+The Marigold stall customer is a full-figured Indian aunty in a bright sari, with a large red bindi, gold jewelry, marigold basket and garland. The chai and flower vendors retain banyans and checked lungis. The courier uses a fictional postal-inspired uniform with no official postal marks. Preserve the original characters, distinctive silhouettes and role-specific actions. See [the skinned cast iteration](iterations/05_skinned_indian_cast.md).
+
+
+## Current gameplay amendment — v0.14 (Iteration 15)
+
+This section supersedes conflicting legacy controls, assist, delivery pad and collision rules above.
+
+1. One-click Play → automatic ride → steer left/right → identify red pin and blue recipient outline → line up with the person on that side → tap that person (or Space for that same visible target). Tapping empty street, wrong characters or the generic lane does not deliver. No auto-delivery in the live build.
+2. Pick-up at 0.19 s, release at 0.43 s, recipient arrival at 0.82 s. Rack visually reduces on pickup; points/cargo commit exactly once on arrival. Failed pre-release throw restores the newspaper; a released paper can arrive during a fall.
+3. Non-animal hard contact: fall → ground contact → get up → lift cycle → remount (2.4 s). Soft contact gets a shorter recovery (1.65 s). Bike halts, steering locks, shift time continues and the previous stability/penalty rules remain. Animals remain protected through emergency braking, not violent contact. Resume acceleration after recovery.
+4. Recipient waves, visual celebration, short original fanfare and score feedback at actual arrival. Full completion trophy/fanfare stays separate; mute/reduced-motion respected.
+5. Human proportions: courier and roadster as a mechanically coherent assembly at 83% of former scale. Vendor/pedestrian role targets 1.56–1.77 m. Volume and shape diversity preserved. Cars, dog and cow retain v0.13 behavior/assets. Gameplay weight derives from slowed lane transitions, impact pause, remount and acceleration — not simply higher top speed.
+6. Exact Latin game title: **Khabarwala**; retain the approved bilingual brand graphic. Target: sustained 60 FPS on mobile; manual QA must verify actual WebGL screen proportions, action readability and performance.

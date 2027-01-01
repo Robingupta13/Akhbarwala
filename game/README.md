@@ -1,4 +1,4 @@
-# खबरवाला · Khabarwala — Three.js studio rebuild v0.13.0
+# खबरवाला · Khabarwala — Three.js v0.14.0
 
 An original, browser-based newspaper courier game. This is the visual refinement prototype iteration, not a finished release.
 
@@ -26,13 +26,13 @@ The build output is `game/dist/`; deploy that directory to a static web server. 
 
 - Start: click/tap Play, or press Enter, Space or Tab when Play has focus.
 - Left / Right: tap the steering buttons or use A/D or the left/right arrows. The bike rides automatically.
-- Deliver: tap the cyan-ready delivery button or Space when aligned with a delivery pad.
+- Deliver: tap the blue box around the actual recipient on the correct side; Space selects that same visible recipient. Score is credited on arrival.
 - Escape / Pause: freeze the route and timer; resume with one action. Losing browser focus pauses the game.
-- Settings: audio mute, two-button automatic delivery assist, reduced motion, graphics resolution and optional FPS readout.
+- Settings: audio mute, reduced motion, graphics resolution and optional FPS readout.
 
 ## Implemented
 
-One original Dilli Bazaar shift; six newspaper delivery stops; three lanes; a 180-second timer; missed deliveries reappear on the next lap. Hard obstacles include open manholes, carts, gates, oncoming tuk-tuks, scooters and animal encounters. Cones and puddles slow the rider. A pedestrian crossing automatically waits and resumes. Three stability pips, safe recovery, combo/precision/priority points, completion and time bonuses, named medals, separate base/medal XP, coins, instant replay and local progress.
+One original Dilli Bazaar shift; six newspaper delivery stops; three lanes; a 180-second timer; missed deliveries reappear on the next lap. Hard obstacles include open manholes, carts, gates, oncoming tuk-tuks and scooters. Hard contacts initiate a 2.4-second fall/recovery; cones and puddles initiate a 1.65-second stumble/recovery. Animals trigger non-contact emergency braking. A pedestrian crossing automatically waits and resumes. Three stability pips, safe recovery, combo/precision/priority points, completion and time bonuses, named medals, separate base/medal XP, coins, instant replay and local progress.
 
 The scene uses original rounded, batched street, bicycle and shop geometry plus exported skinned GLB characters; the v07 renderer follows a real arc-length horizontal route with curved curbs, sidewalks and lane markings. Original project wordmark, licensed bundled fonts and previously generated original ride soundtrack/fanfare are reused. No third-party game assets.
 
@@ -126,3 +126,12 @@ Unique 2K courier UV paint and 1K packed finish, whole-cast explicit semantic ma
 ## v0.13 — Living Streets
 
 Re-authored Indian dog and bovine, lateral dog crossing and stationary grazing cow sharing the collision pose, linked roadster steering and rigid rider hand/foot contact, lane-change speed tradeoff, first-route difficulty stages, delivery precision and clean-line scoring. [Issue-by-issue art and gameplay audit](../docs/iterations/14_living_streets_v13.md).
+
+
+## v0.14 — Recipient & Recovery
+
+- Blue target bounds follow the projected recipient; a click on empty roadway never throws. Auto-deliver and the generic Deliver button are removed from the live UI.
+- Paper pick-up, release and arrival use fixed simulation time. A collision before release saves the paper; after release the successful delivery is still credited.
+- Rigged courier fall/down/get-up/lift/remount poses blend to the hand/pedal contact pose. Steering and forward movement lock during recovery; acceleration resumes after remount.
+- Mounted hero assembly is uniformly 83% of prior size, wheel spin uses the scaled radius; pedestrians use role-specific adult height targets.
+- Per-delivery original project fanfare, recipient acknowledgement and controlled celebration. See [iteration checklist](../docs/iterations/15_recipient_recovery_v14.md).

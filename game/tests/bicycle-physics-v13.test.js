@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {SkinnedCast,CAST_MANIFEST} from '../src/animation/skinned-cast.js';
+import {RIDER_SCALE} from '../src/v14-recovery.js';
 import {bicycle,THROW_TIMING} from '../src/v09/bicycle.js';
 import v13 from '../assets/characters/v13/hero/manifest.partial.json' with {type:'json'};
 
@@ -24,7 +25,7 @@ function limbLengths(bike){
  const lengths=[];
  for(const tag of ['L','R'])for(const [a,b] of [['upper_arm','forearm'],['forearm','hand'],['thigh','shin'],['shin','foot']]){
   const A=bike.skin.bones.get(a+'_'+tag),B=bike.skin.bones.get(b+'_'+tag);
-  lengths.push([A.getWorldPosition(v()).distanceTo(B.getWorldPosition(v())),bike.skin.rest.get(a+'_'+tag).length]);
+  lengths.push([A.getWorldPosition(v()).distanceTo(B.getWorldPosition(v())),bike.skin.rest.get(a+'_'+tag).length*RIDER_SCALE]);
  }
  return lengths;
 }
@@ -42,7 +43,7 @@ test('v13 fork/handlebar/front wheel are a single mechanical pivot, rear wheel r
  assert.ok(grip1.distanceTo(grip0)>.10,'bar follows same pivot');
  assert.ok(rear1.distanceTo(rear0)<1e-8);
  assert.equal(b.steeringHead.rotation.y,-.31);
- for(const wheel of b.wheels)assert.ok(Math.abs(wheel.rotation.x+4.2/.55)<1e-9,'rotation follows actual path length, including lateral travel');
+ for(const wheel of b.wheels)assert.ok(Math.abs(wheel.rotation.x+4.2/(.55*RIDER_SCALE))<1e-9,'rotation follows actual path length, including lateral travel');
  // A stopped or paused bike must not advance its crank; the same wheelTravel
  // value wins over repeated render timestamps.
  const crank=b.gear.rotation.x;b.pose(4,{wheelTravel:4.2},null,false,{clock:100,speed:0,steer:0});

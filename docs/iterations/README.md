@@ -19,6 +19,8 @@ Latest playable source: **v0.13.0 Living Streets (Iteration 14)**. Prior commits
 | 13 | v0.12 hero finish/props | [Report](13_hero_finish_props_v12.md) · [models and textures](../../3D-models/v12/) · [art evidence](../../media/art-review/v12/) |
 | 14 | v0.13 Living Streets | [Full checklist & implementation](14_living_streets_v13.md) · [models and textures](../../3D-models/v13/) · [art evidence](../../media/art-review/v13/) |
 
+| 15 | v0.14 Recipient & Recovery | [Requirements and checklist](15_recipient_recovery_v14.md) |
+
 ## v0.13 validation
 
 76 automated tests passed and the production build passed. The browser compatibility preview verified delivery, steering slowdown and all three challenge stages. A deterministic full route completed all six deliveries without hard collisions. Real Android/WebGL 3D visual quality, sustained performance and human playtest approval remain open. The art-review renders are model/pose diagnostics, not claims of production AAA quality.

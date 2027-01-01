@@ -6,16 +6,15 @@
 
 ## Project status
 
-Design baseline v1.2 · brand and reward presentation revision · 31 December 2026. Khabarwala is an original, quick-play game set in fictional Indian old-town streets, designed for mobile and desktop web: one-click Play, automatic forward movement, Left / Right / Deliver, optional two-button assist. The screen book and showcase remain design references. A version 0.13 Three.js living-street gameplay refinement now lives in [game/](game/README.md); see its launch instructions, test results and limitations.
+Design baseline v1.2 · brand and reward presentation revision · 31 December 2026. Khabarwala is an original, quick-play game set in fictional Indian old-town streets, designed for mobile and desktop web: one-click Play, automatic forward movement, Left / Right / tap the highlighted recipient. The screen book and showcase remain design references. A version 0.14 Three.js recipient and recovery refinement now lives in [game/](game/README.md); see its launch instructions, test results and limitations.
 
-## Current iteration — v0.13 Living Streets
+## Current iteration — v0.14 Recipient & Recovery
 
-**Iteration 14** · 1 January 2027. Rebuilt Indian dog and bovine models, stationary grazing and lateral crossing, courier cap and rigid hand/pedal contact, momentum-based bicycle steering, and increasing route challenge. 76 automated tests and the production build passed. Live compatibility-mode and deterministic route validation passed; real-device WebGL quality and human approval remain open.
+**Iteration 15 · 2 January 2027.** Recipient-specific tapping, actual newspaper flight before scoring, per-delivery fanfare, physical crash/fall/get-up/remount state, more consistent human proportions, and preserved v0.13 living streets.
 
-- [Complete iteration history and reports](docs/iterations/README.md)
-- [Current audit checklist](docs/iterations/14_living_streets_v13.md)
-- [Dedicated 3D model archive](3D-models/README.md) — 26 versioned GLB exports, Blender master, textures and material masks.
-- [v0.13 model/pose evidence](media/art-review/v13/)
+- [Current design and verification checklist](docs/iterations/15_recipient_recovery_v14.md)
+- [Complete iteration history](docs/iterations/README.md)
+- [Dedicated 3D model archive](3D-models/README.md) — v0.13 source models and textures retained.
 - [Playable source and local run instructions](game/README.md)
 
 ## Play the draft
