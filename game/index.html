@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <meta name="theme-color" content="#172f3c" />
   <meta name="description" content="Khabarwala — a joyful original Indian newspaper-delivery arcade game." />
   <title>खबरवाला · Khabarwala</title>
@@ -12,14 +13,14 @@
     <div id="world" aria-label="Three-dimensional Dilli Bazaar riding scene"></div>
     <div class="edge-shade" aria-hidden="true"></div>
     <main id="home" class="screen home" aria-label="Main menu">
-      <div class="home-top"><div class="district-tag"><span class="pin-dot"></span> DILLI BAZAAR <span>•</span> MORNING ROUTE</div><button id="home-settings" class="utility" aria-label="Settings">⚙</button></div>
+      <div class="home-top"><div class="district-tag"><span class="pin-dot"></span> DILLI BAZAAR <span>•</span> MORNING ROUTE</div><div class="home-tools"><button id="home-fullscreen" class="utility" aria-label="Toggle fullscreen">⛶</button><button id="home-settings" class="utility" aria-label="Settings">⚙</button></div></div>
       <div class="home-content">
         <img id="wordmark" alt="खबरवाला — Khabarwala" class="wordmark">
         <div class="home-copy"><h1>Good morning, rider!</h1><p>Dodge oncoming traffic. Toss the morning news.</p></div>
         <button id="play" class="primary play" autofocus><span class="play-triangle" aria-hidden="true"></span> PLAY</button>
         <div class="home-foot"><span>Tap Play or press Enter</span><span id="home-best">BEST 0</span></div>
       </div>
-      <div class="home-bottom"><span>LEFT · RIGHT · DELIVER</span><span>v0.7 • MORNING ROUTE</span></div>
+      <div class="home-bottom"><span>LEFT · RIGHT · DELIVER</span><span>v0.8 • MORNING ROUTE</span></div>
     </main>
     <section id="hud" class="hud" hidden aria-label="Ride controls">
       <header class="hud-top">
@@ -28,7 +29,7 @@
         <div class="stat-box score-stat"><span class="stat-label">SCORE</span><strong id="score">0</strong><span id="combo">×1.00</span></div>
         <button id="pause" class="utility pause" aria-label="Pause"><span class="pause-bars" aria-hidden="true"></span></button>
       </header>
-      <div id="route-banner" class="route-banner"><span id="lane-arrow">LEFT</span><div><small>NEXT DELIVERY</small><strong id="next-stop">Chai stall</strong></div><b id="distance">34 m</b></div>
+      <div id="route-banner" class="route-banner"><span id="lane-arrow">LEFT</span><div><small id="district-name">MARIGOLD BAZAAR</small><strong id="next-stop">Chai stall</strong></div><b id="distance">34 m</b></div>
       <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
       <div id="hazard-banner" class="hazard-banner" hidden></div>
       <div id="ready-banner" class="ready-banner" hidden>DELIVER NOW!</div>
@@ -42,14 +43,17 @@
       </div>
     </section>
     <section id="pause-screen" class="screen modal-back" hidden aria-label="Paused">
-      <div class="panel"><p class="eyebrow">DILLI BAZAAR</p><h2>Shift paused</h2><p>Your newspaper route is waiting.</p><button id="resume" class="primary">RESUME</button><button id="restart" class="secondary">Restart shift</button><button id="pause-settings" class="secondary">Settings</button><button id="pause-home" class="text-button">Back to main menu</button></div>
+      <div class="panel"><p class="eyebrow">DILLI BAZAAR</p><h2>Shift paused</h2><p>Your newspaper route is waiting.</p><button id="resume" class="primary">RESUME</button><button id="restart" class="secondary">Restart shift</button><button id="pause-fullscreen" class="secondary">Toggle fullscreen</button><button id="pause-settings" class="secondary">Settings</button><button id="pause-home" class="text-button">Back to main menu</button></div>
     </section>
     <section id="settings" class="screen modal-back" hidden aria-label="Settings">
       <div class="panel settings-panel"><p class="eyebrow">MAKE IT YOURS</p><h2>Settings</h2>
         <label class="setting"><span>Music & effects<small>Original ride soundtrack and fanfare</small></span><input id="sound" type="checkbox" checked></label>
         <label class="setting"><span>Two-button assist<small>Automatically deliver in the glowing lane</small></span><input id="assist" type="checkbox"></label>
         <label class="setting"><span>Reduced motion<small>Less bounce, shake and celebration</small></span><input id="motion" type="checkbox"></label>
-        <label class="setting"><span>Show frame rate</span><input id="show-fps" type="checkbox"></label>
+        <label class="setting"><span>Left-handed controls<small>Swap steering and delivery buttons</small></span><input id="left-handed" type="checkbox"></label>
+        <label class="setting"><span>Swipe steering<small>Swipe left/right on the street, tap to throw</small></span><input id="swipe" type="checkbox" checked></label>
+        <label class="setting"><span>Control size</span><select id="control-size"><option value="normal">Standard</option><option value="large">Large</option></select></label>
+        <label class="setting"><span>Developer diagnostics</span><input id="show-fps" type="checkbox"></label>
         <label class="setting"><span>Render resolution</span><select id="quality"><option value="auto">Auto</option><option value="high">High</option><option value="low">Battery saver</option></select></label>
         <button id="settings-back" class="primary">DONE</button>
       </div>
@@ -60,7 +64,7 @@
         <div id="award" class="award" aria-hidden="true"><span>★</span></div><p id="medal-title" class="eyebrow">ROUTE COMPLETE</p><h2 id="result-title">Shift complete!</h2><p id="result-subtitle">Dilli Bazaar • Morning shift</p>
         <div class="final-score"><strong id="final-score">0</strong><small>FINAL SCORE</small></div>
         <div class="result-line"><span>Newspapers delivered</span><b id="result-count">0 / 6</b></div>
-        <div class="breakdown"><div>Delivery points <b id="b-delivery">0</b></div><div>Time bonus <b id="b-time">0</b></div><div>Safety bonus <b id="b-safety">0</b></div><div>Completion <b id="b-completion">0</b></div></div>
+        <div class="breakdown"><div>Delivery points <b id="b-delivery">0</b></div><div>Near misses <b id="b-nearMiss">0</b></div><div>Time bonus <b id="b-time">0</b></div><div>Safety bonus <b id="b-safety">0</b></div><div>Completion <b id="b-completion">0</b></div></div>
         <div class="rewards"><div><strong id="coins">+0</strong><small>COINS</small></div><div><strong id="xp">+0</strong><small>XP</small><small id="xp-breakdown" class="xp-detail"></small></div></div>
         <p id="result-note" class="result-note"></p><button id="again" class="primary">PLAY AGAIN</button><button id="result-home" class="text-button">Main menu</button>
       </div>

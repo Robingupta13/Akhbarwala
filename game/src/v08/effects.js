@@ -1,0 +1,11 @@
+import * as T from 'three';
+import {rnd} from './materials.js';
+// Fixed-capacity world-space particles. Single draw, no new particle geometry per event.
+export class StreetEffects{
+ constructor(scene){this.count=128;this.i=0;this.pos=new Float32Array(this.count*3);this.col=new Float32Array(this.count*3);this.life=new Float32Array(this.count);this.maxLife=new Float32Array(this.count);this.vel=Array.from({length:this.count},()=>new T.Vector3());this.geo=new T.BufferGeometry();this.geo.setAttribute('position',new T.BufferAttribute(this.pos,3).setUsage(T.DynamicDrawUsage));this.geo.setAttribute('color',new T.BufferAttribute(this.col,3).setUsage(T.DynamicDrawUsage));this.geo.setAttribute('life',new T.BufferAttribute(this.life,1).setUsage(T.DynamicDrawUsage));
+ this.mat=new T.ShaderMaterial({transparent:true,depthWrite:false,vertexColors:true,uniforms:{scale:{value:340}},vertexShader:'attribute float life; varying vec3 vColor; varying float alpha; uniform float scale; void main(){vColor=color;alpha=clamp(life*2.,0.,1.);vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=life>0.?clamp(scale/-p.z,2.,12.):0.;}',fragmentShader:'varying vec3 vColor;varying float alpha;void main(){float a=1.-smoothstep(.20,.5,length(gl_PointCoord-.5));gl_FragColor=vec4(vColor,a*alpha);if(gl_FragColor.a<.01)discard;}'});
+ this.mesh=new T.Points(this.geo,this.mat);this.mesh.frustumCulled=false;scene.add(this.mesh);this.mesh.visible=false;}
+ reset(){this.life.fill(0);this.mesh.visible=false;}
+ emit(origin,{color=0xffdb68,count=12,spread=1.5,lifetime=.65,up=1.4,side=0}={}){const c=new T.Color(color);for(let j=0;j<count;j++){const i=(this.i++)%this.count,a=j*2.39996;this.life[i]=this.maxLife[i]=lifetime*(.65+.35*rnd(i+11));this.pos.set([origin.x,origin.y,origin.z],i*3);c.toArray(this.col,i*3);this.vel[i].set(Math.cos(a)*spread+side,up*(.5+rnd(i+5)),Math.sin(a)*spread);}}
+ update(dt,reduced){if(reduced){this.reset();return;}let alive=false;for(let i=0;i<this.count;i++){if(this.life[i]<=0)continue;this.life[i]=Math.max(0,this.life[i]-dt);if(!this.life[i])continue;alive=true;const v=this.vel[i];v.y-=3.7*dt;this.pos[i*3]+=v.x*dt;this.pos[i*3+1]+=v.y*dt;this.pos[i*3+2]+=v.z*dt;}this.mesh.visible=alive;for(const attr of Object.values(this.geo.attributes))attr.needsUpdate=true;}
+}

@@ -124,7 +124,7 @@ function segment(skin,name,a,b,scale=true){
 function endPose(skin,name,point,q){
   setPoseInRider(skin,name,point,q||skin.rest.get(name).q.clone(),new THREE.Vector3(1,1,1));
 }
-export function poseCourier(skin,phase,legTargets,armTargets,throwing,reduced){
+export function poseCourier(skin,phase,legTargets,armTargets,throwing,reduced,feel={}){
   const rideDur=skin.actions.get('Ride').getClip().duration;
   const t=wrap(-phase/(Math.PI*2),1)*rideDur;
   let throwWeight=0;
@@ -133,6 +133,10 @@ export function poseCourier(skin,phase,legTargets,armTargets,throwing,reduced){
     // Legacy lane sign is bike-local; model turns 180 degrees on its saddle.
     layers.push({name:throwing.lane<0?'ThrowR':'ThrowL',time:throwing.age,weight:throwWeight,loop:false});}
   layers.push({name:'Ride',time:reduced?0:t,weight:1-throwWeight});skin.sample(layers);
+  // Subtle acceleration lean on the authored upper-body track. The grip and
+  // pedal IK below then resolve back to the moving bicycle contact points.
+  const torso=skin.bones.get('spine')||skin.bones.get('chest')||skin.bones.get('torso');
+  if(torso&&!reduced)torso.rotateX(clamp((feel.accel||0)*.012,-.095,.095));
   // Disable accumulated stretch before solving constraints. These are presentation only.
   for(const bone of skin.bones.values())bone.scale.setScalar(1);
   skin.root.updateWorldMatrix(true,true);

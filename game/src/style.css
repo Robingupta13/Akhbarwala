@@ -35,3 +35,21 @@
 
 /* Ticket contrast: keep destination legible in either renderer. */
 .route-banner strong{color:#284347}.route-banner small{color:#536765}
+
+/* v0.8: mobile-safe input and unobstructed rider framing. */
+.home-tools{display:flex;align-items:center;gap:8px}
+#world{touch-action:none}
+.hud{pointer-events:none}.hud button{pointer-events:auto}
+.left-handed .controls{flex-direction:row-reverse}
+.large-controls .ride-btn{transform:scale(1.10);transform-origin:bottom center}
+.settings-panel{max-height:calc(100dvh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto}
+.combo-pop{animation:comboPop .42s ease-out}
+@keyframes comboPop{0%,100%{transform:scale(1)}40%{transform:scale(1.22);color:#ffdf75}}
+.reduced .combo-pop{animation:none}
+.hazard-banner{z-index:4}
+@media (max-width:480px){.hud-top{gap:6px}.hud-top .stat-label{font-size:9px}.ride-bottom{padding-bottom:max(10px,env(safe-area-inset-bottom))}.settings-panel{padding:16px}.large-controls .ride-btn{transform:scale(1.06)}}
+
+/* Keep hazard guidance and delivery opportunity simultaneously legible. */
+.hud .hazard-banner{top:24%;bottom:auto;max-width:90%;left:50%;right:auto;transform:translateX(-50%);}
+.hud .feedback{top:33%}
+@media(max-height:570px) and (orientation:landscape){.hud .hazard-banner{top:32%;}.hud .feedback{top:45%}}

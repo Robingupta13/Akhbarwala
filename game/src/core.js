@@ -35,6 +35,7 @@ export const HAZARDS = Object.freeze([
   {id:'dog-4',type:'dog',lane:0,at:269,hard:true,approach:.24,animal:true},
   {id:'crate-1',type:'crate',lane:-1,at:277,hard:true},
 ]);
+export const CROSSING_WAIT=3.5;
 export const CROSSING = 105; // a guaranteed safe automated stop at the zebra crossing
 export const PAD_HALF = 2.8;
 export const MEDALS = Object.freeze({bronze:750,silver:1350,gold:2200}); // provisional 6-stop calibration
@@ -49,15 +50,24 @@ export function forwardDistance(from,at){let d=at-routeAt(from); if(d < -PAD_HAL
 export function hazardDelta(h,distance){let delta=h.at-routeAt(distance);if(delta < -10)delta+=ROUTE_LENGTH;return delta*(1+(h.approach||0));}
 export function hazardHalfLength(h){return ({rickshaw:1.65,scooter:1.35,cow:1.4,dog:.84}[h.type]||1.05);}
 export function hazardHalfWidth(h){return ({rickshaw:1.24,scooter:.88,cow:1.03,dog:.77,manhole:.86}[h.type]||.95);}
+// Time-to-contact uses relative speed and the collider edge (not display distance).
+// Use the maximum cruise rate as a conservative warning horizon even while braking.
+export const WARNING_SECONDS=3.25;
+export function hazardCue(h,distance,speed,clock=0,x=0){
+  const delta=hazardDelta(h,distance),relative=1+(h.approach||0);
+  const seconds=Math.max(0,(delta-hazardHalfLength(h))/Math.max(.4,Math.max(speed,12.2)*relative));
+  const lateral=Math.abs(hazardX(h,clock)-x);
+  return {h,delta,seconds,lateral,visible:delta>-.4&&seconds<=WARNING_SECONDS,threat:lateral<=hazardHalfWidth(h)+.55};
+}
 export function hazardX(h,clock){return LANES[h.lane+1]+(h.moves? Math.sin(clock*.9)*.44:0);}
 export function deliveryPoints(base,streak,perfect,priorityOnTime){
   return Math.floor(base*(4+Math.min(streak,4))/4)+(perfect?50:0)+(priorityOnTime?30:0);
 }
 export function calculateResult(run){
   const complete=run.completed.size===STOPS.length;
-  const delivery=run.points, time=Math.floor(clamp(run.remaining,0,60))*15;
+  const delivery=run.points, nearMiss=run.nearMissPoints||0, time=Math.floor(clamp(run.remaining,0,60))*15;
   const safety=run.hardHits===0?300:0, completion=complete?200:0;
-  const score=Math.max(0,delivery+time+safety+completion);
+  const score=Math.max(0,delivery+nearMiss+time+safety+completion);
   let medal=null;
   if(run.completed.size>=Math.ceil(STOPS.length*.6)){
     if(complete&&run.hardHits<=1&&score>=MEDALS.gold)medal='Gold';
@@ -65,7 +75,7 @@ export function calculateResult(run){
     else if(score>=MEDALS.bronze)medal='Bronze';
   }
   const baseXP=20*run.completed.size, medalXP=({Bronze:50,Silver:100,Gold:150}[medal]||0);
-  return Object.freeze({id:run.id,complete,count:run.completed.size,score,delivery,time,safety,completion,medal,
+  return Object.freeze({id:run.id,complete,count:run.completed.size,score,delivery,nearMiss,time,safety,completion,medal,
     coins:Math.min(Math.floor(score/100),complete?50:10),
     baseXP,medalXP,xp:baseXP+medalXP,hardHits:run.hardHits,perfect:run.perfect});
 }
@@ -76,7 +86,7 @@ export class GameRun {
     this.assist=assist; this.state='playing'; this.clock=0; this.remaining=SHIFT_SECONDS;
     this.distance=0;this.speed=CRUISE_SPEED;this.lane=0;this.x=0;this.targetLane=0;this.moveFrom=0;this.moveTime=0;this.queued=0;
     this.completed=new Set();this.passed=new Set();this.hitKeys=new Set();this.crossings=new Set();
-    this.points=0;this.streak=0;this.perfect=0;this.hardHits=0;this.pips=3;
+    this.points=0;this.nearMissPoints=0;this.clearedKeys=new Set();this.streak=0;this.perfect=0;this.hardHits=0;this.pips=3;
     this.recover=0;this.immune=0;this.cooldown=0;this.crossWait=0;this.events=[];this.result=null;
   }
   emit(type,data={}){this.events.push({type,...data});}
@@ -139,8 +149,9 @@ export class GameRun {
     let wanted=this.recover>0?2:Math.min(12.2,CRUISE_SPEED+this.distance/240);
     if(stop&&Math.abs(stop.delta)<16)wanted=Math.min(wanted,stop.fragile?2.9:4.2);
     // This crossing has one finite auto-wait per lap; never asks the player to brake.
+    if(!this.crossings.has(lap)&&local>=CROSSING-14&&local<CROSSING-5)wanted=Math.min(wanted,Math.max(2.5,(CROSSING-5-local)*1.12));
     if(local >= CROSSING-5 && local < CROSSING && !this.crossings.has(lap)){
-      this.crossings.add(lap); this.crossWait=1.65; this.emit('crossing');
+      this.crossings.add(lap); this.crossWait=CROSSING_WAIT; this.emit('crossing');
     }
     if(this.crossWait>0){this.speed=0;}else this.speed+=(wanted-this.speed)*Math.min(1,dt*7);
     this.distance+=this.speed*dt;
@@ -153,9 +164,19 @@ export class GameRun {
       if(this.immune>0)continue;
       if(h.hard){
         this.hardHits++;this.pips--;this.streak=0;this.recover=1.1;this.immune=1.65;this.queued=0;
-        this.emit('hit',{name:h.type,hard:true,pips:this.pips,animal:Boolean(h.animal),id:h.id});
+        this.emit('hit',{name:h.type,hard:true,pips:this.pips,animal:Boolean(h.animal),id:h.id,side:Math.sign(this.x-hazardX(h,this.clock))||Math.sign(h.lane)||1});
         if(this.pips<=0){this.pips=1;this.remaining=Math.max(0,this.remaining-12);this.distance+=3;this.x=0;this.lane=0;this.targetLane=0;this.moveTime=0;this.emit('checkpoint');}
-      }else{this.recover=.7;this.immune=.7;this.emit('hit',{name:h.type,hard:false});}
+      }else{this.recover=.7;this.immune=.7;this.emit('hit',{name:h.type,hard:false,id:h.id,side:Math.sign(this.x-hazardX(h,this.clock))||1});}
+    }
+    // Reward safely clearing a nearby moving vehicle; never incentivize close
+    // encounters with people or animals. One event per hazard per lap.
+    for(const h of HAZARDS){
+      if(!h.approach||h.animal)continue;
+      const key=lap+':'+h.id,at=lap*ROUTE_LENGTH+h.at,edge=at+hazardHalfLength(h)/(1+h.approach);
+      if(this.clearedKeys.has(key)||!(before<=edge&&this.distance>edge))continue;
+      this.clearedKeys.add(key);
+      const gap=Math.abs(this.x-hazardX(h,this.clock))-hazardHalfWidth(h);
+      if(!this.hitKeys.has(key)&&!this.recover&&gap>=.35&&gap<=1.55){this.nearMissPoints+=15;this.emit('nearMiss',{id:h.id,name:h.type,points:15,side:Math.sign(this.x-hazardX(h,this.clock))||1});}
     }
     if(this.remaining>0&&this.assist&&this.opportunity?.perfect)this.deliver();
     for(const s of STOPS){
