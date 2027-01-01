@@ -10,9 +10,10 @@ import {SkinnedCast} from './animation/skinned-cast.js';
 import characterURLs from './character-assets.js';
 import * as T from 'three';
 import {setHeroPaintTextures,heroPaintReady} from './v09/stylized.js';
-import heroAlbedoURL from '../assets/characters/v12/courier_albedo_2048.png?url';
-import heroFinishURL from '../assets/characters/v12/courier_finish_1024.png?url';
-import heroV12 from '../assets/characters/v12/manifest.partial.json' with {type:'json'};
+import heroAlbedoURL from '../assets/characters/v13/hero/courier_albedo_2048.png?url';
+import heroFinishURL from '../assets/characters/v13/hero/courier_finish_1024.png?url';
+import heroV13 from '../assets/characters/v13/hero/manifest.partial.json' with {type:'json'};
+import animalsV13 from '../assets/characters/v13/animals/manifest.partial.json' with {type:'json'};
 import artV11 from '../assets/characters/v11/manifest.partial.json' with {type:'json'};
 const $=id=>document.getElementById(id);
 const defaults={sound:true,assist:false,motion:matchMedia('(prefers-reduced-motion: reduce)').matches,showFps:true,quality:'auto',leftHanded:false,swipe:true,controlSize:'normal'};
@@ -103,10 +104,12 @@ function handleEvents(){
   if(!run)return;
   for(const e of run.drain()){
     if(e.type==='delivery'){
-      flash(`${e.perfect?'PERFECT!':'DELIVERED!'} +${e.points}${e.priorityOnTime?' • ON TIME':''}`,'good',1.5);audio.tone(e.perfect?'perfect':'delivery');view.throwPaper(e);
+      flash(`${e.perfect?'PERFECT!':e.grade==='great'?'GREAT TIMING!':'DELIVERED!'} +${e.points}${e.priorityOnTime?' • ON TIME':''}`,'good',1.5);audio.tone(e.perfect?'perfect':'delivery');view.throwPaper(e);
     }else if(e.type==='invalid')flash(e.reason,'warn',.85);
     else if(e.type==='miss')flash('MISSED STOP • RETRY NEXT LOOP','warn',1.4);
     else if(e.type==='hit'){view.impact(e,run);if(e.animal){flash('ANIMAL SAFE • EMERGENCY BRAKE','warn',1.5);audio.tone('hit');continue;}flash(e.hard?`${names[e.name]} • RECOVERING`:`${names[e.name]} • SLOWDOWN`,'warn',1.4);audio.tone('hit');}
+    else if(e.type==='stage'){flash(`RIDE LEVEL ${e.tier+1} • ${e.name.toUpperCase()}`,'good',1.8);}
+    else if(e.type==='cleanPass'&&e.chain%3===0){flash(`CLEAN ROUTE ×${e.chain} • +${e.points}`,'good',.9);}
     else if(e.type==='nearMiss'){view.nearMiss?.(e);flash('NEAR MISS +15','good',.85);audio.tone('delivery');}
     else if(e.type==='checkpoint')flash('SAFE RECOVERY • −12 SEC','warn',1.6);
     else if(e.type==='crossing')flash('PEDESTRIAN CROSSING • AUTO STOP','normal',1.8);
@@ -123,7 +126,7 @@ function finish(result){
   $('medal-title').textContent=result.medal?`${result.medal.toUpperCase()} MEDAL`:result.complete?'ROUTE COMPLETE':'SHIFT REPORT';
   $('result-title').textContent=result.complete?'Shift complete!':'Time’s up!';
   $('final-score').textContent=fmt(result.score);$('result-count').textContent=`${result.count} / ${STOPS.length}`;
-  for(const key of ['delivery','nearMiss','time','safety','completion'])$('b-'+key).textContent='+'+fmt(result[key]);
+  for(const key of ['delivery','nearMiss','cleanPass','time','safety','completion'])$('b-'+key).textContent='+'+fmt(result[key]??0);
   $('coins').textContent='+'+fmt(result.coins);$('xp').textContent='+'+fmt(result.xp);
   $('xp-breakdown').textContent=`${result.baseXP} base + ${result.medalXP} medal XP`;
   $('result-note').textContent=!persisted?'Progress could not be saved on this browser. You can still replay.':result.score>prev?'NEW PERSONAL BEST!':result.complete?'Great work! Improve your timing on the next shift.':'Look ahead to line up with each marked delivery zone.';
@@ -140,12 +143,13 @@ function renderHUD(force=false){
   $('delivery-dots').innerHTML=STOPS.map((_,i)=>`<i class="${i<run.completed.size?'done':''}"></i>`).join('');
   const seconds=Math.ceil(run.remaining);$('time').textContent=`${Math.floor(seconds/60).toString().padStart(2,'0')}:${(seconds%60).toString().padStart(2,'0')}`;
   $('time-bar').style.width=(100*run.remaining/180)+'%';
-  const targetScore=run.points+run.nearMissPoints;visualScore=settings.motion?targetScore:Math.min(targetScore,visualScore+Math.max(1,(targetScore-visualScore)*.45));$('score').textContent=fmt(visualScore);
+  const targetScore=(run.totalPoints??run.points+run.nearMissPoints);visualScore=settings.motion?targetScore:Math.min(targetScore,visualScore+Math.max(1,(targetScore-visualScore)*.45));$('score').textContent=fmt(visualScore);
   const combo=1+Math.min(run.streak,4)*.25;$('combo').textContent='×'+combo.toFixed(2);if(combo>lastCombo){$('combo').classList.remove('combo-pop');void $('combo').offsetWidth;$('combo').classList.add('combo-pop');}lastCombo=combo;
   $('district-name').textContent=districtName(run.distance).toUpperCase();
   $('pips').innerHTML=[0,1,2].map(i=>`<i class="${i<run.pips?'active':''}"></i>`).join('');
   $('cargo').textContent=run.papersRemaining+' PAPERS';
-  $('speed').textContent=Math.round(run.speed*3.6)+' km/h';
+  $('speed').textContent=Math.round(run.speed*3.6)+' km/h'+(run.brake>.35?' · BRAKING':'');
+  $('difficulty-tag').textContent=(run.difficulty?.name??'WARM UP').toUpperCase();
   const s=run.nextStop,opp=run.opportunity;
   if(s){$('next-stop').textContent=s.name+(s.priority?' • Priority':'');$('distance').textContent=opp?'READY':Math.max(0,Math.ceil(s.delta))+' m';$('lane-arrow').textContent=s.lane<0?'LEFT':s.lane>0?'RIGHT':'CENTRE';}
   $('deliver').classList.toggle('ready',Boolean(opp));$('deliver').classList.toggle('perfect',Boolean(opp?.perfect));
@@ -204,8 +208,8 @@ try{
        setHeroPaintTextures(base,finish);
       }catch(e){console.warn('Courier unique texture not available; retaining vertex paint',e);}
      };
-     const [cast]=await Promise.all([SkinnedCast.load(characterURLs,cleanMaterial,{...artV11,...heroV12}),loadHeroPaint()]);view=new StudioScene($('world'),settings,{cast});view.mode='WebGL 3D';}catch(err){console.warn('Full 3D unavailable, using compatibility rendering',err);view=new CompatScene($('world'),settings);}}else{view=new CompatScene($('world'),settings);}
-  if(view.mode==='compatibility'){$('home').querySelector('.home-bottom span:last-child').textContent='v0.12 • 2D COMPATIBILITY';$('world').setAttribute('aria-label','Illustrated compatibility riding scene');}
+     const [cast]=await Promise.all([SkinnedCast.load(characterURLs,cleanMaterial,{...artV11,...heroV13,...animalsV13}),loadHeroPaint()]);view=new StudioScene($('world'),settings,{cast});view.mode='WebGL 3D';}catch(err){console.warn('Full 3D unavailable, using compatibility rendering',err);view=new CompatScene($('world'),settings);}}else{view=new CompatScene($('world'),settings);}
+  if(view.mode==='compatibility'){$('home').querySelector('.home-bottom span:last-child').textContent='v0.13 • 2D COMPATIBILITY';$('world').setAttribute('aria-label','Illustrated compatibility riding scene');}
   $('play').innerHTML=playLabel;$('play').disabled=false;
   $('world').addEventListener('game-context-lost',()=>{if(run)run.pause();audio.stop();$('error-message').textContent='Graphics context was lost. Reload to start a new shift.';show('error');});
   applySettings();show('home');
@@ -235,8 +239,8 @@ function loop(t){
 if(view)requestAnimationFrame(loop);
 // Read-only diagnostic surface for runtime verification. No game mutation hooks.
 Object.defineProperty(window,'__KHABARWALA__',{value:Object.freeze({
-  snapshot:()=>run?{screen,state:run.state,distance:run.distance,lane:run.lane,x:run.x,remaining:run.remaining,score:run.points+run.nearMissPoints,completed:[...run.completed],next:run.nextStop,opportunity:run.opportunity,hardHits:run.hardHits,pips:run.pips,profile:{...profile},performance:view?.performance}: {screen,profile:{...profile},performance:view?.performance},
-  build:'0.12.0',
+  snapshot:()=>run?{screen,state:run.state,distance:run.distance,lane:run.lane,x:run.x,remaining:run.remaining,score:(run.totalPoints??run.points+run.nearMissPoints),completed:[...run.completed],next:run.nextStop,opportunity:run.opportunity,hardHits:run.hardHits,pips:run.pips,profile:{...profile},difficulty:run.difficulty,lateralVelocity:run.lateralVelocity,lean:run.lean,brake:run.brake,performance:view?.performance}: {screen,profile:{...profile},performance:view?.performance},
+  build:'0.13.0',
   visual:()=>({heroPaint:heroPaintReady(),renderMode:view?.mode,quality:settings.quality}),
   renderer:()=>view?.mode,
   cast:()=>view?.cast?{roles:[...view.cast.entries.keys()],rigged:Boolean(view.player.skin),animations:([...view.cast.entries.values()]).reduce((n,e)=>n+e.clips.size,0)}:null

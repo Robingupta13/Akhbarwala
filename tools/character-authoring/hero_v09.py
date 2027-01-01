@@ -113,7 +113,7 @@ def hero_v09(Sculpt,wmix,smooth,interp,shade,mix,V):
         xx=-.445+i*.022
         a.finish='cloth'
         a.tube([(xx,1.10,-.282),(xx+.009,1.10,-.282)],.003,'ffbb7b','satchel',6)
-    if getattr(a,'art_revision','')=='12':
+    if getattr(a,'art_revision','') in ('12','13'):
         # One continuous flattened leather shoulder sling, wrapped over the
         # shoulder and out from the sculpted shirt. Both ends reach the satchel.
         # The front and back use the same spine/chest skin envelopes.
@@ -195,25 +195,48 @@ def hero_v09(Sculpt,wmix,smooth,interp,shade,mix,V):
     for side in [-1,1]:
         a.finish='hair'
         a.vertical([(hy-.03,.029,.040,side*.225,-.012),(hy+.05,.049,.060,side*.217,-.024),(hy+.13,.057,.083,side*.194,-.028)],hair,'head',28)
-    # Traditional khaki Nehru/Gandhi folded side cap: tall ridge, tapered ends,
-    # elliptical base and side-fold seam. No visor, helmet shell or official insignia.
-    base=hy+.165
-    def capshape(p,c,u,z,ang,t):
-        C=cos(ang);S=sin(ang)
-        zz=c.z+z.z*math.copysign(abs(S)**.60,S)
-        xx=u.x*math.copysign(abs(C)**.80,C)
-        lift=(.052*abs(S)**1.5)*(t**.8)
-        return V((xx,p.y+lift,zz))
-    a.finish='cloth'
-    a.vertical([(base,.24,.232,0,-.013),(base+.025,.266,.256,0,-.013),(base+.073,.257,.260,0,-.017),(base+.135,.195,.264,0,-.023),(base+.193,.085,.243,0,-.028),(base+.237,.010,.218,0,-.028)],lambda p,ang,t:shade('c99b58',.92+.13*abs(cos(ang))+.045*t),'head',64,capshape)
-    a.finish='cloth'
-    a.vertical([(base-.006,.242,.23,0,-.013),(base+.007,.261,.251,0,-.013),(base+.030,.260,.253,0,-.013)],'a9783f','head',56)
-    a.finish='cloth'
-    a.tube([(0,base+.247,-.23),(0,base+.24,-.10),(0,base+.24,.07),(0,base+.25,.19)],.009,'e0b879','head',14)
-    for side in [-1,1]:
+    # V13 follows the concept board's low, fore/aft folded Gandhi side cap.
+    # A long ridge and two visible fabric folds replace the pointy bulb/hat.
+    if getattr(a,'art_revision','')=='13':
+        base=hy+.155
+        def folded_cap(p,c,u,z,ang,t):
+            C=cos(ang);S=sin(ang)
+            # Flat-sided rounded rectangle becomes a narrow, fore-aft ridge.
+            # Slight slope from back to front; no single pointed apex.
+            xx=u.x*math.copysign(abs(C)**.36,C)
+            zz=c.z+z.z*math.copysign(abs(S)**.49,S)
+            yy=p.y+.014*S*t
+            return V((xx,yy,zz))
         a.finish='cloth'
-        a.tube([(side*.216,base+.073,-.146),(side*.227,base+.073,0),(side*.214,base+.081,.151)],.007,'a67538','head',12)
-    # small original scarlet fabric tab on cap, far smaller than official badge.
-    a.finish='cloth'
-    a.panel([(-.034,base+.044,.225),(.034,base+.044,.225),(.03,base+.096,.225),(-.03,base+.096,.225)],red,'head')
-    return a,bones,dict(hipY=hipY,headY=headY,role='courier',style='post',face='moustached_courier',headwear='nehru_cap',build=.90,design='original_v09')
+        a.vertical([(base,.252,.237,0,-.014),(base+.018,.267,.260,0,-.018),(base+.073,.265,.272,0,-.019),(base+.126,.250,.267,0,-.022),(base+.169,.208,.257,0,-.025),(base+.210,.032,.232,0,-.028),(base+.217,.012,.221,0,-.028)],lambda p,k,t:shade('c89c58',.90+.11*abs(cos(k))+.035*t),'head',64,folded_cap)
+        a.finish='cloth'
+        a.vertical([(base-.004,.253,.239,0,-.014),(base+.009,.269,.264,0,-.018),(base+.037,.268,.270,0,-.018)],'9e7138','head',56,folded_cap)
+        a.tube([(0,base+.210,-.247),(0,base+.214,-.17),(0,base+.217,-.063),(0,base+.221,.075),(0,base+.228,.19)],.006,'edc483','head',14)
+        for side in [-1,1]:
+            # The fold is a sewn panel seam, not a brim. Follows the flatter wall.
+            a.tube([(side*.229,base+.122,-.200),(side*.256,base+.103,-.105),(side*.266,base+.076,.024),(side*.252,base+.086,.169)],.0055,'aa793f','head',12)
+            a.tube([(side*.211,base+.141,-.17),(side*.239,base+.123,-.07),(side*.257,base+.099,.055),(side*.232,base+.115,.157)],.003,'e8b671','head',10)
+        a.panel([(-.029,base+.048,.245),(.029,base+.048,.245),(.026,base+.084,.245),(-.026,base+.084,.245)],red,'head')
+    else:
+        # Traditional khaki Nehru/Gandhi folded side cap: tall ridge, tapered ends,
+        # elliptical base and side-fold seam. No visor, helmet shell or official insignia.
+        base=hy+.165
+        def capshape(p,c,u,z,ang,t):
+            C=cos(ang);S=sin(ang)
+            zz=c.z+z.z*math.copysign(abs(S)**.60,S)
+            xx=u.x*math.copysign(abs(C)**.80,C)
+            lift=(.052*abs(S)**1.5)*(t**.8)
+            return V((xx,p.y+lift,zz))
+        a.finish='cloth'
+        a.vertical([(base,.24,.232,0,-.013),(base+.025,.266,.256,0,-.013),(base+.073,.257,.260,0,-.017),(base+.135,.195,.264,0,-.023),(base+.193,.085,.243,0,-.028),(base+.237,.010,.218,0,-.028)],lambda p,ang,t:shade('c99b58',.92+.13*abs(cos(ang))+.045*t),'head',64,capshape)
+        a.finish='cloth'
+        a.vertical([(base-.006,.242,.23,0,-.013),(base+.007,.261,.251,0,-.013),(base+.030,.260,.253,0,-.013)],'a9783f','head',56)
+        a.finish='cloth'
+        a.tube([(0,base+.247,-.23),(0,base+.24,-.10),(0,base+.24,.07),(0,base+.25,.19)],.009,'e0b879','head',14)
+        for side in [-1,1]:
+            a.finish='cloth'
+            a.tube([(side*.216,base+.073,-.146),(side*.227,base+.073,0),(side*.214,base+.081,.151)],.007,'a67538','head',12)
+        # small original scarlet fabric tab on cap, far smaller than official badge.
+        a.finish='cloth'
+        a.panel([(-.034,base+.044,.225),(.034,base+.044,.225),(.03,base+.096,.225),(-.03,base+.096,.225)],red,'head')
+    return a,bones,dict(hipY=hipY,headY=headY,role='courier',style='post',face='moustached_courier',headwear='folded_Gandhi_side_cap' if getattr(a,'art_revision','')=='13' else 'nehru_cap',build=.90,design='original_v09',**({'capDesign':'low-profile elongated fore/aft folded-ridge khaki fabric, contrast hem and side seam'} if getattr(a,'art_revision','')=='13' else {}))

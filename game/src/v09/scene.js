@@ -1,10 +1,11 @@
 import * as T from 'three';
-import {STOPS,HAZARDS,LANES,CROSSING,ROUTE_LENGTH,PAD_HALF,routeAt,hazardDelta,hazardX,hazardCue,CROSSING_WAIT} from '../core.js';
+import {STOPS,HAZARDS,LANES,CROSSING,ROUTE_LENGTH,PAD_HALF,routeAt,hazardMotion,CROSSING_WAIT} from '../core.js';
 import {frame,districtAt,animalCycles,CHUNK,slope} from './route.js';
 import {P,piece,bake,mat,rnd,tex,iconTexture,shadowTexture} from './materials.js';
 import {Street,at,ribbon} from './street.js';
 import {vendorCart,traffic,obstacle,shadow,marker} from './props.js';
-import {bicycle,newspaper} from './bicycle.js';
+import {bicycle,newspaper,THROW_TIMING} from './bicycle.js';
+import {animateStreetAnimal} from '../v13/animal-motion.js';
 import {FollowCamera} from './camera.js';
 import {StreetEffects} from './effects.js';
 import {ART_TIME,ART_MOTION,ART_DETAIL,styleCharacterMesh} from './stylized.js';
@@ -45,10 +46,17 @@ export class StudioScene{
   });
   this.obstacles=HAZARDS.map((h,i)=>{
    const g=new T.Group();this.scene.add(g);let rig=null,model;
-   if(h.animal){rig=cast.instantiate(h.type);model=rig.root;model.scale.setScalar(h.type==='cow'?1.04:.91);}
+   if(h.animal){rig=cast.instantiate(h.type);model=rig.root;model.scale.setScalar(rig.meta.worldScale??1);}
    else if(h.approach){rig=traffic(h.type,i,cast.instantiate(h.type==='rickshaw'?'auto_driver':'scooter_rider'));model=rig.root;}
    else model=obstacle(h);
-   g.add(model);g.add(shadow(h.type==='rickshaw'?2.5:h.type==='cow'?1.8:1.55,h.type==='rickshaw'?3.1:h.type==='cow'?2.6:1.9,this.texShadow));
+   g.add(model);
+   if(h.type==='cow'){
+    // A tiny scattered hay/leaf patch at the cow’s lowered muzzle; purely visual.
+    const food=new T.Group();food.position.set(0,.023,rig.meta.grazeMuzzleZ??.97);
+    for(let j=0;j<9;j++){const a=j*2.39996;const leaf=new T.Mesh(new T.ConeGeometry(.025,.22,4),mat(j%3?0x8a8d48:0xb6a15b,.88,0,'leaf'));leaf.position.set(Math.cos(a)*(.08+j*.013),.015,Math.sin(a)*(.08+j*.012));leaf.rotation.set(.65,0,a);food.add(leaf);}
+    bake(food);g.add(food);
+   }
+   g.add(shadow(h.type==='rickshaw'?2.5:h.type==='cow'?1.8:1.55,h.type==='rickshaw'?3.1:h.type==='cow'?2.6:1.9,this.texShadow));
    return {h,g,model,rig};
   });
   // A pair of animated crossing pedestrians and roadside characters.
@@ -75,24 +83,26 @@ export class StudioScene{
   this.pipeline.configure(qa);this.pipeline.resize(this.width,this.height,ratio);ART_DETAIL.value=qa==='low'?.35:1;
  }
  resetEffects(){this.cameraReady=false;this.follow.reset();this.fx.reset();this.lastX=0;this.lastSpeed=0;this.lean=0;this.steer=0;this.recipientBursts.clear();this.throwState=null;this.paper.visible=false;this.waves.clear();this.animalYield.clear();this.broken.clear();this.puddleHits.clear();this.sparkAge=9;this.sparks.visible=false;this.player.reset();for(const x of this.debris){x.age=9;x.m.visible=false;}}
- throwPaper(e){this.throwState={...e,age:0,launch:null};this.recipientBursts.set(e.id,this.elapsed+.79);}
+ throwPaper(e){this.throwState={...e,age:0,launch:null};this.recipientBursts.set(e.id,this.elapsed+THROW_TIMING.hide);}
  yieldAnimal(e){if(e.animal)this.animalYield.set(e.id,this.elapsed);}
  burst(perfect){if(this.settings.motion)return;this.sparkAge=0;this.sparkMat.color.set(perfect?0xffd354:0x79f2c2);this.sparkOrigin.copy(this.player.group.position).add(new T.Vector3(0,1.2,0));}
  nearMiss(e){if(this.settings.motion)return;this.fx.emit(this.player.group.position.clone().add(new T.Vector3(0,.8,0)),{color:0x72f3c0,count:15,side:e.side*.8,spread:.7});}
- impact(e,run){if(e.name==='puddle'&&e.id)this.puddleHits.set(e.id,this.elapsed);if(!this.settings.motion){this.follow.impulse(e.side||1,e.hard?.21:.10);this.fx.emit(this.player.group.position.clone().add(new T.Vector3(0,.15,0)),{color:e.name==='puddle'?0x8fdce8:0xe6bb78,count:e.name==='puddle'?32:16,spread:2.3,side:(e.side||1)*.5,up:1.9});}if(e.animal){this.yieldAnimal(e);return;}
+ impact(e,run){if(e.animal&&e.braked){this.yieldAnimal(e);if(!this.settings.motion)this.fx.emit(V(frame(run.distance-1,run.x,.13)),{color:0xcab49a,count:8,spread:.55,up:.25,lifetime:.4});return;}if(e.name==='puddle'&&e.id)this.puddleHits.set(e.id,this.elapsed);if(!this.settings.motion){this.follow.impulse(e.side||1,e.hard?.21:.10);this.fx.emit(this.player.group.position.clone().add(new T.Vector3(0,.15,0)),{color:e.name==='puddle'?0x8fdce8:0xe6bb78,count:e.name==='puddle'?32:16,spread:2.3,side:(e.side||1)*.5,up:1.9});}if(e.animal){this.yieldAnimal(e);return;}
   if((e.name==='crate'||e.name==='cart')&&e.id){let key=Math.floor(run.distance/ROUTE_LENGTH)+':'+e.id;this.broken.add(key);if(!this.settings.motion){const o=this.obstacles.find(o=>o.h.id===e.id),p=o.g.position;for(let i=0;i<this.debris.length;i++){const q=this.debris[i],a=i*2.39996;q.age=0;q.m.visible=true;q.m.material.color.set(e.name==='cart'?[0xe9a34b,0x8db84a,0xbc7950][i%3]:i%3?0xb97e48:0xe2b072);q.m.position.copy(p).add(new T.Vector3(Math.cos(a)*.28,.45+(i%3)*.16,Math.sin(a)*.30));q.vel.set(Math.cos(a)*(1.3+rnd(i)*1.8),2.0+rnd(i+5)*2.3,Math.sin(a)*(1.3+rnd(i+8)*1.9));}}}
   if(!this.settings.motion){this.sparkAge=0;this.sparkOrigin.copy(this.player.group.position).add(new T.Vector3(0,.35,0));this.sparkMat.color.set(0xffb544);}
  }
  update(run,dt,active){
   this.elapsed+=dt;ART_TIME.value=this.elapsed;ART_MOTION.value=this.settings.motion?0:1;const d=run?.distance||0,x=run?.x||0,clock=run?.clock||0;const moving=active&&run?.state==='playing';this.street.update(d);
   const thisLap=Math.floor(d/ROUTE_LENGTH),next=run?.nextStop;
-  for(const o of this.obstacles){const {h,g,rig,model}=o,delta=hazardDelta(h,d);const hs=d+delta;
-   g.visible=delta>-8&&delta<(h.approach?88:57)&&!this.broken.has(thisLap+':'+h.id);if(!g.visible)continue;
-   let lane=hazardX(h,clock),sway=0,yieldAge=this.animalYield.has(h.id)?this.elapsed-this.animalYield.get(h.id):-1;
-   if(yieldAge>=0&&yieldAge<1.65){const side=h.lane===-1?-1:h.lane===1?1:(h.id.endsWith('1')?-1:1);lane+=side*Math.min(2.75,yieldAge*3.4);sway=side*Math.min(.70,yieldAge*1.2);}else if(yieldAge>=1.65)this.animalYield.delete(h.id);
-   at(g,hs,lane,0);g.rotation.x=Math.atan(slope(hs));model.rotation.y=sway;
-   if(rig?.wheels){for(const w of rig.wheels)w.rotation.x=d*h.approach/(w.userData.radius??(h.type==='rickshaw'?.40:.37));rig.driver?.sample([{name:'Drive',time:clock*.7+h.at*.02,weight:1}]);model.rotation.z=h.type==='scooter'?Math.sin(clock*.9+h.at)*.035:0;rig.body.position.y=.018*Math.sin(d*2.4+h.at);}
-   if(h.animal&&rig){const stride=h.type==='cow'?1.42:1.35,travel=d*h.approach+(yieldAge>0?Math.min(yieldAge,1.65)*1.7:0);rig.animateAnimal(travel/model.scale.x,{strideLength:stride,clock,yielding:yieldAge>=0,pace:clamp((run?.speed??0)*h.approach/.3,0,1)});}
+  for(const o of this.obstacles){const {h,g,rig,model}=o,m=run?.hazardMotion?.(h)??hazardMotion(h,d,clock),delta=m.delta,hs=d+delta;
+   g.visible=m.active!==false&&delta>-8&&delta<(h.approach?88:57)&&!this.broken.has(m.key??thisLap+':'+h.id);if(!g.visible)continue;
+   const yieldAge=this.animalYield.has(h.id)?this.elapsed-this.animalYield.get(h.id):-1;
+   if(yieldAge>=1.65)this.animalYield.delete(h.id);
+   // Both collision and renderer read the core's actual pose. No separate
+   // visual lane translation on animal contact. Cow stays put; dog crosses.
+   at(g,hs,m.x,0,m.heading??0);g.rotation.x=Math.atan(slope(hs));model.rotation.y=0;
+   if(rig?.wheels){for(const w of rig.wheels)w.rotation.x=(m.travel??d*h.approach)/(w.userData.radius??(h.type==='rickshaw'?.40:.37));rig.driver?.sample([{name:'Drive',time:clock*.7+h.at*.02,weight:1}]);model.rotation.z=h.type==='scooter'?Math.sin(clock*.9+h.at)*.035:0;rig.body.position.y=.018*Math.sin(d*2.4+h.at);}
+   if(h.animal&&rig)animateStreetAnimal(rig,m,clock,{scale:model.scale.x,alertAge:yieldAge});
    if(h.type==='puddle'){const age=this.elapsed-(this.puddleHits.get(h.id)??-10);model.traverse(m=>{if(m.userData.ripple){m.scale.setScalar(age<1.1?1+age*1.8:1+.07*Math.sin(this.elapsed*2));m.material.opacity=age<1.1?.48*(1-age/1.1):.20;}});}
   }
   for(const p of this.pads){const sd=forward(d,p.s.at),delta=sd-d,side=p.s.lane,done=Boolean(run?.completed.has(p.s.id)),isNext=next?.id===p.s.id;
@@ -112,17 +122,32 @@ export class StudioScene{
    p.rig.root.visible=!near&&s-d<34&&s-d>-9;if(!p.rig.root.visible)continue;
    const walk=i<4,t=clock*.56+p.phase,offset=walk?1.00*Math.sin(t):0;at(p.rig.root,s+offset,p.side*5.36,.19,walk?(Math.cos(t)>0?PI:0):(p.side<0?PI/2:-PI/2));p.rig.animateCitizen(clock,{walking:walk,pace:.60,phase:p.phase,reduced:false});
   }
-  const vel=dt>0?clamp((x-this.lastX)/dt,-12,12):0,speed=run?.speed||0;
-  const leanTarget=!this.settings.motion?clamp(-vel*.023,-.25,.25):0;
-  this.lean+=(leanTarget-this.lean)*Math.min(1,dt*10||1);this.steer+=(clamp(vel*.025,-.30,.30)-this.steer)*Math.min(1,dt*11||1);
-  this.accel+=(clamp((speed-this.lastSpeed)/Math.max(dt,.016),-9,9)-this.accel)*Math.min(1,dt*7||1);this.lastSpeed=speed;
-  at(this.player.group,d,x,0);this.player.group.rotation.x=Math.atan(slope(d));this.player.group.rotation.z=this.lean+(!this.settings.motion&&run?.recover>0?.07*Math.sin(clock*16):0);at(this.playerShadow,d,x,.023);this.playerShadow.rotation.x=-PI/2+Math.atan(slope(d));this.lastX=x;
-  const t=this.throwState;if(t)t.age+=dt;this.player.pose(d,run,t,this.settings.motion,{steer:this.steer,accel:this.accel,lean:this.lean,recover:run?.recover||0,speed,clock});
+  const vel=run?.lateralVelocity??(dt>0?clamp((x-this.lastX)/dt,-12,12):0),speed=run?.speed||0;
+  const physicalLean=run?.lean??clamp(-vel*.023,-.25,.25);
+  const leanTarget=this.settings.motion?physicalLean*.28:physicalLean;
+  this.lean+=(leanTarget-this.lean)*Math.min(1,dt*12||1);
+  this.steer+=(clamp(run?.steer??vel*.025,-.55,.55)-this.steer)*Math.min(1,dt*14||1);
+  this.accel+=(clamp(run?.acceleration??(speed-this.lastSpeed)/Math.max(dt,.016),-12,9)-this.accel)*Math.min(1,dt*8||1);this.lastSpeed=speed;
+  // Local bike forward is -Z. Heading follows actual lateral/forward motion;
+  // steering and banking are not fake sprites changing lanes.
+  at(this.player.group,d,x,0);this.player.group.rotation.y+=clamp(-Math.atan2(vel,Math.max(3,speed)),-.55,.55);this.player.group.rotation.x=Math.atan(slope(d));this.player.group.rotation.z=this.lean;
+  at(this.playerShadow,d,x,.023);this.playerShadow.rotation.x=-PI/2+Math.atan(slope(d));this.lastX=x;
+  const t=this.throwState,feel={steer:this.steer,accel:this.accel,lean:this.lean,lateralVelocity:vel,brake:Math.max(run?.brake??0,(run?.animalBrake||run?.crossWait>0)? .6 : 0),recover:run?.recover||0,speed,clock,dt};
+  if(t){
+   const beforeAge=t.age;t.age+=dt;
+   // If a slow frame straddles the release, sample the exact release pose
+   // once. No launch pop from a hand already in its follow-through/regrip.
+   if(!t.launch&&beforeAge<THROW_TIMING.release&&t.age>=THROW_TIMING.release){
+    this.player.pose(d,run,{...t,age:THROW_TIMING.release},this.settings.motion,feel);
+    t.launch=this.player.skin.grips.get(t.lane).getWorldPosition(new T.Vector3()).clone();
+   }
+  }
+  this.player.pose(d,run,t,this.settings.motion,feel);
   if(t){const hand=this.player.skin.grips.get(t.lane),handAt=hand.getWorldPosition(new T.Vector3());
-   if(t.age<.13)this.paper.visible=false;
-   else if(t.age<.37){this.paper.visible=true;this.paper.position.copy(handAt);this.paper.rotation.set(.25,t.lane*.4,t.lane*.45);}
-   else{if(!t.launch)t.launch=handAt.clone();const u=clamp((t.age-.37)/.42,0,1),target=V(frame(t.targetDistance,t.lane*5.04,1.37));this.paper.position.copy(t.launch).lerp(target,u);this.paper.position.y+=Math.sin(u*PI)*.75;this.paper.rotation.set(this.settings.motion?0:u*PI*2,t.lane*u*PI*.8,0);this.paper.visible=u<1;if(u<1&&!this.settings.motion)this.fx.emit(this.paper.position,{count:2,color:0xfff0c9,spread:.17,up:.13,lifetime:.28});}
-   if(t.age>=.79){this.paper.visible=false;this.throwState=null;}
+   if(t.age<THROW_TIMING.pickup)this.paper.visible=false;
+   else if(t.age<THROW_TIMING.release){this.paper.visible=true;this.paper.position.copy(handAt);this.paper.rotation.set(.25,t.lane*.4,t.lane*.45);}
+   else{if(!t.launch)t.launch=handAt.clone();const u=clamp((t.age-THROW_TIMING.release)/THROW_TIMING.flight,0,1),target=V(frame(t.targetDistance,t.lane*5.04,1.37));this.paper.position.copy(t.launch).lerp(target,u);this.paper.position.y+=Math.sin(u*PI)*.75;this.paper.rotation.set(this.settings.motion?0:u*PI*2,t.lane*u*PI*.8,0);this.paper.visible=u<1;if(u<1&&!this.settings.motion)this.fx.emit(this.paper.position,{count:2,color:0xfff0c9,spread:.17,up:.13,lifetime:.28});}
+   if(t.age>=THROW_TIMING.cleanup){this.paper.visible=false;this.throwState=null;}
   }else this.paper.visible=false;
   this.follow.update(d,x,run?.speed||0,dt,{reduced:this.settings.motion,aspect:this.width/this.height});
   this.dome.position.copy(this.camera.position);

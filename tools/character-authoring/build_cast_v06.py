@@ -9,7 +9,7 @@ sys.path.insert(0,str(pathlib.Path(__file__).parent))
 from hero_v06 import hero_v06
 from hero_v09 import hero_v09
 from animal_v10 import sculpt_animal, actions_animal
-REVISION='12' if '--art12' in sys.argv else '11' if '--art11' in sys.argv else '10' if '--art10' in sys.argv else '09' if '--art09' in sys.argv else '06'
+REVISION='13' if '--art13' in sys.argv else '12' if '--art12' in sys.argv else '11' if '--art11' in sys.argv else '10' if '--art10' in sys.argv else '09' if '--art09' in sys.argv else '06'
 from mathutils import Vector, Quaternion, Euler
 from math import sin, cos, pi, sqrt, exp
 OUT=pathlib.Path(sys.argv[sys.argv.index('--')+1]).resolve()
@@ -85,7 +85,7 @@ class Sculpt:
         # Recalculate consistent outwards normals component-by-component.
         ob=bpy.data.objects.new(name+'_Skin',me);bpy.context.collection.objects.link(ob)
         ob.parent=rig
-        if REVISION in ('11','12'):
+        if REVISION in ('11','12','13'):
             ids={'plaster':0,'wood':1,'cloth':2,'skin':3,'paper':4,'paint':5,'metal':6,'rubber':7,'glass':8,'leaf':9,'water':10,'stone':11,'ceramic':12,'hair':13,'soil':14}
             finish=me.attributes.new(name='_finish_id',type='FLOAT',domain='POINT')
             finish.data.foreach_set('value',[float(ids[k]) for k in self.finish_ids])
@@ -617,13 +617,13 @@ def human_actions(rig,role):
         keys=[]
         for f,x,k,y,kk,bob in [(0,-71,100,-37,43,0),(6,-83,111,-48,56,.01),(12,-67,98,-66,93,0),(18,-49,56,-83,111,.01),(24,-37,43,-71,100,0),(30,-48,56,-83,111,.01),(36,-66,93,-67,98,0),(42,-83,111,-49,56,.01),(48,-71,100,-37,43,0)]:
             keys.append((f,pose(pelvis=(4,0,0),spine=(12,0,0),chest=(5,0,0),neck=(-14,0,0),head=(-5,0,0),thigh_L=(x,0,-4),shin_L=(k,0,0),foot_L=(-x-k,0,0),thigh_R=(y,0,4),shin_R=(kk,0,0),foot_R=(-y-kk,0,0),upper_arm_L=(-36,0,-3),forearm_L=(-58,0,0),upper_arm_R=(-36,0,3),forearm_R=(-58,0,0),offset_pelvis=(0,bob,0))))
-        if REVISION in ('09','11','12'):
+        if REVISION in ('09','11','12','13'):
             for f,p in keys:
                 p['satchel']=(2.8*sin(f/48*TAU),0,3.5*cos(f/48*TAU))
                 p['shirtHem']=(1.6*sin(f/48*TAU),0,1.0*cos(f/48*TAU))
                 p['head']=(-5,2.0*sin(f/48*TAU),1.2*cos(f/48*TAU))
         key_action(rig,'Ride',keys)
-        if REVISION in ('09','11','12'):
+        if REVISION in ('09','11','12','13'):
             # Authored upper-body action strips for actual runtime crossfades.
             for clip,rows in {
               'Brake':[(0,0,0,0),(5,21,-3,5),(12,13,-2,3),(23,0,0,0)],
@@ -678,14 +678,14 @@ def clear():
             col.remove(d)
 def build(name):
     clear();bpy.context.scene.render.fps=30
-    a,bones,meta=(hero_v09 if REVISION in ('09','11','12') else hero_v06)(Sculpt,wmix,smooth,interp,shade,mix,v) if name=='courier' else human(name,CAST[name]) if name in CAST else sculpt_animal(name,Sculpt,v,wmix,smooth,mix,shade) if REVISION in ('10','11','12') else animal(name)
+    a,bones,meta=(hero_v09 if REVISION in ('09','11','12','13') else hero_v06)(Sculpt,wmix,smooth,interp,shade,mix,v) if name=='courier' else human(name,CAST[name]) if name in CAST else sculpt_animal(name,Sculpt,v,wmix,smooth,mix,shade) if REVISION in ('10','11','12','13') else animal(name)
     rig=make_rig(name,bones);mesh=a.append_mesh(name,rig)
     if name in CAST:human_actions(rig,name)
-    elif REVISION in ('10','11','12'):actions_animal(rig,name,meta,key_action)
+    elif REVISION in ('10','11','12','13'):actions_animal(rig,name,meta,key_action)
     else:animal_actions(rig,name)
     # UV atlas only for the unique hero paint pass. The sculpt, skin and actions
     # remain byte-equivalent in authored geometry/pose; UV seams split GPU vertices.
-    if REVISION=='12' and name=='courier':
+    if REVISION in ('12','13') and name=='courier':
         import numpy as np
         bpy.ops.object.select_all(action='DESELECT');mesh.select_set(True);bpy.context.view_layer.objects.active=mesh
         bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT')
@@ -697,20 +697,20 @@ def build(name):
         pos=np.array([(x,z,-y) for x,y,z in a.verts],dtype=np.float32)
         colors=np.array(a.colors,dtype=np.float32)
         mask=np.array([int(v.value) for v in me.attributes['_finish_id'].data],dtype=np.uint8)
-        np.savez_compressed('/tmp/khabarwala-v12-hero-uv.npz',tri=tri,uv=tuv,pos=pos,colors=colors,mask=mask)
+        np.savez_compressed('/tmp/khabarwala-v'+REVISION+'-hero-uv.npz',tri=tri,uv=tuv,pos=pos,colors=colors,mask=mask)
         bpy.ops.object.select_all(action='DESELECT')
     rig['asset_role']=name;rig['art_revision']=REVISION;rig['description']='Original hand-defined contour sculptures with smooth skin envelopes and original keyed actions.'
     bpy.context.view_layer.objects.active=rig;rig.select_set(True);mesh.select_set(True)
     bpy.context.scene.frame_set(0)
     out=OUT/(name+'.glb')
-    bpy.ops.export_scene.gltf(filepath=str(out),export_format='GLB',use_selection=True,export_animations=True,export_animation_mode='NLA_TRACKS',export_frame_range=False,export_force_sampling=True,export_reset_pose_bones=True,export_leaf_bone=False,export_texcoords=REVISION=='12' and name=='courier',export_vertex_color='ACTIVE',export_skins=True,export_all_influences=False,export_extras=True,export_attributes=REVISION in ('11','12'))
+    bpy.ops.export_scene.gltf(filepath=str(out),export_format='GLB',use_selection=True,export_animations=True,export_animation_mode='NLA_TRACKS',export_frame_range=False,export_force_sampling=True,export_reset_pose_bones=True,export_leaf_bone=False,export_texcoords=REVISION in ('12','13') and name=='courier',export_vertex_color='ACTIVE',export_skins=True,export_all_influences=False,export_extras=True,export_attributes=REVISION in ('11','12','13'))
     # Verify GLB structure and record precise asset metadata.
     import struct
     raw=out.read_bytes();chunklen=struct.unpack_from('<I',raw,12)[0];g=json.loads(raw[20:20+chunklen])
     animations=[x['name'] for x in g.get('animations',[])]
     triangles=sum(g['accessors'][p['indices']]['count']//3 for mesh in g['meshes'] for p in mesh['primitives'])
-    if REVISION in ('11','12'):meta.update(finishMask={'attribute':'_finish_id','regions':sorted(set(a.finish_ids))},artRevision='0.12' if REVISION=='12' else '0.11')
-    if REVISION=='12' and name=='courier':meta.update(uniquePaint={'uv':'TEXCOORD_0','albedo':'courier_albedo_2048.png','finish':'courier_finish_1024.png','finishChannels':['roughness','cavity','height']})
+    if REVISION in ('11','12','13'):meta.update(finishMask={'attribute':'_finish_id','regions':sorted(set(a.finish_ids))},artRevision='0.12' if REVISION=='12' else '0.13' if REVISION=='13' else '0.11')
+    if REVISION in ('12','13') and name=='courier':meta.update(uniquePaint={'uv':'TEXCOORD_0','albedo':'courier_albedo_2048.png','finish':'courier_finish_1024.png','finishChannels':['roughness','cavity','height']})
     meta.update(vertices=len(a.verts),triangles=triangles,bones=len(bones),clips=animations,bytes=len(raw))
     assert g.get('skins') and len(animations)>=2,(name,animations)
     print('BUILT',name,meta,flush=True)

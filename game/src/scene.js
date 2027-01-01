@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {LANES, STOPS, HAZARDS, CROSSING, ROUTE_LENGTH, PAD_HALF, routeAt, hazardX, hazardDelta} from './core.js';
+import {LANES, STOPS, HAZARDS, CROSSING, ROUTE_LENGTH, PAD_HALF, routeAt, hazardMotion} from './core.js';
 import {createCharacterArt} from './characters.js';
 import {animateCitizen,animateAnimal,pedalKnee,smooth,blend3} from './animation/motion.js';
 import {attachCourier,poseCourier} from './animation/skinned-cast.js';
@@ -333,7 +333,7 @@ export class SceneView {
       this.player.skin=attachCourier(cast,this.player.rider);
     }
     this.obstacles=HAZARDS.map((h,i)=>{
-      if(h.approach){
+      if(h.approach||h.animal){
         const rig=h.animal?(cast?cast.instantiate(h.type):art.animal(h.type)):art.traffic(h.type,i,cast?cast.instantiate(h.type==='rickshaw'?'auto_driver':'scooter_rider'):null);
         const g=new THREE.Group();this.scene.add(g);g.add(rig.root);
         // Ground contact shadow plus three tapered amber arrow bars point
@@ -502,18 +502,13 @@ export class SceneView {
     this.world.position.z=d-index*CHUNK;
     const wpos=(at)=>{let delta=at-routeAt(d);if(delta<-9)delta+=ROUTE_LENGTH;return delta;};
     for(const {h,g,rig,cue} of this.obstacles){
-      const dz=hazardDelta(h,d);g.visible=dz>-8&&dz<79;
+      const m=run?.hazardMotion?.(h)??hazardMotion(h,d,clock),dz=m.delta;g.visible=dz>-8&&dz<79;
       if(g.visible){
-        let laneX=hazardX(h,clock);
-        if(h.animal&&this.animalYield.has(h.id)){
-          const elapsed=this.time-this.animalYield.get(h.id);
-          if(elapsed<1.5)laneX+=(h.lane===-1?-1:1)*Math.min(2.4,elapsed*5.4);
-          else this.animalYield.delete(h.id);
-        }
-        g.position.set(laneX,0,-dz);
-        if(rig?.wheels)for(const wheel of rig.wheels)wheel.rotation.x=d*h.approach/.38;
+        g.position.set(m.x,0,-dz);g.rotation.y=m.heading??0;
+        if(rig?.wheels)for(const wheel of rig.wheels)wheel.rotation.x=m.travel/.38;
         if(rig?.driver)rig.driver.sample([{name:'Drive',time:this.settings.motion?0:clock+h.at*.03,weight:1}]);
-        if(h.animal&&(rig?.legs||rig?.skinned))animateAnimal(rig,d*h.approach,{reduced:this.settings.motion,time:clock});
+        if(h.animal&&rig?.skinned)rig.animateAnimal(m.travel,{pace:m.crossing?1:0,clock,reduced:this.settings.motion});
+        else if(h.animal&&rig?.legs)animateAnimal(rig,m.travel,{reduced:this.settings.motion,time:clock});
         if(cue)cue.visible=dz>2.1;
       }
     }

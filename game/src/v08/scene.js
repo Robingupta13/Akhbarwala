@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {STOPS,HAZARDS,LANES,CROSSING,ROUTE_LENGTH,PAD_HALF,routeAt,hazardDelta,hazardX,hazardCue,CROSSING_WAIT} from '../core.js';
+import {STOPS,HAZARDS,LANES,CROSSING,ROUTE_LENGTH,PAD_HALF,routeAt,hazardMotion,hazardX,hazardCue,CROSSING_WAIT} from '../core.js';
 import {frame,districtAt,animalCycles,CHUNK,slope} from './route.js';
 import {P,piece,bake,mat,rnd,tex,iconTexture,shadowTexture} from './materials.js';
 import {Street,at,ribbon} from './street.js';
@@ -82,13 +82,12 @@ export class StudioScene{
  update(run,dt,active){
   this.elapsed+=dt;const d=run?.distance||0,x=run?.x||0,clock=run?.clock||0;const moving=active&&run?.state==='playing';this.street.update(d);
   const thisLap=Math.floor(d/ROUTE_LENGTH),next=run?.nextStop;
-  for(const o of this.obstacles){const {h,g,rig,warn,model}=o,delta=hazardDelta(h,d);const hs=d+delta;
-   g.visible=delta>-8&&delta<(h.approach?88:57)&&!this.broken.has(thisLap+':'+h.id);if(!g.visible)continue;
-   let lane=hazardX(h,clock),sway=0,yieldAge=this.animalYield.has(h.id)?this.elapsed-this.animalYield.get(h.id):-1;
-   if(yieldAge>=0&&yieldAge<1.65){const side=h.lane===-1?-1:h.lane===1?1:(h.id.endsWith('1')?-1:1);lane+=side*Math.min(2.75,yieldAge*3.4);sway=side*Math.min(.70,yieldAge*1.2);}else if(yieldAge>=1.65)this.animalYield.delete(h.id);
-   at(g,hs,lane,0);g.rotation.x=Math.atan(slope(hs));model.rotation.y=sway;
+  for(const o of this.obstacles){const {h,g,rig,warn,model}=o,m=run?.hazardMotion?.(h)??hazardMotion(h,d,clock),delta=m.delta,hs=d+delta;
+   g.visible=delta>-8&&delta<(h.approach?88:57)&&!this.broken.has(m.key??thisLap+':'+h.id);if(!g.visible)continue;
+   const lane=m.x,yieldAge=-1;
+   at(g,hs,lane,0,m.heading??0);model.rotation.y=0;
    if(rig?.wheels){for(const w of rig.wheels)w.rotation.x=d*h.approach/(h.type==='rickshaw'?.40:.37);rig.driver?.sample([{name:'Drive',time:clock*.7+h.at*.02,weight:1}]);model.rotation.z=h.type==='scooter'?Math.sin(clock*.9+h.at)*.035:0;rig.body.position.y=.018*Math.sin(d*2.4+h.at);}
-   if(h.animal&&rig){const stride=h.type==='cow'?1.42:1.35,travel=d*h.approach+(yieldAge>0?Math.min(yieldAge,1.65)*1.7:0);rig.animateAnimal(travel,{strideLength:stride,pace:clamp((run?.speed??0)*h.approach/.7,0,1)});}
+   if(h.animal&&rig){rig.animateAnimal(m.travel/model.scale.x,{pace:m.crossing?1:0,clock,reduced:false});}
    const cue=hazardCue(h,d,run?.speed||0,clock,x);warn.visible=cue.visible&&(!h.animal||yieldAge<0);warn.scale.setScalar(cue.threat?1.21:.82);
   }
   for(const p of this.pads){const sd=forward(d,p.s.at),delta=sd-d,side=p.s.lane,done=Boolean(run?.completed.has(p.s.id)),isNext=next?.id===p.s.id;

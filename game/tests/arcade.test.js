@@ -1,26 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {GameRun,STOPS,HAZARDS,LANES,ROUTE_LENGTH,CRUISE_SPEED,hazardDelta} from '../src/core.js';
+import {GameRun,STOPS,HAZARDS,LANES,ROUTE_LENGTH,CRUISE_SPEED,START_SPEED,hazardDelta,hazardMotion,hazardHalfLength,difficultyAt} from '../src/core.js';
 import {createCharacterArt,CITIZENS} from '../src/characters.js';
 import {SceneView} from '../src/scene.js';
 
 const tick=(r,n)=>{for(let i=0;i<n;i++)r.step(1/60);};
 const inLane=(r,l)=>{r.lane=r.targetLane=l;r.x=LANES[l+1];r.moveTime=0;r.queued=0;};
-test('arcade cruise is faster; delivery approach automatically slows',()=>{
-  const r=new GameRun();assert.ok(CRUISE_SPEED>=10.6);tick(r,60);assert.ok(r.distance>10.6);
+test('arcade cruise progresses from a readable warm-up; delivery approach automatically slows',()=>{
+  const r=new GameRun();assert.equal(r.speed,START_SPEED);assert.ok(difficultyAt(210,45).cruise>CRUISE_SPEED);tick(r,60);assert.ok(r.distance>7&&r.distance<10.6);
   r.distance=STOPS[0].at-11;inLane(r,-1);
   while(r.distance<STOPS[0].at-1)r.step(1/60);
   assert.ok(r.speed<=5);assert.ok(r.opportunity);
 });
-test('four moving traffic/animal classes use a faster relative approach and repeat by lap',()=>{
-  for(const type of ['rickshaw','scooter','dog','cow']){
+test('two oncoming vehicle classes use a faster relative approach and repeat by lap; animals do not',()=>{
+  for(const type of ['rickshaw','scooter']){
     const h=HAZARDS.find(h=>h.type===type&&h.approach);assert.ok(h);
     assert.equal(hazardDelta(h,h.at),0);
     assert.ok(hazardDelta(h,h.at-10)>10);
     assert.ok(hazardDelta(h,h.at-10)-hazardDelta(h,h.at-8)>2);
     assert.ok(Math.abs(hazardDelta(h,h.at+ROUTE_LENGTH-10)-hazardDelta(h,h.at-10))<.00001);
   }
+  for(const type of ['dog','cow']){const h=HAZARDS.find(h=>h.type===type);assert.ok(!h.approach);assert.equal(hazardDelta(h,h.at-10),10);}
 });
 test('oncoming traffic costs one stability pip only in the occupied lane',()=>{
   const h=HAZARDS.find(h=>h.type==='rickshaw'&&h.approach);
@@ -28,9 +29,9 @@ test('oncoming traffic costs one stability pip only in the occupied lane',()=>{
   const safe=new GameRun();safe.distance=h.at-1;inLane(safe,0);tick(safe,18);assert.equal(safe.hardHits,0);
 });
 test('animal encounter triggers nonviolent emergency-brake event without duplicate hits',()=>{
-  const h=HAZARDS.find(h=>h.type==='dog');const r=new GameRun();r.distance=h.at-.25;inLane(r,h.lane);tick(r,10);
-  const event=r.drain().find(e=>e.type==='hit');assert.equal(event.animal,true);assert.equal(event.id,h.id);assert.equal(r.pips,2);
-  tick(r,30);assert.equal(r.hardHits,1);
+  const h=HAZARDS.find(h=>h.type==='dog');const r=new GameRun();r.clock=8;r.distance=h.at-4.0;r.speed=9;inLane(r,0);r.dogCrossings.set('0:'+h.id,r.clock-h.crossDuration*.5);tick(r,10);
+  const event=r.drain().find(e=>e.type==='hit');assert.equal(event.animal,true);assert.equal(event.braked,true);assert.equal(event.hard,false);assert.equal(event.id,h.id);assert.equal(r.pips,3);
+  tick(r,90);assert.equal(r.hardHits,0);assert.equal(r.drain().filter(e=>e.type==='hit'&&e.animal).length,0);
 });
 test('v0.3 cast matches Indian character reference; no goat or chef',()=>{
  assert.ok(!HAZARDS.some(h=>h.type==='goat'));
@@ -79,7 +80,8 @@ test('real Three.js scene construction and updates: paper flight, traffic, chara
   r.distance+=2;view.update(r,.20,true);assert.ok(car.g.position.z>first+2);
   view.update(r,.20,true);assert.equal(view.paper.visible,false);
   const animal=view.obstacles.find(o=>o.h.type==='dog');r.distance=animal.h.at-.1;view.update(r,0,true);const old=animal.g.position.x;
-  view.yieldAnimal({animal:true,id:animal.h.id});view.update(r,.4,true);assert.notEqual(animal.g.position.x,old);
+  view.yieldAnimal({animal:true,id:animal.h.id});view.update(r,.4,true);assert.equal(animal.g.position.x,old,'visual contact must not shove dog across lane');
+  r.dogCrossings.set('0:'+animal.h.id,r.clock-1);r.clock+=.4;view.update(r,.4,true);assert.notEqual(animal.g.position.x,old,'dog crossing follows authoritative clock');
   view.resetEffects();assert.equal(view.player.cargo.filter(p=>p.visible).length,6);assert.equal(view.paper.visible,false);assert.equal(view.animalYield.size,0);
  }finally{globalThis.window=previousWindow;globalThis.document=previousDocument;}
 });

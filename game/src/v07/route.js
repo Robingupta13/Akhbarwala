@@ -1,3 +1,4 @@
+import {hazardMotion} from '../core.js';
 // Pure arc-length route. All terrain, collision actors, camera and paper
 // targets share this frame. Integrated unit tangents avoid fake bent meshes.
 export const ROAD_HALF=4.32, WALK_EDGE=6.35, CHUNK=14;
@@ -17,4 +18,4 @@ export function frame(s,d=0,y=0){
 export function localDelta(s,target,lane=0){const a=frame(s),b=frame(target,lane);return Math.hypot(a.x-b.x,a.z-b.z);}
 export function districtAt(s){const t=((s%292)+292)%292;return t<88?'bazaar':t<155?'banyan':t<228?'civic':'indigo';}
 export function cadence(distance){return -distance/1.28;} // ~79–91 RPM at arcade cruise
-export function animalCycles(h,s){return Math.max(0,s)*(h.approach||0)/(h.type==='cow'?1.42:1.35);}
+export function animalCycles(h,s){return h.type==='cow'?0:hazardMotion(h,s).travel/.62;}

@@ -56,3 +56,5 @@
 
 /* v0.10 opt-out diagnostics, compact on mobile. */
 .ride-meta{flex-wrap:wrap;column-gap:6px;row-gap:3px}.fps{font-size:9px;letter-spacing:0;white-space:nowrap}
+
+#difficulty-tag{font-size:9px;color:#ffde92;letter-spacing:.04em;white-space:nowrap} #speed{white-space:nowrap}

@@ -25,7 +25,7 @@ test('rider full-body envelope stays within frame during lane switches at mobile
  }
 });
 test('warning horizon includes all approaching hazards at least three seconds before contact',()=>{
- for(const h of HAZARDS){const d=h.at-3.15*12.2;const q=hazardCue(h,d,12.2,0,LANES[h.lane+1]);assert.ok(q.visible&&q.threat,h.id);assert.ok(q.seconds<=WARNING_SECONDS);}
+ for(const h of HAZARDS){const d=h.at-3.15*12.2;const q=hazardCue(h,d,12.2,0,LANES[h.lane+1]);assert.ok(q.visible,h.id);const predicted=hazardCue(h,d,12.2,0,h.type==='dog'?q.predictedX:LANES[h.lane+1]);assert.ok(predicted.threat,h.id);assert.ok(q.seconds<=WARNING_SECONDS);}
 });
 test('crossing duration, advance warning and zero speed at crossing',()=>{
  const r=new GameRun();r.distance=CROSSING-13;let before=r.speed;for(let i=0;i<1200&&r.crossWait===0;i++)r.step(STEP_SECONDS);
