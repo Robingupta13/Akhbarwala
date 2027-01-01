@@ -7,6 +7,8 @@ All dimensions in game metres, +Y up, +Z forward. No external meshes/textures.
 import bpy, sys, math, json, pathlib, re
 sys.path.insert(0,str(pathlib.Path(__file__).parent))
 from hero_v06 import hero_v06
+from hero_v09 import hero_v09
+REVISION='09' if '--art09' in sys.argv else '06'
 from mathutils import Vector, Quaternion, Euler
 from math import sin, cos, pi, sqrt, exp
 OUT=pathlib.Path(sys.argv[sys.argv.index('--')+1]).resolve()
@@ -610,7 +612,26 @@ def human_actions(rig,role):
         keys=[]
         for f,x,k,y,kk,bob in [(0,-71,100,-37,43,0),(6,-83,111,-48,56,.01),(12,-67,98,-66,93,0),(18,-49,56,-83,111,.01),(24,-37,43,-71,100,0),(30,-48,56,-83,111,.01),(36,-66,93,-67,98,0),(42,-83,111,-49,56,.01),(48,-71,100,-37,43,0)]:
             keys.append((f,pose(pelvis=(4,0,0),spine=(12,0,0),chest=(5,0,0),neck=(-14,0,0),head=(-5,0,0),thigh_L=(x,0,-4),shin_L=(k,0,0),foot_L=(-x-k,0,0),thigh_R=(y,0,4),shin_R=(kk,0,0),foot_R=(-y-kk,0,0),upper_arm_L=(-36,0,-3),forearm_L=(-58,0,0),upper_arm_R=(-36,0,3),forearm_R=(-58,0,0),offset_pelvis=(0,bob,0))))
+        if REVISION=='09':
+            for f,p in keys:
+                p['satchel']=(2.8*sin(f/48*TAU),0,3.5*cos(f/48*TAU))
+                p['shirtHem']=(1.6*sin(f/48*TAU),0,1.0*cos(f/48*TAU))
+                p['head']=(-5,2.0*sin(f/48*TAU),1.2*cos(f/48*TAU))
         key_action(rig,'Ride',keys)
+        if REVISION=='09':
+            # Authored upper-body action strips for actual runtime crossfades.
+            for clip,rows in {
+              'Brake':[(0,0,0,0),(5,21,-3,5),(12,13,-2,3),(23,0,0,0)],
+              'Accelerate':[(0,0,0,0),(6,-15,2,-5),(16,-9,0,-2),(27,0,0,0)],
+              'BankL':[(0,0,0,0),(7,7,-13,-7),(14,3,-8,-4),(24,0,0,0)],
+              'BankR':[(0,0,0,0),(7,7,13,7),(14,3,8,4),(24,0,0,0)],
+              'Recover':[(0,0,0,0),(4,18,-12,8),(9,-8,10,-6),(16,4,-5,3),(28,0,0,0)],
+              'RideIdle':[(0,0,0,0),(14,2,4,2),(28,0,-6,-2),(42,0,0,0)]
+            }.items():
+                action=[]
+                for f,lean,twist,bag in rows:
+                    action.append((f,pose(pelvis=(4,0,0),spine=(12+lean,twist*.4,twist*.3),chest=(5+lean*.45,twist*.6,twist*.2),neck=(-14-lean*.5,-twist*.25,0),head=(-5-lean*.25,twist*.4,0),satchel=(bag,0,twist*.43),shirtHem=(bag*.42,0,twist*.2),upper_arm_L=(-36,0,-3),forearm_L=(-58,0,0),upper_arm_R=(-36,0,3),forearm_R=(-58,0,0))))
+                key_action(rig,clip,action)
         for side,tag in [(-1,'L'),(1,'R')]:
             poses=[]
             for f,x,z,k,turn in [(0,-36,side*3,-58,0),(4,38,side*12,-46,side*7),(8,-25,side*60,-78,side*12),(11,-39,side*96,-20,side*18),(16,-43,side*72,-22,side*12),(22,-36,side*3,-58,0)]:
@@ -652,11 +673,11 @@ def clear():
             col.remove(d)
 def build(name):
     clear();bpy.context.scene.render.fps=30
-    a,bones,meta=hero_v06(Sculpt,wmix,smooth,interp,shade,mix,v) if name=='courier' else human(name,CAST[name]) if name in CAST else animal(name)
+    a,bones,meta=(hero_v09 if REVISION=='09' else hero_v06)(Sculpt,wmix,smooth,interp,shade,mix,v) if name=='courier' else human(name,CAST[name]) if name in CAST else animal(name)
     rig=make_rig(name,bones);mesh=a.append_mesh(name,rig)
     if name in CAST:human_actions(rig,name)
     else:animal_actions(rig,name)
-    rig['asset_role']=name;rig['art_revision']='06';rig['description']='Original hand-defined contour sculptures with smooth skin envelopes and original keyed actions.'
+    rig['asset_role']=name;rig['art_revision']=REVISION;rig['description']='Original hand-defined contour sculptures with smooth skin envelopes and original keyed actions.'
     bpy.context.view_layer.objects.active=rig;rig.select_set(True);mesh.select_set(True)
     bpy.context.scene.frame_set(0)
     out=OUT/(name+'.glb')

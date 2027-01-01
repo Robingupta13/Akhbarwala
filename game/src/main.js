@@ -3,11 +3,12 @@ import wordmark from '../../media/branding/Khabarwala_Wordmark.png?url';
 import rideTrack from '../../media/gameplay-concept/Khabarwala_Original_Ride_Soundtrack.m4a?url';
 import fanfareTrack from '../../media/gameplay-concept/Khabarwala_Victory_Fanfare.m4a?url';
 import {GameRun,commitResult,defaultProfile,STOPS,HAZARDS,hazardDelta,hazardX,hazardCue,STEP_SECONDS} from './core.js';
-import {StudioScene,cleanMaterial} from './v08/scene.js';
-import {CompatScene} from './v08/compat.js';
-import {districtName} from './v08/route.js';
+import {StudioScene,cleanMaterial} from './v09/scene.js';
+import {CompatScene} from './v09/compat.js';
+import {districtName} from './v09/route.js';
 import {SkinnedCast} from './animation/skinned-cast.js';
 import characterURLs from './character-assets.js';
+import heroV09 from '../assets/characters/v09/manifest.partial.json' with {type:'json'};
 
 const $=id=>document.getElementById(id);
 const defaults={sound:true,assist:false,motion:matchMedia('(prefers-reduced-motion: reduce)').matches,showFps:false,quality:'auto',leftHanded:false,swipe:true,controlSize:'normal'};
@@ -193,8 +194,8 @@ try{
   const playLabel=$('play').innerHTML;$('play').textContent='LOADING CHARACTERS…';
   const probe=document.createElement('canvas');
   const gl=probe.getContext('webgl2',{failIfMajorPerformanceCaveat:false});
-  if(gl){gl.getExtension('WEBGL_lose_context')?.loseContext();try{const cast=await SkinnedCast.load(characterURLs,cleanMaterial);view=new StudioScene($('world'),settings,{cast});view.mode='WebGL 3D';}catch(err){console.warn('Full 3D unavailable, using compatibility rendering',err);view=new CompatScene($('world'),settings);}}else{view=new CompatScene($('world'),settings);}
-  if(view.mode==='compatibility'){$('home').querySelector('.home-bottom span:last-child').textContent='v0.8 • COMPATIBILITY MODE';$('world').setAttribute('aria-label','Illustrated compatibility riding scene');}
+  if(gl){gl.getExtension('WEBGL_lose_context')?.loseContext();try{const cast=await SkinnedCast.load(characterURLs,cleanMaterial,heroV09);view=new StudioScene($('world'),settings,{cast});view.mode='WebGL 3D';}catch(err){console.warn('Full 3D unavailable, using compatibility rendering',err);view=new CompatScene($('world'),settings);}}else{view=new CompatScene($('world'),settings);}
+  if(view.mode==='compatibility'){$('home').querySelector('.home-bottom span:last-child').textContent='v0.9 • 2D COMPATIBILITY';$('world').setAttribute('aria-label','Illustrated compatibility riding scene');}
   $('play').innerHTML=playLabel;$('play').disabled=false;
   $('world').addEventListener('game-context-lost',()=>{if(run)run.pause();audio.stop();$('error-message').textContent='Graphics context was lost. Reload to start a new shift.';show('error');});
   applySettings();show('home');
@@ -225,7 +226,7 @@ if(view)requestAnimationFrame(loop);
 // Read-only diagnostic surface for runtime verification. No game mutation hooks.
 Object.defineProperty(window,'__KHABARWALA__',{value:Object.freeze({
   snapshot:()=>run?{screen,state:run.state,distance:run.distance,lane:run.lane,x:run.x,remaining:run.remaining,score:run.points+run.nearMissPoints,completed:[...run.completed],next:run.nextStop,opportunity:run.opportunity,hardHits:run.hardHits,pips:run.pips,profile:{...profile},performance:view?.performance}: {screen,profile:{...profile},performance:view?.performance},
-  build:'0.8.0',
+  build:'0.9.0',
   renderer:()=>view?.mode,
   cast:()=>view?.cast?{roles:[...view.cast.entries.keys()],rigged:Boolean(view.player.skin),animations:([...view.cast.entries.values()]).reduce((n,e)=>n+e.clips.size,0)}:null
 })});

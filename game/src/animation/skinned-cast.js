@@ -26,10 +26,10 @@ function castEntry(role,gltf,curve,meta=manifest.assets[role]){
 }
 export class SkinnedCast {
   constructor(entries){this.entries=entries;}
-  static async load(urls,curve=m=>m){
+  static async load(urls,curve=m=>m,overrides=revised){
     const pairs=await Promise.all(Object.keys(manifest.assets).map(async role=>{
       if(!urls[role])throw Error('Missing model asset URL: '+role);
-      return [role,castEntry(role,await loader.loadAsync(urls[role]),curve,revised[role]||manifest.assets[role])];
+      return [role,castEntry(role,await loader.loadAsync(urls[role]),curve,overrides[role]||manifest.assets[role])];
     }));
     return new SkinnedCast(new Map(pairs));
   }
@@ -132,7 +132,16 @@ export function poseCourier(skin,phase,legTargets,armTargets,throwing,reduced,fe
   if(throwing){throwWeight=clamp(throwing.age/.09,0,1)*clamp((.73-throwing.age)/.13,0,1);
     // Legacy lane sign is bike-local; model turns 180 degrees on its saddle.
     layers.push({name:throwing.lane<0?'ThrowR':'ThrowL',time:throwing.age,weight:throwWeight,loop:false});}
-  layers.push({name:'Ride',time:reduced?0:t,weight:1-throwWeight});skin.sample(layers);
+  let state='Ride',weight=0;
+  if(!reduced&&skin.actions.has('Brake')){
+    if(feel.recover>0){state='Recover';weight=.62;}
+    else if((feel.accel||0)<-2){state='Brake';weight=clamp(-feel.accel*.085,0,.67);}
+    else if((feel.accel||0)>1.8){state='Accelerate';weight=clamp(feel.accel*.075,0,.55);}
+    else if(Math.abs(feel.steer||0)>.04){state=feel.steer<0?'BankL':'BankR';weight=clamp(Math.abs(feel.steer)*2.1,0,.58);}
+    else if((feel.speed??4)<.2){state='RideIdle';weight=.95;}
+  }
+  if(weight>0)layers.push({name:state,time:feel.clock??t,weight:weight*(1-throwWeight)});
+  layers.push({name:'Ride',time:reduced?0:t,weight:(1-throwWeight)*(1-weight)});skin.sample(layers);
   // Subtle acceleration lean on the authored upper-body track. The grip and
   // pedal IK below then resolve back to the moving bicycle contact points.
   const torso=skin.bones.get('spine')||skin.bones.get('chest')||skin.bones.get('torso');
