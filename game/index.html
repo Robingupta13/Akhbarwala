@@ -19,7 +19,7 @@
       <div class="home-top"><div class="district-tag"><span class="pin-dot"></span> <span id="home-district">DILLI BAZAAR</span> <span>•</span> <span id="home-time">DAY ROUTE</span></div><div class="home-tools"><button id="home-fullscreen" class="utility" aria-label="Toggle fullscreen">⛶</button><button id="home-settings" class="utility" aria-label="Settings">⚙</button></div></div>
       <div class="home-content">
         <img id="wordmark" alt="Khabarwala" class="wordmark">
-        <div class="home-copy"><h1>Ready for your shift?</h1><p>Dodge street obstacles, steer into the correct lane and tap each recipient before the timer expires.</p><label class="route-select">Choose route <select id="route-select"><option value="dilli">Dilli Bazaar</option><option value="pink">Pink City · Rajasthan</option></select></label></div>
+        <div class="home-copy"><p id="compat-notice" class="compat-notice" hidden>2D compatibility mode · WebGL 3D is unavailable on this browser/device.</p><h1>Ready for your shift?</h1><p>Dodge street obstacles, steer into the correct lane and tap each recipient before the timer expires.</p><label class="route-select">Choose route <select id="route-select"><option value="dilli">Dilli Bazaar</option><option value="pink">Pink City · Rajasthan</option></select></label></div>
         <button id="play" class="primary play" autofocus><span class="play-triangle" aria-hidden="true"></span> PLAY</button>
         <div class="home-foot"><span>Tap Play or press Enter</span><span id="home-best">BEST 0</span></div>
       </div>
@@ -43,11 +43,11 @@
           <div class="steering"><button id="left" class="ride-btn direction" aria-label="Shift left"><span>←</span><small>LEFT</small></button><button id="right" class="ride-btn direction" aria-label="Shift right"><span>→</span><small>RIGHT</small></button></div>
 
         </div>
-        <div class="key-hint" id="key-hint">A / D or ← / → · Tap outlined person · Space selects recipient</div>
+        <div class="key-hint" id="key-hint">A / D or ← / → · Tap red recipient timer · Space selects recipient</div>
       </div>
     </section>
     <section id="pause-screen" class="screen modal-back" hidden aria-label="Paused">
-      <div class="panel"><p class="eyebrow">DILLI BAZAAR</p><h2>Shift paused</h2><p>Your newspaper route is waiting.</p><button id="resume" class="primary">RESUME</button><button id="restart" class="secondary">Restart shift</button><button id="pause-fullscreen" class="secondary">Toggle fullscreen</button><button id="pause-settings" class="secondary">Settings</button><button id="pause-home" class="text-button">Back to main menu</button></div>
+      <div class="panel"><p class="eyebrow" id="pause-district">DILLI BAZAAR</p><h2>Shift paused</h2><p>Your newspaper route is waiting.</p><button id="resume" class="primary">RESUME</button><button id="restart" class="secondary">Restart shift</button><button id="pause-fullscreen" class="secondary">Toggle fullscreen</button><button id="pause-settings" class="secondary">Settings</button><button id="pause-home" class="text-button">Back to main menu</button></div>
     </section>
     <section id="settings" class="screen modal-back" hidden aria-label="Settings">
       <div class="panel settings-panel"><p class="eyebrow">MAKE IT YOURS</p><h2>Settings</h2>

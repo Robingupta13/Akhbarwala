@@ -84,3 +84,5 @@
 .loader-progress{height:12px;border-radius:20px;border:1px solid #fff1c590;background:#201c2a80;overflow:hidden}
 #loader-fill{height:100%;width:0;background:linear-gradient(90deg,#ffe098,#fff8d3);transition:width .15s ease-out;border-radius:20px}
 .loader-card p{font-size:14px;margin:14px 0 0;font-weight:700;color:#fff2df}@keyframes loaderPulse{50%{transform:scale(.93);opacity:.8}}@media(prefers-reduced-motion:reduce){.loader-sun{animation:none}}
+
+.compat-notice{display:block;margin:0 0 12px;padding:8px 12px;max-width:420px;border:1px solid #e8c48b;border-radius:9px;background:#172f3cdc;color:#fff0d2;font-weight:700;font-size:13px!important}.compat-notice[hidden]{display:none}

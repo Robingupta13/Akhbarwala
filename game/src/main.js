@@ -74,7 +74,7 @@ function applySettings(){
   document.body.classList.toggle('left-handed',settings.leftHanded);document.body.classList.toggle('large-controls',settings.controlSize==='large');
   $('swipe').checked=settings.swipe;$('control-size').value=settings.controlSize;
   $('sound').checked=settings.sound;$('motion').checked=settings.motion;$('show-fps').checked=settings.showFps;$('quality').value=settings.quality;
-  $('fps').hidden=!settings.showFps;$('route-select').value=settings.level;$('lighting').value=settings.lighting;$('home-district').textContent=settings.level==='pink'?'PINK CITY':'DILLI BAZAAR';$('home-time').textContent=settings.lighting==='cycle'?'AUTO CYCLE':settings.lighting.toUpperCase();if(view)view.needsDraw=true;
+  $('fps').hidden=!settings.showFps;$('route-select').value=settings.level;$('lighting').value=settings.lighting;$('home-district').textContent=settings.level==='pink'?'PINK CITY':'DILLI BAZAAR';$('pause-district').textContent=$('home-district').textContent;$('home-time').textContent=settings.lighting==='cycle'?'AUTO CYCLE':settings.lighting.toUpperCase();if(view)view.needsDraw=true;
   if(run)run.assist=false;
   if(!settings.sound)audio.stop();
   view?.applyQuality(true);
@@ -225,7 +225,7 @@ try{
       }catch(e){console.warn('Courier unique texture not available; retaining vertex paint',e);}
      };
      const [cast]=await Promise.all([SkinnedCast.load(urlsForLevel(settings.level),cleanMaterial,{...artV11,...heroV13,...animalsV13,...artV15,...regionalV16,camel:camelV16},(n,total)=>cityLoading(settings.level,.07+.74*n/total,'Loading cast '+n+' / '+total)),loadHeroPaint()]);cityLoading(settings.level,.85,'Building the streets and lighting…');await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));view=new StudioScene($('world'),settings,{cast});view.mode='WebGL 3D';}catch(err){console.warn('Full 3D unavailable, using compatibility rendering',err);view=new CompatScene($('world'),settings);}}else{view=new CompatScene($('world'),settings);}
-  if(view.mode==='compatibility'){$('home').querySelector('.home-bottom span:last-child').textContent='v0.16 • 2D COMPATIBILITY';$('world').setAttribute('aria-label','Illustrated compatibility riding scene');}
+  if(view.mode==='compatibility'){$('home').querySelector('.home-bottom span:last-child').textContent='v0.16 • 2D COMPATIBILITY';$('world').setAttribute('aria-label','Illustrated compatibility riding scene');$('compat-notice').hidden=false;}else{$('world').setAttribute('aria-label','Three-dimensional '+(settings.level==='pink'?'Pink City':'Dilli Bazaar')+' riding scene');$('compat-notice').hidden=true;}
   $('play').innerHTML=playLabel;$('play').disabled=false;
   $('world').addEventListener('game-context-lost',()=>{if(run)run.pause();audio.stop();$('error-message').textContent='Graphics context was lost. Reload to start a new shift.';show('error');});
   cityLoading(settings.level,1,'Ready to ride');applySettings();show('home');hideCityLoader();

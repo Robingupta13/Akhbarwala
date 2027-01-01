@@ -14,7 +14,7 @@
 | PC-06 | Papers fall off the rack | Immediately empty remaining cargo, cancel pending throw, spawn paper copies with individual gravity/flutter/spin, settle and persist on road until restart. | Exactly one scatter event, count equals remaining stock; actual scene pool visible and cleared on restart. |
 | PC-07 | Restart after fall | After recovery, same selected city begins a fresh shift: score, distance, deliveries, timer, cargo and attempt ID reset. Both hard and soft obstacle impacts trigger this. Animal safety brakes are not crashes. | Both routes, hard/soft, recovery lock, fresh shift tests. |
 | PC-08 | Red dot only nearby | Opens at 15–24 m (speed-dependent); 2.6 s timer maximum, closes on passing, throw, pause/finish or fall. No menu preview target. No delivery-induced slowdown. Tap exact recipient and correct lane. | Distance gate, timer, scene projection and both full route tests. |
-| PC-09 | Loading transition on city selection | Immediate fullscreen arrival screen; actual per-GLB progress and scene-build stage; route choice persisted and URL carries city. | Source/build; owner-browser visual review still required. |
+| PC-09 | Loading transition on city selection | Immediate fullscreen arrival screen; actual per-GLB progress and scene-build stage; route choice persisted and URL carries city. | Browser smoke test visibly confirmed pink travel loader followed by Pink City menu. |
 | PC-10 | Pink sky | Pink City has rose/pink day sky, peach horizon and rose fog; mauve/violet night with warm horizon. Dilli retains turquoise. Day/night/auto cycle retained. | Actual scene uniform checks and night intensity. |
 | PC-11 | Organized revision | Versioned game/assets/characters/v16, game/src/v16, source scripts, model index, QA tests and this iteration folder; previous files preserved. | Git diff/commit. |
 
@@ -30,6 +30,7 @@
 - Full route automated pilot, all six deliveries, zero actual crash impacts: Dilli 40.68 s / 2,415 points / Gold; Pink City 37.80 s / 2,415 points / Gold. These are simulation outcomes, **not measured rendering FPS**.
 - Vite production build successful. Vite warns about the ~900 kB uncompressed main JS bundle; regional GLB downloads are filtered by selected city but mobile networking/GPU validation remains required.
 - Actual GLB studio renders reviewed; visual verification caught and corrected saddle clipping.
+- Browser smoke test using the managed Chrome preview (2D compatibility): confirmed loader, pink sky, marker absent at 34 m and present near the recipient, pottery impact scattering six papers, zero cargo during recovery, and same-city restart with six papers and 03:00 timer. The browser lacks WebGL support; these screenshots do not represent the full 3D art. Pause city label and compatibility notice corrected after inspection.
 - Production quality acceptance is not 100% certifiable without live hardware QA, actual gameplay capture, device FPS/frame-time measurement, and artistic sign-off. Canvas fallback is illustrative rather than full 3D.
 
 ## Reproduce
