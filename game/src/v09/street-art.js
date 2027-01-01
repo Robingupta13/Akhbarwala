@@ -2,17 +2,61 @@
  * profiles are preserved through v09's static geometry batching.
  */
 import * as T from 'three';
-import {piece,rod,mat,bake,label,arch,rnd,P,skinSurface} from './materials.js';
+import {piece,rod,mat,bake,label,arch,rnd,P,skinSurface,cavity} from './materials.js';
+import {artMaterial} from './stylized.js';
 const TAU=Math.PI*2;
-export function loft(g,sections,color,kind='paint',n=32,shape=1){
- // Rounded cross sections with continuous normals, used for pottery, cloth and
- // vehicle forms. The superellipse exponent keeps the softened squared profile.
- const v=[],uv=[],ix=[];
- for(let i=0;i<sections.length;i++){const [y,x,z,cx=0,cz=0]=sections[i];for(let k=0;k<=n;k++){let a=k/n*TAU,ca=Math.cos(a),sa=Math.sin(a),xx=Math.sign(ca)*Math.abs(ca)**shape,zz=Math.sign(sa)*Math.abs(sa)**shape;v.push(cx+xx*x,y,cz+zz*z);uv.push(k/n,i/(sections.length-1));if(i<sections.length-1&&k<n){const a=i*(n+1)+k,b=a+n+1;ix.push(a,b,a+1,a+1,b,b+1);}}}
- const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(v,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(ix);geo.computeVertexNormals();const m=new T.Mesh(geo,mat(color,.86,0,kind));g.add(m);return m;
+// The local vertex tint and compact indexed surfaces are baked into the same
+// material batched geometry as the rest of the district. No extra texture/draw
+// call per flower, utensil or handmade fruit.
+const tintMaterials=new Map();
+function coloredMaterial(kind){
+ if(!tintMaterials.has(kind))tintMaterials.set(kind,artMaterial(kind,0xffffff,{vertexColors:true}));
+ return tintMaterials.get(kind);
 }
-export function clayPot(g,x,y,z,scale=1,c=0xb9704d){
- const q=new T.Group();loft(q,[[0,.01,.01],[.02,.25,.25],[.11,.31,.31],[.20,.34,.34],[.28,.32,.32],[.36,.25,.25],[.40,.19,.19],[.43,.19,.19],[.46,.25,.25],[.49,.25,.25],[.50,.20,.20]],c,'ceramic',30);piece(q,'cyl',0x644533,0,.474,0,.39,.015,.39,0,0,0,'soil');q.position.set(x,y,z);q.scale.setScalar(scale);g.add(q);return q;
+function meshStream(g,p,uv,ix,kind,col=null,color=0xffffff,seams=[]){
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(p,3));
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+ if(col)geo.setAttribute('color',new T.Float32BufferAttribute(col,3));
+ geo.setIndex(ix);geo.computeVertexNormals();
+ // The ring UV seam is split, but its tangent shading is continuous.
+ const norm=geo.getAttribute('normal');
+ for(const [a,b] of seams){
+  let n=new T.Vector3(norm.getX(a)+norm.getX(b),norm.getY(a)+norm.getY(b),norm.getZ(a)+norm.getZ(b)).normalize();
+  norm.setXYZ(a,n.x,n.y,n.z);norm.setXYZ(b,n.x,n.y,n.z);
+ }
+ const m=new T.Mesh(geo,col?coloredMaterial(kind):mat(color,.86,0,kind));g.add(m);return m;
+}
+export function loft(g,sections,color,kind='paint',n=32,shape=1,tint=null){
+ // Rounded cross sections with continuous normals. Optional authored ring tint
+ // lets a glazed lip, terra-cotta body or fruit blush carry its own colour.
+ const v=[],uv=[],ix=[],col=[],seams=[],base=new T.Color(color);
+ for(let i=0;i<sections.length;i++){
+  const [y,x,z,cx=0,cz=0,ringColor=color]=sections[i],rc=new T.Color(ringColor);
+  const start=v.length/3;seams.push([start,start+n]);
+  for(let k=0;k<=n;k++){
+   let a=k/n*TAU,ca=Math.cos(a),sa=Math.sin(a),xx=Math.sign(ca)*Math.abs(ca)**shape,zz=Math.sign(sa)*Math.abs(sa)**shape;
+   v.push(cx+xx*x,y,cz+zz*z);uv.push(k/n,i/(sections.length-1));
+   if(tint){const c=rc.clone().multiplyScalar(tint(i,k===n?0:k,a));col.push(c.r,c.g,c.b);}
+   if(i<sections.length-1&&k<n){const a=i*(n+1)+k,b=a+n+1;ix.push(a,b,a+1,a+1,b,b+1);}
+  }
+ }
+ return meshStream(g,v,uv,ix,kind,tint?col:null,base.getHex(),seams);
+}
+/** Open, thick-rimmed ceramic vessel. The inner wall follows the same lathed
+ * section stream downward and has real thickness/depth, no floating disk lid. */
+export function clayPot(g,x,y,z,scale=1,c=0xb9704d,fill='none'){
+ const q=new T.Group(),base=new T.Color(c),lip=base.clone().lerp(new T.Color(0xf5c484),.24).getHex();
+ const shadow=base.clone().multiplyScalar(.54).getHex();
+ const profile=[[0,.015,.015],[.018,.20,.20],[.05,.26,.26],[.14,.32,.32],[.23,.34,.34],[.32,.29,.29],[.40,.207,.207],[.437,.195,.195],[.452,.23,.23,0,0,lip],[.477,.247,.247,0,0,lip],[.498,.23,.23,0,0,lip],
+ [.50,.194,.194,0,0,lip],[.48,.181,.181,0,0,shadow],[.415,.174,.174,0,0,shadow],[.35,.24,.24,0,0,shadow],[.25,.285,.285,0,0,shadow],[.13,.26,.26,0,0,shadow],[.07,.13,.13,0,0,shadow],[.064,.005,.005,0,0,shadow]];
+ loft(q,profile,c,'ceramic',24,1,(i,k,a)=>.92+.06*Math.sin(a*3+i*.5)+.035*Math.cos(a*7));
+ if(fill!=='none'){
+  const liquid=fill==='tea'?0x9f6035:0x685234,kind=fill==='tea'?'water':'soil';
+  const m=piece(q,'cyl',liquid,0,.433,0,.35,.010,.35,0,0,0,kind);
+  if(fill==='soil')cavity(m,.82);
+ }
+ q.position.set(x,y,z);q.scale.setScalar(scale);g.add(q);return q;
 }
 export function clothCanopy(g,{x=0,y=2.35,z=0,width=2.4,depth=1.30,color=0x267b83,side=0,stripCount=9}={}){
  // Draped continuous strips: cloth tension/support, arch bulge and scalloped hem.
@@ -29,29 +73,76 @@ export function clothCanopy(g,{x=0,y=2.35,z=0,width=2.4,depth=1.30,color=0x267b8
  rod(g,0xa8875b,[x-width*.5,y,z],[x+width*.5,y,z],.029,'wood');
  rod(g,0x735a43,[x-width*.5,y-.14,z+depth],[x+width*.5,y-.14,z+depth],.023,'wood');
 }
-export function fruit(g,x,y,z,c,seed=1,type='orange'){
- const q=new T.Group(),k=.09+rnd(seed)*.027;
- if(type==='banana'){
-  const p=[];for(let i=0;i<6;i++){let a=-.85+i*.34;p.push(new T.Vector3(x+Math.sin(a)*k*2.1,y+.045+Math.cos(a)*k*.9,z+i*.007));}const tube=new T.TubeGeometry(new T.CatmullRomCurve3(p),14,k*.33,8,false);q.add(new T.Mesh(tube,mat(0xf2c745,.72,0,'ceramic')));
- }else{
-  const a=piece(q,'sphere',c,x,y,z,k*2,k*1.85,k*2.05,0,rnd(seed)*Math.PI,0,'ceramic');piece(q,'cyl',0x5d6d37,x,y+k*.92,z,.026,.034,.026,0,0,0,'wood');
-  if(type==='mango'){a.scale.y*=1.23;a.rotation.z=.36;}
+// Curved leaf with a real central fold and tapered silhouette. Double skin
+// shares the same 10-vertex shape, so the reverse face reads at street angles.
+function foldedLeaf(g,origin,len,width,angle,color){
+ const p=[],uv=[],ix=[];const [x,y,z]=origin,cs=Math.cos(angle),sn=Math.sin(angle);
+ for(let k=0;k<=4;k++){const t=k/4,v=Math.sin(Math.PI*t)*width,dy=.03*Math.sin(Math.PI*t);
+  for(let j=-1;j<=1;j++)p.push(x+cs*t*len-sn*v*j,y+dy+(j===0?.025:0)*Math.sin(Math.PI*t),z+sn*t*len+cs*v*j),uv.push(t,(j+1)/2);
+  if(k<4)for(let j=0;j<2;j++){const a=k*3+j,b=a+3;ix.push(a,a+1,b,a+1,b+1,b);}
  }
- g.add(q);return q;
+ const n=p.length/3,back=ix.slice();p.push(...p.slice());uv.push(...uv.slice());for(let i=0;i<back.length;i+=3)ix.push(back[i]+n,back[i+2]+n,back[i+1]+n);
+ return meshStream(g,p,uv,ix,'leaf',null,color);
 }
+export function fruit(g,x,y,z,c,seed=1,type='orange'){
+ const q=new T.Group(),r=.09+rnd(seed)*.027;
+ if(type==='banana'){
+  const p=[],uv=[],ix=[],seams=[],n=8,kmax=10;
+  const col=[],yellow=new T.Color(0xf5cc54),tip=new T.Color(0x9e7942);
+  for(let i=0;i<=kmax;i++){
+   const t=i/kmax,a=-1.05+t*2.10,center=new T.Vector3(Math.sin(a)*r*2.0,(Math.cos(a)-.44)*r*1.65,0),side=new T.Vector3(Math.sin(a),Math.cos(a),0),radius=r*(.06+.40*Math.pow(Math.sin(t*Math.PI),.45));
+   const start=p.length/3;seams.push([start,start+n]);
+   for(let k=0;k<=n;k++){let th=k/n*TAU,point=center.clone().addScaledVector(side,Math.cos(th)*radius).add(new T.Vector3(0,0,Math.sin(th)*radius*.88));p.push(point.x,point.y,point.z);uv.push(k/n,t);let f=Math.max(0,1-Math.sin(t*Math.PI)*4),cc=yellow.clone().lerp(tip,f*.48).multiplyScalar(.91+.08*Math.sin(th));col.push(cc.r,cc.g,cc.b);if(i<kmax&&k<n){const a=i*(n+1)+k,b=a+n+1;ix.push(a,a+1,b,a+1,b+1,b);}}
+  }
+  meshStream(q,p,uv,ix,'ceramic',col,0xffffff,seams);
+ }else{
+  const mango=type==='mango',a=mango?1.23:1,body=mango?.88:1,base=new T.Color(c),gold=base.clone().lerp(new T.Color(0xffa647),mango?.36:.18).getHex(),shade=base.clone().multiplyScalar(.67).getHex(),leaf=0x697b36;
+  const rings=[[-.88*r*a,.02*r,.02*r,0,0,shade],[-.76*r*a,.48*r*body,.51*r,0,0,shade],[-.47*r*a,.80*r*body,.82*r,-.01*r,0],[-.05*r*a,1*r*body,.96*r,mango?-.12*r:0,0],[.40*r*a,.92*r*body,.92*r,0,0,gold],[.74*r*a,.60*r*body,.64*r,mango?.12*r:0,0,gold],[.85*r*a,.30*r*body,.32*r,mango?.13*r:0,0],[.78*r*a,.07*r,.07*r,mango?.13*r:0,0,shade]];
+  loft(q,rings,c,'ceramic',16,1,(i,k,th)=>.92+.09*Math.sin(th+.57*seed)+.025*Math.cos(3*th+i*.76));
+  rod(q,0x735537,[.10*r,.78*r*a,0],[.10*r,.96*r*a,.018],.010,'wood');
+  if(seed%3===0)foldedLeaf(q,[.01,.07*r+.78*r*a,.01],r*.85,r*.23,seed,leaf);
+  if(mango)q.rotation.z=.30+(rnd(seed)-.5)*.2;
+ }
+ q.position.set(x,y,z);q.rotation.y=rnd(seed)*Math.PI;g.add(q);return q;
+}
+/** Woven cane bowl: continuous trapezoid body with a convincing sunken interior,
+ * two-tone alternating weave on the vertex paint and a thick rolled rim. */
 export function wovenBasket(g,x,y,z,r=.36,c=0xac7541){
- const q=new T.Group();loft(q,[[0,.02,.02],[.01,r*.64,r*.64],[.08,r*.82,r*.82],[.21,r,r],[.28,r*1.02,r*1.02],[.30,r*1.03,r*1.03]],c,'wood',26);
- for(let k=0;k<4;k++){const ring=new T.Mesh(new T.TorusGeometry(r*(.78+k*.073),.012,5,30),mat(0x825733,.84,0,'wood'));ring.rotation.x=Math.PI/2;ring.position.y=.07+k*.069;q.add(ring);}
- for(let k=0;k<12;k++){let a=k*TAU/12;rod(q,0xcb9250,[Math.cos(a)*r*.69,.03,Math.sin(a)*r*.69],[Math.cos(a)*r*1.03,.29,Math.sin(a)*r*1.03],.011,'wood');}
+ const q=new T.Group(),rim=new T.Color(c).lerp(new T.Color(0xe3b36f),.58).getHex(),inside=new T.Color(c).multiplyScalar(.57).getHex();
+ const sections=[[0,.015,.015],[.012,r*.61,r*.61]];
+ for(let i=0;i<=8;i++){let t=i/8,rr=r*(.68+.31*Math.sin(t*Math.PI/2));sections.push([.028+t*.23,rr,rr]);}
+ sections.push([.276,r*1.025,r*1.025,0,0,rim],[.291,r*1.04,r*1.04,0,0,rim],[.305,r*.99,r*.99,0,0,rim],[.300,r*.92,r*.92,0,0,inside],[.258,r*.90,r*.90,0,0,inside],[.17,r*.83,r*.83,0,0,inside],[.06,r*.61,r*.61,0,0,inside],[.035,.015,.015,0,0,inside]);
+ loft(q,sections,c,'wood',36,1,(i,k)=>i>=2&&i<=10?((Math.floor(k/2)+i)%2?.75:1.12):1);
+ // Strong outer bamboo rings shape the cool/warm material changes into the silhouette.
+ for(let k=0;k<3;k++){const t=(k+1)/4,rr=r*(.68+.31*Math.sin(t*Math.PI/2));const ring=new T.Mesh(new T.TorusGeometry(rr,.010,5,30),mat(k===1?0xc68d50:0x865d35,.82,0,'wood'));ring.rotation.x=Math.PI/2;ring.position.y=.028+t*.23;q.add(ring);}
  q.position.set(x,y,z);g.add(q);return q;
 }
+/** A sculpted compact flower rather than eight full spheres. Each petal has
+ * a curved tapered volume and individually painted pigment, and the raised
+ * pollen centre is a lathed dome. */
 export function blossom(g,x,y,z,r,c,seed=1){
- const q=new T.Group();let col=c;for(let i=0;i<8;i++){const a=i*TAU/8+seed;piece(q,'sphere',col,Math.cos(a)*r*.45,Math.sin(a*3)*r*.10,Math.sin(a)*r*.45,r*.82,r*.54,r*.73,.22,a,0,'leaf');}piece(q,'sphere',0xfada55,0,.035,0,r*.56,r*.43,r*.56,0,0,0,'leaf');q.position.set(x,y,z);g.add(q);return q;
+ const q=new T.Group(),p=[],uv=[],ix=[],colors=[],seams=[],base=new T.Color(c),cream=new T.Color(0xffe0a0),copper=new T.Color(0xc16a30),n=8,rows=5;
+ const radii=[.10,.34,.60,.82,.98],widths=[.045,.16,.23,.16,.018],thick=[.028,.10,.125,.08,.018];
+ for(let j=0;j<8;j++){
+  const a=j*TAU/8+seed,ca=Math.cos(a),sa=Math.sin(a),offset=p.length/3,tilt=.9+.18*rnd(seed+j*17);
+  for(let i=0;i<rows;i++){
+   const t=i/(rows-1),start=p.length/3;seams.push([start,start+n]);
+   for(let k=0;k<=n;k++){
+    let th=k/n*TAU,rad=r*radii[i],s=r*widths[i]*Math.sin(th),h=r*(.025+.12*Math.sin(t*Math.PI)-.035*t*t+thick[i]*Math.cos(th)*tilt);
+    p.push(ca*rad-sa*s,h,sa*rad+ca*s);uv.push(t,k/n);
+    let cc=base.clone().lerp(copper,.055*(1-t)).lerp(cream,.16*t*t).multiplyScalar(.87+.13*Math.cos(th)+.07*rnd(j+seed));colors.push(cc.r,cc.g,cc.b);
+    if(i<rows-1&&k<n){let a=offset+i*(n+1)+k,b=a+n+1;ix.push(a,a+1,b,a+1,b+1,b);}
+   }
+  }
+ }
+ meshStream(q,p,uv,ix,'leaf',colors,0xffffff,seams);
+ loft(q,[[r*.06,r*.24,r*.24],[r*.11,r*.30,r*.30],[r*.20,r*.205,r*.205],[r*.245,r*.04,r*.04]],0xf8b943,'leaf',12,1,(i,k)=>.86+.16*((i+k)%2));
+ q.position.set(x,y,z);g.add(q);return q;
 }
 export function kettle(g,x,y,z,s=1){
- const q=new T.Group();loft(q,[[.0,.02,.02],[.02,.19,.19],[.09,.23,.23],[.23,.25,.25],[.37,.20,.20],[.40,.14,.14],[.42,.13,.13]],0xb3a28a,'metal',32);
+ const q=new T.Group();loft(q,[[.0,.015,.015],[.014,.17,.17],[.026,.205,.205],[.055,.235,.235],[.13,.252,.252],[.23,.25,.25],[.31,.222,.222],[.37,.188,.188],[.40,.147,.147,0,0,0xc9bda3],[.42,.143,.143,0,0,0xe2cbaa]],0xb3a28a,'metal',28,1,(i,k)=>.9+.07*Math.sin(k*.25+i*.45));
  const cover=new T.Mesh(new T.SphereGeometry(.16,20,12,0,TAU,0,Math.PI/2),mat(0xd6c9aa,.35,.6,'metal'));cover.position.y=.42;q.add(cover);piece(q,'sphere',0x3e3e33,0,.55,0,.1,.10,.1,0,0,0,'rubber');
- const spout=new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(.20,.18,0),new T.Vector3(.32,.25,0),new T.Vector3(.37,.43,0)]),18,.048,9,false);q.add(new T.Mesh(spout,mat(0xbfb79f,.32,.72,'metal')));
+ const spout=new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(.18,.16,0),new T.Vector3(.29,.23,0),new T.Vector3(.34,.35,0),new T.Vector3(.39,.42,0)]),14,.048,8,false);q.add(new T.Mesh(spout,mat(0xbfb79f,.32,.72,'metal')));const lip=new T.Mesh(new T.TorusGeometry(.041,.009,6,15),mat(0xdac7a2,.33,.7,'metal'));lip.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(.05,.07,0).normalize());lip.position.set(.39,.42,0);q.add(lip);
  const handle=new T.Mesh(new T.TorusGeometry(.18,.022,9,24,Math.PI*1.36),mat(0x4a3e35,.86,0,'rubber'));handle.rotation.z=Math.PI*.27;handle.position.set(-.17,.28,0);q.add(handle);q.position.set(x,y,z);q.scale.setScalar(s);g.add(q);return q;
 }
 export function tiedPapers(g,x,y,z,w=.48,d=.36,h=.11){
@@ -68,7 +159,7 @@ export function jali(g,x,y,z,w,h,trim=0xdbb78b){
 export function facadeStory(g,district,seed,width,height){
  const trim=0xe5c39b;
  if(district==='residential'){
-  for(let i=0;i<3;i++)clayPot(g,-2.7+i*.55,.17,.60,.68+i*.13);
+  for(let i=0;i<3;i++)clayPot(g,-2.7+i*.55,.17,.60,.68+i*.13,0xb9704d,'soil');
   piece(g,'round',0x477d69,0,.78,.78,2.1,.16,.15,0,0,0,'metal');for(let i=0;i<10;i++)rod(g,0x477d69,[-.96+i*.21,.08,.79],[-.96+i*.21,.85,.79],.018,'metal');
   // Painted house number and an individual veranda, windows, patterned jaali.
   label(g,String(11+seed%18),'निवास',2.18,2.25,.42,.81,.32,'#386462');
@@ -99,7 +190,7 @@ export function streetSet(type,seed=1){
  const g=new T.Group();
  if(type==='tea'){
   piece(g,'round',0x23817d,0,.65,0,1.45,.66,.75,0,0,0,'paint');piece(g,'round',0xe5ba7d,0,1.03,0,1.54,.12,.83,0,0,0,'wood');kettle(g,-.42,1.1,-.10,.75);
-  for(let i=0;i<4;i++)clayPot(g,-.08+i*.22,1.10,.11,.29,0xc1885a);label(g,'CHAI','चाय',0,.63,.396,1.08,.35,'#246c68');clothCanopy(g,{y:2.09,z:-.50,width:1.70,depth:1.1,color:0x2e8f82,stripCount:7});for(let x of [-.73,.73])rod(g,0x835a42,[x,.4,-.46],[x,2.12,-.46],.036,'wood');
+  for(let i=0;i<4;i++)clayPot(g,-.08+i*.22,1.10,.11,.29,0xc1885a,'tea');label(g,'CHAI','चाय',0,.63,.396,1.08,.35,'#246c68');clothCanopy(g,{y:2.09,z:-.50,width:1.70,depth:1.1,color:0x2e8f82,stripCount:7});for(let x of [-.73,.73])rod(g,0x835a42,[x,.4,-.46],[x,2.12,-.46],.036,'wood');
  }else if(type==='flower'){
   piece(g,'round',0x9b6744,0,.56,0,1.6,.70,.86,0,0,0,'wood');piece(g,'round',0xe6b678,0,.94,0,1.68,.12,.90,0,0,0,'wood');for(let i=0;i<3;i++){const q=wovenBasket(g,-.52+i*.52,1.02,.04,.24);for(let j=0;j<4;j++)blossom(q,Math.cos(j*2.4)*.12,.31,Math.sin(j*2.4)*.12,.10,[0xffb225,0xe46989,0xffdb62][i],j);}label(g,'PHOOL','फूल',0,.58,.45,1.02,.31,'#a36b36');
  }else if(type==='press'){

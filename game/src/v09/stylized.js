@@ -5,6 +5,7 @@
  */
 import * as T from 'three';
 import {finishAtlas} from '../v11/surface-finish.js';
+import {applyBackgroundMask} from '../v12/background-masks.js';
 export const SURFACE=Object.freeze({plaster:0,wood:1,cloth:2,skin:3,paper:4,paint:5,metal:6,rubber:7,glass:8,leaf:9,water:10,stone:11,ceramic:12,hair:13,soil:14});
 const PROFILES=Object.freeze({
  plaster:[.86,0,0],wood:[.77,0,1],cloth:[.88,0,2],skin:[.57,0,3],paper:[.92,0,4],paint:[.40,.08,5],metal:[.31,.72,6],rubber:[.94,0,7],glass:[.20,.08,8],leaf:[.73,0,9],water:[.21,.15,10],stone:[.91,0,11],ceramic:[.42,.03,12],hair:[.66,0,13],soil:[.99,0,14]
@@ -22,6 +23,9 @@ export function inferSurface(hex,rough=.86,metal=0){
  if(r>.57&&g>.53&&b>.32)return 'stone';
  return 'plaster';
 }
+let heroPaint=null;
+export function setHeroPaintTextures(albedo,finish){heroPaint=albedo&&finish?{albedo,finish}:null;}
+export function heroPaintReady(){return Boolean(heroPaint);}
 export const ART_TIME={value:0},ART_MOTION={value:1},ART_DETAIL={value:1};
 const vertHeader=`
 varying vec3 vArtPos;
@@ -29,6 +33,9 @@ varying vec3 vArtNormal;
 varying vec4 vArtSurface;
 uniform float artTime, artMotion;
 uniform vec4 artProfile;
+#ifdef ART_UNIQUE_HERO
+ varying vec2 vHeroUV;
+#endif
 #ifdef ART_VERTEX_PROFILE
  attribute vec4 surfaceProfile;
 #endif
@@ -39,6 +46,9 @@ uniform vec4 artProfile;
 const vertexBody=`
 vArtPos=position;
 vArtNormal=normalize(normal);
+#ifdef ART_UNIQUE_HERO
+ vHeroUV=uv;
+#endif
 #ifdef ART_VERTEX_PROFILE
  vArtSurface=surfaceProfile;
 #else
@@ -60,6 +70,11 @@ varying vec3 vArtNormal;
 varying vec4 vArtSurface;
 uniform float artTime, artMotion, artDetail, artRim;
 uniform sampler2D artFinishAtlas;
+#ifdef ART_UNIQUE_HERO
+ varying vec2 vHeroUV;
+ uniform sampler2D artHeroAlbedo;
+ uniform sampler2D artHeroFinish;
+#endif
 float artKind(float k){return 1.0-step(.1,abs(floor(vArtSurface.z+.5)-k));}
 // Local/rest-space triplanar mapping keeps the paint attached to skinned and
 // instanced geometry. Padded atlas cells prevent sampling neighbouring materials.
@@ -86,12 +101,20 @@ float broad=(sin(vArtPos.y*2.7+sin(vArtPos.x*1.6)*.65)+sin(vArtPos.z*2.2-vArtPos
 // Broad painted light/dark masses, restrained at the character face and glass.
 float contrast=stone*.62+wood*.70+cloth*.48+skin*.24+paper*.33+leaf*.47+hair*.45+painted*.52+metal*.29+rubber*.41+ceramic*.46+glass*.10;
 float value=(finish.r-.5)*contrast*artDetail+broad*(stone*.055+cloth*.027+hair*.033+painted*.028);
+vec3 heroPacked=vec3(.72,1.,.5);
+float heroCoverage=0.;
+#ifdef ART_UNIQUE_HERO
+ vec4 authoredPaint=texture2D(artHeroAlbedo,vHeroUV);
+ heroCoverage=authoredPaint.a;
+ heroPacked=texture2D(artHeroFinish,vHeroUV).rgb;
+ diffuseColor.rgb=mix(diffuseColor.rgb,authoredPaint.rgb,heroCoverage);
+#endif
 vec3 base=diffuseColor.rgb;
 diffuseColor.rgb=base*clamp(1.+value,.76,1.24);
 // Warm dusty chips on painted surfaces only; darkened pigment in plaster cavities.
 float wear=finish.a*artDetail;
 diffuseColor.rgb=mix(diffuseColor.rgb,mix(base,vec3(.55,.39,.24),.34),wear*(painted*.34+stone*.17+rubber*.07));
-diffuseColor.rgb*=mix(.58,1.,clamp(vArtSurface.w,0.,1.));
+diffuseColor.rgb*=mix(.58,1.,clamp(vArtSurface.w,0.,1.))*mix(1.,heroPacked.g,heroCoverage);
 `;
 const outputLook=`
 float facing=clamp(dot(normal,normalize(vViewPosition)),0.,1.);
@@ -120,32 +143,33 @@ outgoingLight+=litEdge*(artKind(5.)*.10+artKind(6.)*.12+artKind(11.)*.045)*vec3(
 /** Attach a custom shader to any Standard/Physical material. Explicit profile
  * attribute preserves per-surface roughness and metallic values in a batch.
  */
-export function styleMaterial(material,{kind='plaster',vertex=false,wind=false,rim=.40}={}){
+export function styleMaterial(material,{kind='plaster',vertex=false,wind=false,rim=.40,uniqueHero=false}={}){
  if(!material?.isMeshStandardMaterial)return material;
  if(material.userData.artStyle)return material;
- const p=profile(kind);material.userData.artStyle={kind,vertex,wind,rim};material.userData.surfaceKind=kind;
+ const p=profile(kind);uniqueHero=Boolean(uniqueHero&&heroPaint);material.userData.artStyle={kind,vertex,wind,rim,uniqueHero};material.userData.surfaceKind=kind;
  material.roughness=p[0];material.metalness=p[1];material.envMapIntensity=kind==='metal'?.57:kind==='paint'?.33:kind==='water'?.56:.18;
  material.onBeforeCompile=shader=>{
   shader.uniforms.artTime=ART_TIME;shader.uniforms.artMotion=ART_MOTION;shader.uniforms.artDetail=ART_DETAIL;shader.uniforms.artRim={value:rim};
   shader.uniforms.artFinishAtlas={value:finishAtlas()};
+  if(uniqueHero){shader.uniforms.artHeroAlbedo={value:heroPaint.albedo};shader.uniforms.artHeroFinish={value:heroPaint.finish};}
   shader.uniforms.artProfile={value:new T.Vector4(...p,1)};
-  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\n'+(vertex?'#define ART_VERTEX_PROFILE\n':'')+(wind?'#define ART_WIND\n':'')+vertHeader).replace('#include <begin_vertex>','#include <begin_vertex>\n'+vertexBody);
-  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\n'+fragHeader).replace('#include <color_fragment>','#include <color_fragment>\n'+paintDiffuse)
-   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(vArtSurface.x + (finish.g-.5)*.18*artDetail,.10,1.);')
+  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\n'+(vertex?'#define ART_VERTEX_PROFILE\n':'')+(wind?'#define ART_WIND\n':'')+(uniqueHero?'#define ART_UNIQUE_HERO\n':'')+vertHeader).replace('#include <begin_vertex>','#include <begin_vertex>\n'+vertexBody);
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\n'+(uniqueHero?'#define ART_UNIQUE_HERO\n':'')+fragHeader).replace('#include <color_fragment>','#include <color_fragment>\n'+paintDiffuse)
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(mix(vArtSurface.x,heroPacked.r,heroCoverage) + (finish.g-.5)*.18*artDetail,.10,1.);')
    .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=clamp(vArtSurface.y,0.,1.);')
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
    // Derivative height perturbation: relief from the authored texture, not geometry displacement.
    if(artDetail>.5){
      vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);
      vec3 r1=cross(sy,normal),r2=cross(normal,sx);
-     float det=dot(sx,r1),hh=(finish.b-.5)*(.006+artKind(11.)*.003+artKind(1.)*.004+artKind(7.)*.002)*(1.-artKind(8.))*(1.-artKind(3.)*.8);
+     float det=dot(sx,r1),hh=(finish.b-.5+(heroPacked.b-.5)*heroCoverage)*(.006+artKind(11.)*.003+artKind(1.)*.004+artKind(7.)*.002)*(1.-artKind(8.))*(1.-artKind(3.)*.8);
      vec3 bump=abs(det)*normal-sign(det)*(dFdx(hh)*r1+dFdy(hh)*r2);
      normal=length(bump)>.000001?normalize(bump):normal;
    }
    if(artKind(10.)>.5){float wave=sin(vArtPos.x*18.+artTime*1.9*artMotion)*.036+cos(vArtPos.y*23.-artTime*2.3*artMotion)*.023;normal=normalize(normal+vec3(wave,wave*.46,0.));}`)
    .replace('#include <opaque_fragment>',outputLook+'\n#include <opaque_fragment>');
  };
- material.customProgramCacheKey=()=>`art11:${kind}:${vertex}:${wind}:${rim}`;
+ material.customProgramCacheKey=()=>`art12:${kind}:${vertex}:${wind}:${rim}:${uniqueHero}`;
  material.needsUpdate=true;return material;
 }
 export function artMaterial(kind,colorValue,options={}){const p=profile(kind);return styleMaterial(new T.MeshStandardMaterial({color:colorValue,roughness:p[0],metalness:p[1],...options}),{kind});}
@@ -178,7 +202,7 @@ export function characterKind(role,y,r,g,b){
 export function styleCharacterMesh(mesh,role='courier'){
  const g=mesh.geometry,p=g.attributes.position,colors=g.attributes.color;
  if(!p||!colors)return;
- const arr=new Float32Array(p.count*4),mask=g.getAttribute('_finish_id');
+ const arr=new Float32Array(p.count*4),mask=applyBackgroundMask(g,role);
  const names=Object.keys(SURFACE);
  for(let i=0;i<p.count;i++){
   const explicit=mask&&mask.count===p.count?names[Math.round(mask.getX(i))]:null;
@@ -186,7 +210,7 @@ export function styleCharacterMesh(mesh,role='courier'){
  }
  g.setAttribute('surfaceProfile',new T.BufferAttribute(arr,4));
  const mats=Array.isArray(mesh.material)?mesh.material:[mesh.material];
- const next=mats.map(m=>styleMaterial(m.clone(),{kind:'cloth',vertex:true,rim:role==='courier'?.94:.63}));
+ const next=mats.map(m=>styleMaterial(m.clone(),{kind:'cloth',vertex:true,uniqueHero:role==='courier'&&Boolean(g.attributes.uv),rim:role==='courier'?.94:.63}));
  mesh.material=Array.isArray(mesh.material)?next:next[0];
  mesh.castShadow=true;mesh.receiveShadow=true;
 }

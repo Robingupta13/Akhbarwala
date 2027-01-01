@@ -1,5 +1,5 @@
 // Hash-managed, same-origin asset URLs. Both Vite and the offline packager include every GLB.
-import courier from '../assets/characters/v11/courier.glb?url';
+import courier from '../assets/characters/v12/courier.glb?url';
 import chai from '../assets/characters/v05/chai.glb?url';
 import kirana from '../assets/characters/v05/kirana.glb?url';
 import verma from '../assets/characters/v05/verma.glb?url';

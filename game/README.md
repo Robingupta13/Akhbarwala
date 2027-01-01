@@ -1,4 +1,4 @@
-# खबरवाला · Khabarwala — Three.js studio rebuild v0.11.0
+# खबरवाला · Khabarwala — Three.js studio rebuild v0.12.0
 
 An original, browser-based newspaper courier game. This is the visual refinement prototype iteration, not a finished release.
 
@@ -118,3 +118,7 @@ New original dog and zebu meshes and grounded gaits; new three-wheel rickshaw si
 ## v0.11 — painterly material and lighting refinement
 
 Three authored semantic material-masked GLBs, 15 periodic RGBA finish cells, triplanar painted breakup/roughness/height/wear, architectural cavities, refined warm/cool lighting and more detailed obstacle geometry. [Implementation and remaining QA gates](../docs/iterations/12_painterly_materials_v11.md) · [Exact atlas channel swatches](../media/art-review/v11/01_surface_finish_atlas.png). Original gameplay remains unchanged.
+
+## v0.12 — purpose-built courier paint and custom prop pass
+
+Unique 2K courier UV paint and 1K packed finish, whole-cast explicit semantic masks, refined vehicle/market prop geometry and lower flower/cart geometry budget. [Implementation & QA](../docs/iterations/13_hero_finish_props_v12.md) · [Textured studio render](../media/art-review/v12/02_courier_textured_studio.jpg).

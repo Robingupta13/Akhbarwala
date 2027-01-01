@@ -3,10 +3,12 @@
 import fs from 'node:fs';
 import * as T from '../../game/node_modules/three/build/three.module.js';
 import {WebGLProgram} from '../../game/node_modules/three/src/renderers/webgl/WebGLProgram.js';
-import {styleMaterial} from '../../game/src/v09/stylized.js';
+import {styleMaterial,setHeroPaintTextures} from '../../game/src/v09/stylized.js';
+setHeroPaintTextures(new T.DataTexture(),new T.DataTexture());
 const out=process.argv[2];fs.mkdirSync(out,{recursive:true});
 for(const [name,opts,p] of [
  ['courier',{kind:'cloth',vertex:true,rim:.94},{skinning:true,vertexColors:true}],
+ ['courier-v12-unique',{kind:'cloth',vertex:true,rim:.94,uniqueHero:true},{skinning:true,vertexColors:true}],
  ['foliage',{kind:'leaf',vertex:true,wind:true,rim:.55},{instancing:true,vertexColors:true,doubleSided:true}],
  ['architecture',{kind:'plaster',vertex:true},{vertexColors:true}],
  ['glass',{kind:'glass'},{doubleSided:true}],

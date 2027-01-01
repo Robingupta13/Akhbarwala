@@ -113,9 +113,17 @@ def hero_v09(Sculpt,wmix,smooth,interp,shade,mix,V):
         xx=-.445+i*.022
         a.finish='cloth'
         a.tube([(xx,1.10,-.282),(xx+.009,1.10,-.282)],.003,'ffbb7b','satchel',6)
-    for zsgn in [-1,1]:
+    if getattr(a,'art_revision','')=='12':
+        # One continuous flattened leather shoulder sling, wrapped over the
+        # shoulder and out from the sculpted shirt. Both ends reach the satchel.
+        # The front and back use the same spine/chest skin envelopes.
         a.finish='rubber'
-        a.tube([(.205,1.66,.079*zsgn),(.135,1.53,.183*zsgn),(-.055,1.33,.19*zsgn),(-.296,1.16,.17*zsgn)],.026,'8e442a',tw,16)
+        strap=[(-.327,1.16,.17,.027,.012),(-.237,1.25,.181,.032,.015),(-.145,1.345,.229,.035,.013),(-.045,1.435,.238,.034,.014),(.077,1.52,.229,.034,.014),(.176,1.605,.202,.035,.014),(.22,1.683,.145,.033,.014),(.229,1.700,.065,.031,.015),(.219,1.686,-.044,.031,.014),(.191,1.613,-.159,.034,.014),(.118,1.525,-.207,.034,.014),(.023,1.43,-.237,.034,.014),(-.095,1.33,-.234,.034,.014),(-.218,1.235,-.207,.034,.014),(-.33,1.16,-.167,.027,.012)]
+        a.path(strap,lambda p,ang,t:shade('8e442a',.94+.11*cos(ang)+.055*sin(t*13)),tw,20)
+    else:
+        for zsgn in [-1,1]:
+            a.finish='rubber'
+            a.tube([(.205,1.66,.079*zsgn),(.135,1.53,.183*zsgn),(-.055,1.33,.19*zsgn),(-.296,1.16,.17*zsgn)],.026,'8e442a',tw,16)
     # Expressive new adult face; integrated cheek, nose, eye socket and jaw topology.
     hy=headY;hs=.343;hx=.273;dep=.238
     profile=[(-1,.06,.06,.034),(-.91,.48,.47,.042),(-.73,.76,.74,.039),(-.52,.95,.91,.019),(-.28,1.04,1.01,.008),(0,1.025,1.00,-.004),(.28,.96,.99,-.015),(.56,.80,.90,-.019),(.78,.60,.69,-.024),(.94,.28,.33,-.028),(1,.035,.045,-.028)]
