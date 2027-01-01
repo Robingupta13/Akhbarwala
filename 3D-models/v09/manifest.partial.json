@@ -1,0 +1,32 @@
+{
+  "courier": {
+    "hipY": 1.01,
+    "headY": 2.085,
+    "role": "courier",
+    "style": "post",
+    "face": "moustached_courier",
+    "headwear": "nehru_cap",
+    "build": 0.9,
+    "design": "original_v09",
+    "vertices": 18343,
+    "triangles": 36210,
+    "bones": 19,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Work",
+      "WaveL",
+      "WaveR",
+      "Ride",
+      "Brake",
+      "Accelerate",
+      "BankL",
+      "BankR",
+      "Recover",
+      "RideIdle",
+      "ThrowL",
+      "ThrowR"
+    ],
+    "bytes": 1495932
+  }
+}

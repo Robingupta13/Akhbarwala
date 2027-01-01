@@ -1,0 +1,12 @@
+{
+  "atlasResolution": 2048,
+  "finishResolution": 1024,
+  "uvCoverage": 0.48962,
+  "paddedCoverage": 0.80788,
+  "triangles": 36558,
+  "paintMethod": "artist-directed explicit rest-space painterly strokes rasterized to unique UV atlas",
+  "textureChannels": {
+    "albedo": "sRGB RGBA (alpha coverage)",
+    "finish": "linear RGB roughness, cavity, height"
+  }
+}

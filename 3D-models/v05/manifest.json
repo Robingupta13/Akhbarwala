@@ -1,0 +1,294 @@
+{
+  "version": "0.5.0",
+  "source": "tools/character-authoring/build_cast.py",
+  "assets": {
+    "courier": {
+      "hipY": 1.00425,
+      "headY": 2.07545,
+      "role": "courier",
+      "style": "post",
+      "face": "hero",
+      "build": 1.0,
+      "vertices": 11444,
+      "triangles": 22478,
+      "bones": 17,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Work",
+        "WaveL",
+        "WaveR",
+        "Ride",
+        "ThrowL",
+        "ThrowR"
+      ],
+      "bytes": 911276
+    },
+    "chai": {
+      "hipY": 0.7644,
+      "headY": 1.7836,
+      "role": "chai",
+      "style": "lungi",
+      "face": "moustache",
+      "build": 1.12,
+      "vertices": 12942,
+      "triangles": 25562,
+      "bones": 17,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Work",
+        "WaveL",
+        "WaveR"
+      ],
+      "bytes": 969336
+    },
+    "kirana": {
+      "hipY": 0.7722,
+      "headY": 1.8018,
+      "role": "kirana",
+      "style": "shirt",
+      "face": "glasses",
+      "build": 1.24,
+      "vertices": 11360,
+      "triangles": 22358,
+      "bones": 17,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Work",
+        "WaveL",
+        "WaveR"
+      ],
+      "bytes": 858892
+    },
+    "verma": {
+      "hipY": 0.8112,
+      "headY": 1.8928,
+      "role": "verma",
+      "style": "kurta",
+      "face": "elder",
+      "build": 0.93,
+      "vertices": 10900,
+      "triangles": 21478,
+      "bones": 17,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Work",
+        "WaveL",
+        "WaveR"
+      ],
+      "bytes": 828056
+    },
+    "press": {
+      "hipY": 0.8190000000000001,
+      "headY": 1.9110000000000003,
+      "role": "press",
+      "style": "press",
+      "face": "youth",
+      "build": 0.89,
+      "vertices": 11516,
+      "triangles": 22642,
+      "bones": 17,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Work",
+        "WaveL",
+        "WaveR"
+      ],
+      "bytes": 869884
+    },
+    "phool": {
+      "hipY": 0.8190000000000001,
+      "headY": 1.9110000000000003,
+      "role": "phool",
+      "style": "lungi",
+      "face": "moustache",
+      "build": 0.9,
+      "vertices": 14940,
+      "triangles": 29526,
+      "bones": 17,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Work",
+        "WaveL",
+        "WaveR"
+      ],
+      "bytes": 1106384
+    },
+    "florist": {
+      "hipY": 0.741,
+      "headY": 1.7289999999999999,
+      "role": "florist",
+      "style": "sari",
+      "face": "aunty",
+      "build": 1.48,
+      "vertices": 19399,
+      "triangles": 38284,
+      "bones": 17,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Work",
+        "WaveL",
+        "WaveR"
+      ],
+      "bytes": 1408548
+    },
+    "shopper": {
+      "hipY": 0.8112,
+      "headY": 1.8928,
+      "role": "shopper",
+      "style": "shirt",
+      "face": "hero",
+      "build": 1.02,
+      "vertices": 10520,
+      "triangles": 20698,
+      "bones": 17,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Work",
+        "WaveL",
+        "WaveR"
+      ],
+      "bytes": 801976
+    },
+    "commuter": {
+      "hipY": 0.8112,
+      "headY": 1.8928,
+      "role": "commuter",
+      "style": "shirt",
+      "face": "glasses",
+      "build": 1.03,
+      "vertices": 11360,
+      "triangles": 22358,
+      "bones": 17,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Work",
+        "WaveL",
+        "WaveR"
+      ],
+      "bytes": 859116
+    },
+    "resident": {
+      "hipY": 0.78,
+      "headY": 1.82,
+      "role": "resident",
+      "style": "sari",
+      "face": "woman",
+      "build": 1.08,
+      "vertices": 14757,
+      "triangles": 29104,
+      "bones": 17,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Work",
+        "WaveL",
+        "WaveR"
+      ],
+      "bytes": 1090132
+    },
+    "student": {
+      "hipY": 0.7878000000000001,
+      "headY": 1.8382,
+      "role": "student",
+      "style": "shirt",
+      "face": "youth",
+      "build": 0.89,
+      "vertices": 10384,
+      "triangles": 20434,
+      "bones": 17,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Work",
+        "WaveL",
+        "WaveR"
+      ],
+      "bytes": 793056
+    },
+    "dog": {
+      "role": "dog",
+      "style": "quadruped",
+      "legs": [
+        "FL",
+        "FR",
+        "HL",
+        "HR"
+      ],
+      "vertices": 5944,
+      "triangles": 11776,
+      "bones": 16,
+      "clips": [
+        "Trot",
+        "Idle"
+      ],
+      "bytes": 441760
+    },
+    "cow": {
+      "role": "cow",
+      "style": "quadruped",
+      "legs": [
+        "FL",
+        "FR",
+        "HL",
+        "HR"
+      ],
+      "vertices": 7591,
+      "triangles": 15026,
+      "bones": 16,
+      "clips": [
+        "Walk",
+        "Idle"
+      ],
+      "bytes": 557516
+    },
+    "auto_driver": {
+      "hipY": 0.78,
+      "headY": 1.82,
+      "role": "auto_driver",
+      "style": "shirt",
+      "face": "moustache",
+      "build": 1.03,
+      "vertices": 10672,
+      "triangles": 21002,
+      "bones": 17,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Work",
+        "WaveL",
+        "WaveR",
+        "Drive"
+      ],
+      "bytes": 826680
+    },
+    "scooter_rider": {
+      "hipY": 0.78,
+      "headY": 1.82,
+      "role": "scooter_rider",
+      "style": "scooter",
+      "face": "hero",
+      "build": 0.98,
+      "vertices": 10800,
+      "triangles": 21274,
+      "bones": 17,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Work",
+        "WaveL",
+        "WaveR",
+        "Drive"
+      ],
+      "bytes": 835452
+    }
+  }
+}

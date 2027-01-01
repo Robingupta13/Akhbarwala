@@ -8,6 +8,16 @@
 
 Design baseline v1.2 · brand and reward presentation revision · 31 December 2026. Khabarwala is an original, quick-play game set in fictional Indian old-town streets, designed for mobile and desktop web: one-click Play, automatic forward movement, Left / Right / Deliver, optional two-button assist. The screen book and showcase remain design references. A version 0.13 Three.js living-street gameplay refinement now lives in [game/](game/README.md); see its launch instructions, test results and limitations.
 
+## Current iteration — v0.13 Living Streets
+
+**Iteration 14** · 1 January 2027. Rebuilt Indian dog and bovine models, stationary grazing and lateral crossing, courier cap and rigid hand/pedal contact, momentum-based bicycle steering, and increasing route challenge. 76 automated tests and the production build passed. Live compatibility-mode and deterministic route validation passed; real-device WebGL quality and human approval remain open.
+
+- [Complete iteration history and reports](docs/iterations/README.md)
+- [Current audit checklist](docs/iterations/14_living_streets_v13.md)
+- [Dedicated 3D model archive](3D-models/README.md) — 26 versioned GLB exports, Blender master, textures and material masks.
+- [v0.13 model/pose evidence](media/art-review/v13/)
+- [Playable source and local run instructions](game/README.md)
+
 ## Play the draft
 
 ```sh
@@ -37,6 +47,8 @@ New winding road, distinct bazaar districts, revised khaki courier with Nehru ca
 ## Repository layout
 
 - `game/` — Three.js playable draft, source, locked dependencies and tests.
+- [`3D-models/`](3D-models/README.md) — actual versioned GLBs, Blender source, texture/finish maps and binary inventory.
+- [`docs/iterations/`](docs/iterations/README.md) — indexed iteration history, checklists and evidence.
 - [`docs/iterations/05_skinned_indian_cast.md`](docs/iterations/05_skinned_indian_cast.md) — skinned character asset pipeline and QA.
 - `art-source/characters/v05/` — editable Blender master, rigs and animation actions.
 - `tools/character-authoring/` — original DCC asset authoring and render scripts.

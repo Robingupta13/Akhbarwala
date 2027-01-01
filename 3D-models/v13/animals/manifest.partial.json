@@ -1,0 +1,247 @@
+{
+  "dog": {
+    "role": "dog",
+    "style": "Indian pariah \u2014 lean neighbourhood dog",
+    "breed": "desi street dog",
+    "legs": [
+      "FL",
+      "FR",
+      "HL",
+      "HR"
+    ],
+    "legRest": {
+      "FL": [
+        [
+          -0.103,
+          0.53,
+          0.27
+        ],
+        [
+          -0.103,
+          0.271,
+          0.198
+        ],
+        [
+          -0.103,
+          0.067,
+          0.28700000000000003
+        ]
+      ],
+      "FR": [
+        [
+          0.103,
+          0.53,
+          0.27
+        ],
+        [
+          0.103,
+          0.271,
+          0.198
+        ],
+        [
+          0.103,
+          0.067,
+          0.28700000000000003
+        ]
+      ],
+      "HL": [
+        [
+          -0.118,
+          0.532,
+          -0.382
+        ],
+        [
+          -0.118,
+          0.303,
+          -0.24000000000000002
+        ],
+        [
+          -0.118,
+          0.067,
+          -0.41700000000000004
+        ]
+      ],
+      "HR": [
+        [
+          0.118,
+          0.532,
+          -0.382
+        ],
+        [
+          0.118,
+          0.303,
+          -0.24000000000000002
+        ],
+        [
+          0.118,
+          0.067,
+          -0.41700000000000004
+        ]
+      ]
+    },
+    "stride": {
+      "Walk": 0.46,
+      "Trot": 0.62
+    },
+    "gaitStance": {
+      "Walk": 0.7,
+      "Trot": 0.56
+    },
+    "headForward": "+Z",
+    "heightM": 0.937,
+    "stationary": false,
+    "defaultClip": "Trot",
+    "revision": "0.13",
+    "skinShell": {
+      "method": "voxel-unioned anatomical body/neck/limbs; closest-triangle paint and bone weights; 3-pass envelope blend",
+      "vertices": 9502,
+      "inputVertices": 6110,
+      "maxReprojectionMetres": 0.0064
+    },
+    "vertices": 17276,
+    "triangles": 34408,
+    "bones": 20,
+    "clips": [
+      "Walk",
+      "Trot",
+      "Idle",
+      "Alert",
+      "Turn",
+      "Yield"
+    ],
+    "bytes": 1379692,
+    "finishMask": {
+      "attribute": "_finish_id",
+      "regions": [
+        "ceramic",
+        "glass",
+        "hair",
+        "skin"
+      ]
+    },
+    "artRevision": "0.13",
+    "source": "tools/character-authoring/animal_v13.py"
+  },
+  "cow": {
+    "role": "cow",
+    "style": "charcoal desi bovine \u2014 buffalo-like hide and swept horns",
+    "breed": "Indian native cattle-inspired bovine",
+    "legs": [
+      "FL",
+      "FR",
+      "HL",
+      "HR"
+    ],
+    "legRest": {
+      "FL": [
+        [
+          -0.218,
+          0.99,
+          0.444
+        ],
+        [
+          -0.218,
+          0.551,
+          0.388
+        ],
+        [
+          -0.218,
+          0.123,
+          0.465
+        ]
+      ],
+      "FR": [
+        [
+          0.218,
+          0.99,
+          0.444
+        ],
+        [
+          0.218,
+          0.551,
+          0.388
+        ],
+        [
+          0.218,
+          0.123,
+          0.465
+        ]
+      ],
+      "HL": [
+        [
+          -0.236,
+          0.99,
+          -0.695
+        ],
+        [
+          -0.236,
+          0.565,
+          -0.5569999999999999
+        ],
+        [
+          -0.236,
+          0.123,
+          -0.7809999999999999
+        ]
+      ],
+      "HR": [
+        [
+          0.236,
+          0.99,
+          -0.695
+        ],
+        [
+          0.236,
+          0.565,
+          -0.5569999999999999
+        ],
+        [
+          0.236,
+          0.123,
+          -0.7809999999999999
+        ]
+      ]
+    },
+    "headForward": "+Z",
+    "heightM": 1.604,
+    "stationary": true,
+    "defaultClip": "Graze",
+    "muzzleRest": [
+      0,
+      1.04,
+      1.825
+    ],
+    "muzzleTargetMaxY": 0.2,
+    "revision": "0.13",
+    "skinShell": {
+      "method": "voxel-unioned anatomical body/neck/limbs; closest-triangle paint and bone weights; 3-pass envelope blend",
+      "vertices": 9502,
+      "inputVertices": 5650,
+      "maxReprojectionMetres": 0.01128
+    },
+    "vertices": 19866,
+    "triangles": 39596,
+    "bones": 20,
+    "clips": [
+      "Graze",
+      "LowerHead",
+      "Idle",
+      "Chew",
+      "Alert",
+      "Yield"
+    ],
+    "bytes": 1584552,
+    "finishMask": {
+      "attribute": "_finish_id",
+      "regions": [
+        "ceramic",
+        "glass",
+        "hair",
+        "rubber",
+        "skin"
+      ]
+    },
+    "artRevision": "0.13",
+    "source": "tools/character-authoring/animal_v13.py"
+  }
+}
