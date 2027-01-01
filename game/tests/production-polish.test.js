@@ -28,7 +28,7 @@ test('warning horizon includes all approaching hazards at least three seconds be
  for(const h of HAZARDS){const d=h.at-3.15*12.2;const q=hazardCue(h,d,12.2,0,LANES[h.lane+1]);assert.ok(q.visible,h.id);const predicted=hazardCue(h,d,12.2,0,h.type==='dog'?q.predictedX:LANES[h.lane+1]);assert.ok(predicted.threat,h.id);assert.ok(q.seconds<=WARNING_SECONDS);}
 });
 test('crossing duration, advance warning and zero speed at crossing',()=>{
- const r=new GameRun();r.distance=CROSSING-13;let before=r.speed;for(let i=0;i<1200&&r.crossWait===0;i++)r.step(STEP_SECONDS);
+ const r=new GameRun({restartOnCrash:false});r.distance=CROSSING-13;let before=r.speed;for(let i=0;i<1200&&r.crossWait===0;i++)r.step(STEP_SECONDS);
  assert.ok(r.crossWait>3.4);assert.equal(r.speed,0);assert.ok(r.distance<CROSSING-4.5);const d=r.distance;
  for(let i=0;i<180;i++)r.step(STEP_SECONDS);assert.equal(r.distance,d);assert.equal(CROSSING_WAIT,3.5);
 });

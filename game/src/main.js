@@ -8,7 +8,9 @@ import {StudioScene,cleanMaterial} from './v09/scene.js';
 import {CompatScene} from './v09/compat.js';
 import {districtName} from './v09/route.js';
 import {SkinnedCast} from './animation/skinned-cast.js';
-import characterURLs from './character-assets.js';
+import {urlsForLevel} from './character-assets.js';
+import regionalV16 from '../assets/characters/v16/regional-meta.json' with {type:'json'};
+import camelV16 from '../assets/characters/v16/camel-meta.json' with {type:'json'};
 import * as T from 'three';
 import {setHeroPaintTextures,heroPaintReady} from './v09/stylized.js';
 import heroAlbedoURL from '../assets/characters/v13/hero/courier_albedo_2048.png?url';
@@ -22,10 +24,13 @@ const defaults={sound:true,assist:false,motion:matchMedia('(prefers-reduced-moti
 function load(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback;}catch{return fallback;}}
 function save(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}}
 let settings={...defaults,...load('khabarwala:settings',{}),assist:false};
+const requestedCity=new URLSearchParams(location.search).get('city');if(['pink','dilli'].includes(requestedCity))settings.level=requestedCity;
 let profile={...defaultProfile(),...load('khabarwala:profile',{})};
 if(!Array.isArray(profile.processed))profile=defaultProfile();
 let visualScore=0,resultPending=null,resultClock=0,lastCombo=1;
 let run=null,view,screen='home',settingsFrom='home',pendingDeliver=null,pendingLeft=false,pendingRight=false,feedbackUntil=0,accumulator=0,lastTime=performance.now(),lastHUD=0;
+function cityLoading(level,progress=0,stage='Preparing your route…'){const el=$('city-loader');el.hidden=false;el.dataset.city=level;$('loader-city').textContent=level==='pink'?'Pink City':'Dilli Bazaar';$('loader-stage').textContent=stage;$('loader-fill').style.width=Math.round(progress*100)+'%';$('loader-progress').setAttribute('aria-valuenow',String(Math.round(progress*100)));}
+function hideCityLoader(){ $('city-loader').hidden=true; }
 const fmt=n=>Math.round(n).toLocaleString('en-IN');
 const names={manhole:'OPEN MANHOLE',cone:'TRAFFIC CONES',puddle:'PUDDLE',cart:'MARKET CART',rickshaw:'ONCOMING AUTO-RICKSHAW',gate:'NARROW GATE',scooter:'ONCOMING SCOOTER',dog:'STRAY DOG',cow:'BUFFALO',camel:'CAMEL',pottery:'POTTERY',textilecart:'TEXTILE CART',camelbarrier:'MARKET BARRIER',crate:'CRATES'};
 $('wordmark').src=wordmark;
@@ -108,13 +113,15 @@ function handleEvents(){
   if(!run)return;
   for(const e of run.drain()){
     if(e.type==='throw'){view.throwPaper(e);flash('NEWSPAPER ON THE WAY','normal',.65);}
-    else if(e.type==='throwCancelled'){view.cancelThrow?.();flash('PAPER SAVED • TRY AGAIN','warn',1.2);}
+    else if(e.type==='throwCancelled'){view.cancelThrow?.();flash('DELIVERY INTERRUPTED','warn',1.2);}
+    else if(e.type==='papersScattered'){view.scatterPapers?.(e);flash('NEWSPAPERS LOST • RECOVERING','warn',2.1);}
+    else if(e.type==='restarted'){view.resetEffects();clearInputs();visualScore=0;lastCombo=1;lastHUD=0;resultPending=null;flash('FRESH SHIFT • NEW NEWSPAPERS','good',1.8);}
     else if(e.type==='recovered')flash('BACK ON THE BIKE!','good',.9);
     else if(e.type==='delivery'){
       flash(`${e.perfect?'PERFECT!':e.grade==='great'?'GREAT TIMING!':'DELIVERED!'} +${e.points}${e.priorityOnTime?' • ON TIME':''}`,'good',1.5);audio.tone(e.perfect?'perfect':'delivery');audio.celebrate();if(e.staged)view.celebrateDelivery?.(e);else view.throwPaper(e);
     }else if(e.type==='invalid')flash(e.reason,'warn',.85);
     else if(e.type==='miss')flash('MISSED STOP • RETRY NEXT LOOP','warn',1.4);
-    else if(e.type==='hit'){view.impact(e,run);if(e.animal){flash('ANIMAL SAFE • EMERGENCY BRAKE','warn',1.5);audio.tone('hit');continue;}flash(`${names[e.name]} • FALL & RECOVER`,'warn',1.4);audio.tone('hit');}
+    else if(e.type==='hit'){view.impact(e,run);if(e.animal){flash('ANIMAL SAFE • EMERGENCY BRAKE','warn',1.5);audio.tone('hit');continue;}flash(`${names[e.name]} • NEW SHIFT AFTER RECOVERY`,'warn',1.4);audio.tone('hit');}
     else if(e.type==='stage'){flash(`RIDE LEVEL ${e.tier+1} • ${e.name.toUpperCase()}`,'good',1.8);}
     else if(e.type==='cleanPass'&&e.chain%3===0){flash(`CLEAN ROUTE ×${e.chain} • +${e.points}`,'good',.9);}
     else if(e.type==='nearMiss'){view.nearMiss?.(e);flash('NEAR MISS +15','good',.85);audio.tone('delivery');}
@@ -182,7 +189,7 @@ for(const [id,key] of [['sound','sound'],['motion','motion'],['show-fps','showFp
   $(id).addEventListener('change',e=>{settings[key]=['quality','controlSize','lighting'].includes(key)?e.target.value:e.target.checked;if(key==='sound'&&settings.sound)audio.initialize();applySettings();});
 }
 // Route assets are rebuilt on menu selection; reload prevents retaining old GPU resources.
-$('route-select').addEventListener('change',e=>{settings.level=e.target.value;save('khabarwala:settings',settings);location.reload();});
+$('route-select').addEventListener('change',e=>{settings.level=e.target.value;save('khabarwala:settings',settings);cityLoading(settings.level,.04,'Travelling to your city…');$('play').disabled=true;const url=new URL(location.href);url.searchParams.set('city',settings.level);setTimeout(()=>location.assign(url),170);});
 // Buttons accept both pointer and keyboard clicks. Pointerdown makes touch latency independent of click delay.
 for(const [id,fn] of [['left',()=>shift(-1)],['right',()=>shift(1)],['recipient-target',deliver]]){
   $(id).addEventListener('pointerdown',e=>{e.preventDefault();fn();});
@@ -205,7 +212,7 @@ window.addEventListener('pagehide',()=>{pause();audio.stop();});
 window.addEventListener('orientationchange',clearInputs);
 window.addEventListener('pointercancel',clearInputs);
 try{
-  $('play').disabled=true;
+  $('play').disabled=true;cityLoading(settings.level,.06,'Loading regional character assets…');
   const playLabel=$('play').innerHTML;$('play').textContent='LOADING CHARACTERS…';
   const probe=document.createElement('canvas');
   const gl=probe.getContext('webgl2',{failIfMajorPerformanceCaveat:false});
@@ -217,12 +224,12 @@ try{
        setHeroPaintTextures(base,finish);
       }catch(e){console.warn('Courier unique texture not available; retaining vertex paint',e);}
      };
-     const [cast]=await Promise.all([SkinnedCast.load(characterURLs,cleanMaterial,{...artV11,...heroV13,...animalsV13,...artV15}),loadHeroPaint()]);view=new StudioScene($('world'),settings,{cast});view.mode='WebGL 3D';}catch(err){console.warn('Full 3D unavailable, using compatibility rendering',err);view=new CompatScene($('world'),settings);}}else{view=new CompatScene($('world'),settings);}
-  if(view.mode==='compatibility'){$('home').querySelector('.home-bottom span:last-child').textContent='v0.15 • 2D COMPATIBILITY';$('world').setAttribute('aria-label','Illustrated compatibility riding scene');}
+     const [cast]=await Promise.all([SkinnedCast.load(urlsForLevel(settings.level),cleanMaterial,{...artV11,...heroV13,...animalsV13,...artV15,...regionalV16,camel:camelV16},(n,total)=>cityLoading(settings.level,.07+.74*n/total,'Loading cast '+n+' / '+total)),loadHeroPaint()]);cityLoading(settings.level,.85,'Building the streets and lighting…');await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));view=new StudioScene($('world'),settings,{cast});view.mode='WebGL 3D';}catch(err){console.warn('Full 3D unavailable, using compatibility rendering',err);view=new CompatScene($('world'),settings);}}else{view=new CompatScene($('world'),settings);}
+  if(view.mode==='compatibility'){$('home').querySelector('.home-bottom span:last-child').textContent='v0.16 • 2D COMPATIBILITY';$('world').setAttribute('aria-label','Illustrated compatibility riding scene');}
   $('play').innerHTML=playLabel;$('play').disabled=false;
   $('world').addEventListener('game-context-lost',()=>{if(run)run.pause();audio.stop();$('error-message').textContent='Graphics context was lost. Reload to start a new shift.';show('error');});
-  applySettings();show('home');
-}catch(e){console.error(e);$('error-message').textContent='The 3D character assets or WebGL 2 could not start. Try reopening the complete offline build in a recent browser.';show('error');}
+  cityLoading(settings.level,1,'Ready to ride');applySettings();show('home');hideCityLoader();
+}catch(e){hideCityLoader();console.error(e);$('error-message').textContent='The 3D character assets or WebGL 2 could not start. Try reopening the complete offline build in a recent browser.';show('error');}
 function loop(t){
   const rawDt=Math.max(0,(t-lastTime)/1000),dt=Math.min(.25,rawDt);lastTime=t;
   if(view){

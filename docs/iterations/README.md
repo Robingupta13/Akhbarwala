@@ -33,3 +33,5 @@ Latest playable source: **v0.13.0 Living Streets (Iteration 14)**. Prior commits
 - [GDD](../Game_Design.md) · [Technical architecture](../Technical_Architecture.md) · [Roadmap](../DEVELOPMENT_ROADMAP.md)
 
 - [16 — Pink City & timed delivery (v0.15)](16_pink_city_v15.md)
+
+- [17 — Pink City identity, camel gait and crash restart (v0.16)](17_pink_city_polish_v16.md)

@@ -12,17 +12,19 @@ export function crashPose(age,duration,side=1){
  // lift the bicycle, remount. Values are authored local metres/radians.
  const keys=[
  [0,0,0,1.19,0,0,'impact'],
- [.12,.55,.47,1.41,.65,.66,'fall'],
- [.30,1.25,1.04,.30,1.40,1,'down'],
- [.44,1.08,.90,.35,1.08,1,'down'],
- [.62,.82,.88,.67,.43,1,'get-up'],
+ [.10,.42,.46,1.62,.73,.82,'fall'],
+ [.20,1.03,1.20,.90,1.15,1,'fall'],
+ [.30,1.43,1.30,.31,1.52,1,'down'],
+ [.46,1.36,1.15,.34,1.35,1,'down'],
+ [.60,1.20,.94,.58,.75,1,'get-up'],
+ [.69,.94,.80,.85,.34,1,'get-up'],
  [.79,.36,.65,1.00,.02,.96,'lift'],
  [.91,.10,.24,1.12,.03,.35,'remount'],
  [1,0,0,1.19,0,0,'ride']];
  let a=keys[0],b=keys[1];for(let i=0;i<keys.length-1;i++)if(t>=keys[i][0]){a=keys[i];b=keys[i+1];}
  const w=ease((t-a[0])/(b[0]-a[0]));const v=i=>a[i]+(b[i]-a[i])*w;
  const launch=Math.sin(Math.PI*clamp(t/.32))*Math.max(0,1-t*.8),separate=Math.sin(Math.PI*t)**.8;
- return {bodyZ:-.85*separate,bodyPitch:.35*launch-.20*separate,bikePitch:.28*launch,phase:t>=1?'ride':a[6],bikeRoll:-side*v(1),bodyX:side*v(2),bodyY:v(3),bodyRoll:-side*v(4),blend:v(5),fraction:t};
+ return {bodyZ:-1.14*separate,bodyPitch:.62*launch-.29*separate,bikePitch:.36*launch,phase:t>=1?'ride':a[6],bikeRoll:-side*v(1),bodyX:side*v(2),bodyY:v(3),bodyRoll:-side*v(4),blend:v(5),fraction:t};
 }
 export function targetRect(points,width,height){
  // points are viewport pixel projection, z is positive for visible front-side.

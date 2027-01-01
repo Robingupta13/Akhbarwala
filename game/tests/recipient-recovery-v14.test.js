@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {GameRun,STOPS,LANES,HAZARDS,STEP_SECONDS} from '../src/core.js';
 import {crashPose,CRASH_TIMING,DELIVERY_TIMING,RIDER_SCALE,ADULT_HEIGHTS,heightScale,targetRect} from '../src/v14-recovery.js';
 const tick=(r,s)=>{for(let t=0;t<s;t+=STEP_SECONDS)r.step(STEP_SECONDS);};
-function atStop(index=0){const r=new GameRun();for(const s of STOPS.slice(0,index))r.completed.add(s.id);const s=STOPS[index];r.distance=s.at-1.9;r.x=LANES[s.lane+1];r.lane=r.targetLane=s.lane;r.speed=3;return r;}
+function atStop(index=0){const r=new GameRun({restartOnCrash:false});for(const s of STOPS.slice(0,index))r.completed.add(s.id);const s=STOPS[index];r.distance=s.at-1.9;r.x=LANES[s.lane+1];r.lane=r.targetLane=s.lane;r.speed=3;return r;}
 test('v14 select actual recipient, never wrong person, no score until arrival, exactly one paper',()=>{
  for(const i of [0,1]){const r=atStop(i),s=STOPS[i],papers=r.papersRemaining;
   assert.equal(r.tapRecipient('wrong-person'),false);assert.equal(r.tapRecipient(undefined),false);
@@ -21,7 +21,7 @@ test('v14 pre-release crash returns paper; post-release crash completes exactly 
  }
 });
 test('v14 physical obstacle hit enters fall, locks progression, recovers safely',()=>{
- for(const hard of [true,false]){const h=HAZARDS.find(h=>h.hard===hard&&!h.approach&&!h.animal);const r=new GameRun();r.distance=h.at-.3;r.lane=r.targetLane=h.lane;r.x=LANES[h.lane+1];r.speed=8;tick(r,.05);assert.ok(r.crash);assert.equal(r.crash.duration,hard?CRASH_TIMING.hard:CRASH_TIMING.soft);const d=r.distance;tick(r,.7);assert.equal(r.distance,d);tick(r,2.5);assert.equal(r.crash,null);assert.ok(r.distance>=d);}
+ for(const hard of [true,false]){const h=HAZARDS.find(h=>h.hard===hard&&!h.approach&&!h.animal);const r=new GameRun({restartOnCrash:false});r.distance=h.at-.3;r.lane=r.targetLane=h.lane;r.x=LANES[h.lane+1];r.speed=8;tick(r,.05);assert.ok(r.crash);assert.equal(r.crash.duration,hard?CRASH_TIMING.hard:CRASH_TIMING.soft);const d=r.distance;tick(r,.7);assert.equal(r.distance,d);tick(r,2.5);assert.equal(r.crash,null);assert.ok(r.distance>=d);}
 });
 test('v14 fall phase, remount endpoints, adult scales and hit box clipping',()=>{
  const f=crashPose(.72,2.4,1),u=crashPose(1.62,2.4,1),end=crashPose(2.4,2.4,1);assert.ok(Math.abs(f.bikeRoll)>1);assert.ok(f.bodyY<.5);assert.ok(u.bodyY>f.bodyY);assert.ok(Math.abs(end.bikeRoll)<1e-9);assert.equal(end.blend,0);assert.equal(end.phase,'ride');

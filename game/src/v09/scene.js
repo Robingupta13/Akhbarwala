@@ -1,4 +1,6 @@
-import {pinkVendor,pinkObstacle,nightAmount} from '../v15/pink-city.js';
+import {pinkObstacle,nightAmount} from '../v15/pink-city.js';
+import {regionalVendor} from '../v16/market.js';
+import {regionRole,vendorRole,cityPalette,PINK_VENDOR_ROLES} from '../v16/region.js';
 import * as T from 'three';
 import {STOPS,HAZARDS,PINK_HAZARDS,LANES,CROSSING,ROUTE_LENGTH,PAD_HALF,routeAt,hazardMotion,CROSSING_WAIT} from '../core.js';
 import {frame,districtAt,animalCycles,CHUNK,slope} from './route.js';
@@ -14,7 +16,7 @@ import {ArtRenderPipeline,studioEnvironment} from './render-pipeline.js';
 import {heightScale,ADULT_HEIGHTS,targetRect} from '../v14-recovery.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),PI=Math.PI;
 export const cleanMaterial=m=>m;
-const scaledCitizen=rig=>{rig.root.scale.setScalar(heightScale(rig.role.replace(/^pink_/,''),rig.meta.headY)*(rig.role.startsWith('pink_')&&rig.role!=='pink_florist'?1.10:1));return rig;};
+const scaledCitizen=rig=>{rig.root.scale.setScalar(heightScale(rig.role.replace(/^pink_/,''),rig.meta.headY));return rig;};
 const V=(f)=>new T.Vector3(f.x,f.y,f.z);
 function forward(d,s){let v=s-routeAt(d);if(v<-12)v+=ROUTE_LENGTH;return d+v;}
 function sky(scene){
@@ -27,7 +29,7 @@ return dome;
 function readyRing(){const g=new T.Group();const material=new T.MeshBasicMaterial({color:0x60f1dc,transparent:true,opacity:.8,depthWrite:false});for(const k of [-1,1]){const m=new T.Mesh(new T.BoxGeometry(.075,.035,5.25),material);m.position.set(k*.86,.055,0);g.add(m);}for(const k of [-1,1]){const m=new T.Mesh(new T.BoxGeometry(1.78,.035,.095),material);m.position.set(0,.055,k*2.6);g.add(m);}g.visible=false;return g;}
 export class StudioScene{
  constructor(container,settings,{cast,renderer=null}={}){
-  this.container=container;this.settings=settings;this.cast=cast;this.level=settings.level==='pink'?'pink':'dilli';const regional=role=>this.level==='pink'&&cast.entries.has('pink_'+role)?'pink_'+role:role;
+  this.container=container;this.settings=settings;this.cast=cast;this.level=settings.level==='pink'?'pink':'dilli';const regional=role=>regionRole(this.level,role);
   for(const [role,entry] of cast.entries)entry.scene.traverse(o=>{if(o.isSkinnedMesh)styleCharacterMesh(o,role.replace(/^pink_/,''));});
   const r=this.renderer=renderer||new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});
   r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.NeutralToneMapping;r.toneMappingExposure=1.10;r.setPixelRatio(1);container.appendChild(r.domElement);
@@ -42,7 +44,7 @@ export class StudioScene{
   this.player=bicycle(cast);this.scene.add(this.player.group);this.playerShadow=shadow(1.7,3.4,this.texShadow);this.scene.add(this.playerShadow);
   this.player.group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
   this.pads=STOPS.map(s=>{
-   const group=new T.Group(),cart=this.level==='pink'?pinkVendor(s.id):vendorCart(s.id),citizen=scaledCitizen(cast.instantiate(regional(s.id)));group.add(cart,citizen.root);
+   const group=new T.Group(),cart=this.level==='pink'?regionalVendor(s.id):vendorCart(s.id),citizen=scaledCitizen(cast.instantiate(regional(s.id)));group.add(cart,citizen.root);
    cart.position.set(0,0,-.75);citizen.root.position.set(0,0,.50);const icon=marker('delivery',this.texPin);icon.position.set(0,ADULT_HEIGHTS[s.id]+.5,.5);group.add(icon);
    const sh=shadow(2.8,2.3,this.texShadow);sh.position.z=.08;group.add(sh);this.scene.add(group);
    const ring=readyRing();this.scene.add(ring);return {s,group,cart,citizen,icon,ring};
@@ -50,7 +52,7 @@ export class StudioScene{
   this.obstacles=(this.level==='pink'?PINK_HAZARDS:HAZARDS).map((h,i)=>{
    const g=new T.Group();this.scene.add(g);let rig=null,model;
    if(h.animal){rig=cast.instantiate(h.type);model=rig.root;model.scale.setScalar(rig.meta.worldScale??1);}
-   else if(h.approach){rig=traffic(h.type,i,cast.instantiate(h.type==='rickshaw'?'auto_driver':'scooter_rider'));model=rig.root;}
+   else if(h.approach){rig=traffic(h.type,i,cast.instantiate(regional(h.type==='rickshaw'?'auto_driver':'scooter_rider')));model=rig.root;}
    else model=['pottery','textilecart','camelbarrier'].includes(h.type)?pinkObstacle(h):obstacle(h);
    g.add(model);
    if(h.type==='cow'){
@@ -66,9 +68,11 @@ export class StudioScene{
   this.cross=new T.Group();this.scene.add(this.cross);
   for(let i=0;i<9;i++)piece(this.cross,'box',P.lane,-3.86+i*.96,.022,0,.59,.025,2.4);
   bake(this.cross);
-  this.walkers=['resident','shopper'].map(role=>{const a=scaledCitizen(cast.instantiate(role));this.cross.add(a.root);return a;});
-  this.streetPeople=Array.from({length:6},(_,i)=>{const rig=scaledCitizen(cast.instantiate(regional(['resident','commuter','student','shopper','chai','phool'][i])));this.scene.add(rig.root);return {rig,side:i%2===0?-1:1,phase:i*1.7};});
+  this.walkers=['resident','shopper'].map(role=>{const a=scaledCitizen(cast.instantiate(regional(role)));this.cross.add(a.root);return a;});
+  this.streetPeople=Array.from({length:6},(_,i)=>{const rig=scaledCitizen(cast.instantiate(regional(['resident','commuter','student','shopper','resident','shopper'][i])));this.scene.add(rig.root);return {rig,side:i%2===0?-1:1,phase:i*1.7};});
+  this.marketPeople=[];if(this.level==='pink')for(const role of PINK_VENDOR_ROLES){for(let i=0;i<2;i++){const rig=scaledCitizen(cast.instantiate(regional(role)));this.scene.add(rig.root);rig.root.visible=false;this.marketPeople.push({role,rig});}}
   this.paper=newspaper();this.scene.add(this.paper);this.paper.visible=false;
+  this.scattered=Array.from({length:STOPS.length},()=>{const mesh=this.paper.clone(true);this.scene.add(mesh);mesh.visible=false;return {mesh,vel:new T.Vector3(),age:0,ground:0};});
   this.throwState=null;this.waves=new Map();this.animalYield=new Map();this.broken=new Set();this.puddleHits=new Map();this.elapsed=0;this.lastX=0;this.lastSpeed=0;this.lean=0;this.steer=0;this.accel=0;this.recipientBursts=new Map();this.camPos=new T.Vector3();this.camTarget=new T.Vector3();this.cameraReady=false;
   // Pool debris; no rigid body allocation or duplicated hit events.
   this.debris=Array.from({length:12},(_,i)=>{const m=new T.Mesh(new T.BoxGeometry(.15+i%3*.07,.08+(i%2)*.10,.28),mat(i%3?0xb97e48:0xe2b072));m.visible=false;this.scene.add(m);return {m,age:9,vel:new T.Vector3()};});
@@ -85,7 +89,8 @@ export class StudioScene{
   if(this.renderer.shadowMap){this.renderer.shadowMap.enabled=qa!=='low';this.renderer.shadowMap.type=T.PCFShadowMap;this.sun.castShadow=qa!=='low';const size=qa==='high'?1536:1024;if(this.sun.shadow.mapSize.x!==size){this.sun.shadow.map?.dispose();this.sun.shadow.map=null;this.sun.shadow.mapSize.set(size,size);}}
   this.pipeline.configure(qa);this.pipeline.resize(this.width,this.height,ratio);ART_DETAIL.value=qa==='low'?.35:1;
  }
- resetEffects(){this.cameraReady=false;this.follow.reset();this.fx.reset();this.lastX=0;this.lastSpeed=0;this.lean=0;this.steer=0;this.recipientBursts.clear();this.throwState=null;this.paper.visible=false;this.waves.clear();this.animalYield.clear();this.broken.clear();this.puddleHits.clear();this.sparkAge=9;this.sparks.visible=false;this.player.reset();for(const x of this.debris){x.age=9;x.m.visible=false;}}
+ resetEffects(){this.cameraReady=false;this.follow.reset();this.fx.reset();this.lastX=0;this.lastSpeed=0;this.lean=0;this.steer=0;this.recipientBursts.clear();this.throwState=null;this.paper.visible=false;this.waves.clear();this.animalYield.clear();this.broken.clear();this.puddleHits.clear();this.sparkAge=9;this.sparks.visible=false;this.player.reset();for(const q of this.scattered)q.mesh.visible=false;for(const x of this.debris){x.age=9;x.m.visible=false;}}
+ scatterPapers(e){this.cancelThrow();const f=frame(e.distance-.75,e.x,.92),ground=frame(e.distance,e.x,0).y;for(let i=0;i<this.scattered.length;i++){const q=this.scattered[i];q.mesh.visible=i<e.count;q.age=0;q.ground=ground;q.mesh.position.set(f.x,f.y+.035*i,f.z);q.mesh.rotation.set(.18,i*.75,.16);const a=i*2.39996;q.vel.set(Math.cos(a)*(1.4+i*.18)+e.side*.8,2.2+i*.36,Math.sin(a)*(1.5+i*.14)+.7);}}
  throwPaper(e){this.throwState={...e,age:0,launch:null};if(!e.staged)this.recipientBursts.set(e.id,this.elapsed+THROW_TIMING.hide);}
  cancelThrow(){this.throwState=null;this.paper.visible=false;}
  celebrateDelivery(e){this.recipientBursts.set(e.id,this.elapsed);}
@@ -105,7 +110,7 @@ export class StudioScene{
    if(yieldAge>=1.65)this.animalYield.delete(h.id);
    // Both collision and renderer read the core's actual pose. No separate
    // visual lane translation on animal contact. Cow stays put; dog crosses.
-   at(g,hs,m.x,0,m.heading??0);g.rotation.x=Math.atan(slope(hs));model.rotation.y=0;
+   at(g,hs,m.x,0,m.heading??0);g.rotation.x=Math.atan(slope(hs));model.rotation.y=h.type==='camel'?PI:0;
    if(rig?.wheels){for(const w of rig.wheels)w.rotation.x=(m.travel??d*h.approach)/(w.userData.radius??(h.type==='rickshaw'?.40:.37));rig.driver?.sample([{name:'Drive',time:clock*.7+h.at*.02,weight:1}]);model.rotation.z=h.type==='scooter'?Math.sin(clock*.9+h.at)*.035:0;rig.body.position.y=.018*Math.sin(d*2.4+h.at);}
    if(h.animal&&rig)animateStreetAnimal(rig,m,clock,{scale:model.scale.x,alertAge:yieldAge});
    if(h.type==='puddle'){const age=this.elapsed-(this.puddleHits.get(h.id)??-10);model.traverse(m=>{if(m.userData.ripple){m.scale.setScalar(age<1.1?1+age*1.8:1+.07*Math.sin(this.elapsed*2));m.material.opacity=age<1.1?.48*(1-age/1.1):.20;}});}
@@ -114,7 +119,7 @@ export class StudioScene{
    p.group.visible=delta>-10&&delta<57;p.ring.visible=false;if(!p.group.visible)continue;
    at(p.group,sd,side*5.53,.19,side<0?PI/2:-PI/2);at(p.ring,sd,LANES[side+1],0);p.ring.rotation.x=Math.atan(slope(sd));
    if(this.recipientBursts.has(p.s.id)&&this.elapsed>=this.recipientBursts.get(p.s.id)){this.recipientBursts.delete(p.s.id);this.waves.set(p.s.id,this.elapsed+1.35);if(!this.settings.motion){const origin=V(frame(sd,side*5.04,1.55));for(const color of [0xffd56a,0xff557b,0x47ead5,0xfff2c8])this.fx.emit(origin,{count:13,color,spread:1.65,up:2.35,lifetime:1.35});this.sparkAge=0;this.sparkOrigin.copy(origin);this.sparkMat.color.set(0xffda65);}}
-   p.icon.visible=(!run&&p.s.id==='chai')||(done&&this.waves.get(p.s.id)>this.elapsed);
+   p.icon.visible=done&&this.waves.get(p.s.id)>this.elapsed;
    p.icon.material.map=done?this.texSuccess:this.texPin;p.icon.position.y=ADULT_HEIGHTS[p.s.id]+.52+(this.settings.motion?0:.09*Math.sin(this.elapsed*3.2));
    const waveTime=this.waves.get(p.s.id)||0,waving=waveTime>this.elapsed;
    if(delta<37)p.citizen.animateCitizen(clock,{phase:p.s.at*.15,wave:waving?Math.min(1,(waveTime-this.elapsed)*3):0,waveSide:-side,waveAge:waving?1.35-(waveTime-this.elapsed):0,reduced:false});
@@ -125,8 +130,10 @@ export class StudioScene{
   for(let i=0;i<this.streetPeople.length;i++){const p=this.streetPeople[i],s=(tile+Math.floor(i/2))*CHUNK+4.8,local=((s%ROUTE_LENGTH)+ROUTE_LENGTH)%ROUTE_LENGTH;
    const near=STOPS.some(z=>z.lane===p.side&&Math.abs(z.at-local)<5.4)||Math.abs(CROSSING-local)<6;
    p.rig.root.visible=!near&&s-d<34&&s-d>-9;if(!p.rig.root.visible)continue;
-   const walk=i<4,t=clock*.56+p.phase,offset=walk?1.00*Math.sin(t):0;at(p.rig.root,s+offset,p.side*5.36,.19,walk?(Math.cos(t)>0?PI:0):(p.side<0?PI/2:-PI/2));p.rig.animateCitizen(clock,{walking:walk,pace:.60,phase:p.phase,reduced:false});
+   const walk=true,t=clock*.56+p.phase,offset=walk?1.00*Math.sin(t):0;at(p.rig.root,s+offset,p.side*5.36,.19,walk?(Math.cos(t)>0?PI:0):(p.side<0?PI/2:-PI/2));p.rig.animateCitizen(clock,{walking:walk,pace:.60,phase:p.phase,reduced:false});
   }
+  // Market workers are bound to matching regional stalls. No Dilli fallback or role swapping.
+  if(this.level==='pink'){for(const p of this.marketPeople)p.rig.root.visible=false;const used=new Set();for(let j=-1;j<=2;j++)for(const side of [-1,1]){const ti=tile+j,s=ti*CHUNK+9,local=((s%ROUTE_LENGTH)+ROUTE_LENGTH)%ROUTE_LENGTH;if(s-d < -10||s-d>34||STOPS.some(z=>z.lane===side&&Math.abs(z.at-local)<3.6))continue;const role=vendorRole(ti,side),p=this.marketPeople.find(q=>q.role===role&&!used.has(q));if(!p)continue;used.add(p);p.rig.root.visible=true;at(p.rig.root,s+1.08,side*5.65,.19,side<0?PI/2:-PI/2);p.rig.animateCitizen(clock,{phase:ti*.7+side,reduced:this.settings.motion});}}
   const vel=run?.lateralVelocity??(dt>0?clamp((x-this.lastX)/dt,-12,12):0),speed=run?.speed||0;
   const physicalLean=run?.lean??clamp(-vel*.023,-.25,.25);
   const leanTarget=this.settings.motion?physicalLean*.28:physicalLean;
@@ -161,6 +168,7 @@ export class StudioScene{
   for(let i=0;i<this.lamps.length;i++)this.lamps[i].position.copy(V(frame(d+7+i*13,(i%2?1:-1)*5.4,4.1)));
   this.sun.target.position.copy(V(frame(d+8,0,0)));this.sun.position.copy(this.sun.target.position).add(new T.Vector3(-17,25,13));this.rim.target.position.copy(this.player.group.position);this.rim.position.copy(this.player.group.position).add(new T.Vector3(7,10,-11));
   for(const q of this.debris){if(q.age>1.0){q.m.visible=false;continue;}q.age+=dt;q.vel.y-=dt*9.8;q.m.position.addScaledVector(q.vel,dt);if(q.m.position.y<.07){q.m.position.y=.07;q.vel.y=Math.abs(q.vel.y)*.27;q.vel.multiplyScalar(.60);}q.m.rotation.x+=dt*5;q.m.rotation.z+=dt*3;q.m.scale.setScalar(Math.max(.05,1-Math.max(0,q.age-.70)/.30));}
+  for(const q of this.scattered){if(!q.mesh.visible)continue;q.age+=dt;if(q.mesh.position.y>q.ground+.032||q.vel.y>0){q.vel.y-=dt*7.5;q.mesh.position.addScaledVector(q.vel,dt);q.mesh.rotation.x+=dt*(3.7+Math.sin(q.age*13));q.mesh.rotation.z+=dt*2.1;if(q.mesh.position.y<=q.ground+.032){q.mesh.position.y=q.ground+.032;q.vel.set(0,0,0);q.mesh.rotation.x=0;q.mesh.rotation.z=0;}}}
   this.sparkAge+=dt;this.sparks.visible=this.sparkAge<.75&&!this.settings.motion;
   if(this.sparks.visible){for(let i=0;i<24;i++){const a=i*2.4,r=this.sparkAge*(.4+(i%6)*.25);this.sparkArray[i*3]=this.sparkOrigin.x+Math.cos(a)*r;this.sparkArray[i*3+1]=this.sparkOrigin.y+this.sparkAge*(.9+i%3*.6)-this.sparkAge*this.sparkAge*.8;this.sparkArray[i*3+2]=this.sparkOrigin.z+Math.sin(a)*r;}this.sparkGeo.attributes.position.needsUpdate=true;this.sparkMat.opacity=Math.max(0,1-this.sparkAge/.75);}
   const petalN=this.settings.quality==='low'?8:23;this.petals.visible=!this.settings.motion;this.petalsGeo.setDrawRange(0,petalN);
@@ -185,10 +193,10 @@ export class StudioScene{
  applyLighting(clock){
   const n=nightAmount(this.settings.lighting,clock),mix=(a,b)=>new T.Color(a).lerp(new T.Color(b),n);
   if(Math.abs(n-(this.night??-1))<.006)return;this.night=n;ART_NIGHT.value=n;
-  this.hemi.color.copy(mix(0xc5edff,0x8ba7ef));this.hemi.groundColor.copy(mix(0xc8a27c,0x55486d));this.hemi.intensity=1.16-.28*n;
-  this.sun.color.copy(mix(0xffdfac,0xb2c9ff));this.sun.intensity=2.18-1.52*n;this.rim.color.copy(mix(0xbce7ff,0x8bc4ff));this.rim.intensity=.68+.45*n;
-  this.scene.environmentIntensity=.65-.34*n;this.scene.fog.color.copy(mix(P.haze,0x394b72));this.scene.fog.near=34-4*n;this.scene.fog.far=106-15*n;
-  const u=this.dome.material.uniforms;u.night.value=n;u.top.value.copy(mix(0x159fbe,0x122644));u.mid.value.copy(mix(0x6fc8d4,0x334d83));u.bottom.value.copy(mix(0xffe3b5,0x64546e));this.renderer.toneMappingExposure=1.10+.12*n;
+  const p=cityPalette(this.level);this.hemi.color.copy(mix(...p.hemi));this.hemi.groundColor.copy(mix(...p.ground));this.hemi.intensity=1.16-.28*n;
+  this.sun.color.copy(mix(0xffdfac,0xb2c9ff));this.sun.intensity=2.18-1.52*n;this.rim.color.copy(mix(...p.rim));this.rim.intensity=.68+.45*n;
+  this.scene.environmentIntensity=.65-.34*n;this.scene.fog.color.copy(mix(...p.haze));this.scene.fog.near=34-4*n;this.scene.fog.far=106-15*n;
+  const u=this.dome.material.uniforms;u.night.value=n;u.top.value.copy(mix(...p.top));u.mid.value.copy(mix(...p.mid));u.bottom.value.copy(mix(...p.horizon));this.renderer.toneMappingExposure=1.10+.12*n;
   for(const l of this.lamps)l.intensity=n*18;
  }
  measure(dt){if(dt<=0||!Number.isFinite(dt))return;this.intervals.push(dt);if(this.intervals.length>100)this.intervals.shift();this.adapt+=dt;if(this.adapt<1.7)return;this.adapt=0;const a=[...this.intervals].sort((a,b)=>a-b),fps=Math.round(a.length/a.reduce((n,v)=>n+v,0));this.performance={fps,p95:Math.round(a[Math.floor((a.length-1)*.95)]*10000)/10,drawCalls:this.pipeline.stats.drawCalls??this.renderer.info.render.calls,triangles:this.pipeline.stats.triangles??this.renderer.info.render.triangles,ratio:this.pixelRatio,ao:this.pipeline.stats.ao,bloom:this.pipeline.stats.bloom,hdr:this.pipeline.stats.hdr,geometries:this.renderer.info.memory?.geometries??0,textures:this.renderer.info.memory?.textures??0};

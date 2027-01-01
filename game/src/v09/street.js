@@ -1,4 +1,7 @@
-import {pinkFacade,pinkSkyline,pinkVendor} from '../v15/pink-city.js';
+import {pinkSkyline} from '../v15/pink-city.js';
+import {regionalFacade,regionalVendor} from '../v16/market.js';
+import {STOPS,ROUTE_LENGTH} from '../core.js';
+import {vendorRole} from '../v16/region.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {frame,ROAD_HALF,WALK_EDGE,CHUNK,districtAt} from './route.js';
@@ -169,7 +172,7 @@ export class Street{
     else if(dist==='park'){piece(proxy,'box',0xc4aa8a,0,.47,0,6.4,.90,.34);piece(proxy,'box',0x6b8361,0,1.11,0,6.4,.34,.23);rod(proxy,0x70503f,[0,0,-.7],[0,4.2,-.7],.18);piece(proxy,'ball',variant%2?0x5c9959:0xc97990,0,4.4,-.7,4.4,2.9,3.9);}
     else{const col=dist==='heritage'?0xe8c797:dist==='modern'?0xa7c5c8:dist==='temple'?0xf1c58a:palette[variant];piece(proxy,'box',col,0,ph/2,-2,6.5,ph,4);piece(proxy,'box',0xe8c59a,0,ph,-2,6.6,.28,4.1);for(let y of [1.3,3.8,6.1])if(y+1<ph)for(let x of [-2,0,2])piece(proxy,'box',0x547070,x,y,.04,1.1,1.3,.08);}
     at(proxy,s,side*6.45,.12,side<0?Math.PI/2:-Math.PI/2);far.add(proxy);
-    if(pink){obj=this.template('pink-'+variant+'-'+dist,()=>pinkFacade(variant,Math.abs(seed+n+side),dist));at(obj,s,side*6.65,.12,side<0?Math.PI/2:-Math.PI/2);add(obj);blockers.push(buildingBlocker(obj));}
+    if(pink){obj=this.template('pink-'+variant+'-'+dist,()=>regionalFacade(variant,Math.abs(seed+n+side),dist));at(obj,s,side*6.65,.12,side<0?Math.PI/2:-Math.PI/2);add(obj);blockers.push(buildingBlocker(obj));}
     else if(dist==='park' && (n===0||side===-1)){
       obj=this.template('wall',parkWall);at(obj,s,side*6.22,.12,side<0?Math.PI/2:-Math.PI/2);add(obj);
       const family=Math.abs(i+n+side)%5;plants.push({kind:family,s:s+1.1,side:side*8.25,y:.16,scale:1.10+rnd(seed+n)*.19,yaw:rnd(seed+n+side)*Math.PI});
@@ -187,7 +190,8 @@ export class Street{
 
    }
    const kind=dist==='park'?'park':dist==='modern'?'bus':dist==='residential'?'cycle':dist==='temple'?'flower':dist==='heritage'?'press':'tea';
-   if(i%2===0){const life=this.template('story-'+kind,()=>pink?pinkVendor(['kirana','phool','florist','press'][Math.abs(i+side)%4]):['bus','cycle'].includes(kind)?sidewalkLife(kind,seed):streetSet(kind,seed));at(life,s0+9.0,side*6.0,.19,side<0?Math.PI/2:-Math.PI/2);add(life);}
+   if(pink&&!STOPS.some(stop=>stop.lane===side&&Math.abs(stop.at-(((s0+9)%ROUTE_LENGTH+ROUTE_LENGTH)%ROUTE_LENGTH))<3.6)){const role=vendorRole(i,side);const life=this.template('pink-stall-'+role,()=>regionalVendor(role));at(life,s0+9,side*5.93,.19,side<0?Math.PI/2:-Math.PI/2);add(life);}
+   else if(!pink&&i%2===0){const life=this.template('story-'+kind,()=>['bus','cycle'].includes(kind)?sidewalkLife(kind,seed):streetSet(kind,seed));at(life,s0+9.0,side*6.0,.19,side<0?Math.PI/2:-Math.PI/2);add(life);}
    if(i%3===0)add(drain(s0+3,side*4.11));
    add(ribbon(s0,s1,side<0?-4.29:4.24,side<0?-4.24:4.29,.013,paint,3),true);
   }

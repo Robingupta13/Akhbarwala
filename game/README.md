@@ -1,4 +1,4 @@
-# खबरवाला · Khabarwala — Three.js v0.14.0
+# खबरवाला · Khabarwala — Three.js v0.16.0
 
 An original, browser-based newspaper courier game. This is the visual refinement prototype iteration, not a finished release.
 
@@ -26,7 +26,7 @@ The build output is `game/dist/`; deploy that directory to a static web server. 
 
 - Start: click/tap Play, or press Enter, Space or Tab when Play has focus.
 - Left / Right: tap the steering buttons or use A/D or the left/right arrows. The bike rides automatically.
-- Deliver: tap the blue box around the actual recipient on the correct side; Space selects that same visible recipient. Score is credited on arrival.
+- Deliver: tap the nearby red timed icon above the actual recipient on the correct side; Space selects that same visible recipient. Score is credited on arrival.
 - Escape / Pause: freeze the route and timer; resume with one action. Losing browser focus pauses the game.
 - Settings: audio mute, reduced motion, graphics resolution and optional FPS readout.
 
@@ -139,3 +139,7 @@ Re-authored Indian dog and bovine, lateral dog crossing and stationary grazing c
 ## v0.15 update
 
 Select Dilli Bazaar or Pink City before Play. Settings: Day, Night, Auto Cycle. Red recipient countdown 2.6s; steer to the correct side and tap the person, without delivery slowdown. See [iteration 16](../docs/iterations/16_pink_city_v15.md).
+
+## v0.16 — Pink City identity and crash restart
+
+Choose the city, watch its arrival loader, then Play. All twelve human roles remap to Rajasthan on Pink City; the scene uses city-specific stall props, rose sky and mauve night lighting. The camel is now a continuous sculpt with 19 bones, embroidered saddle and distance-sampled pacing gait. Near-only red marker (15–24 m, 2.6 s maximum). Actual obstacle impact scatters all remaining newspapers, locks controls through a 3.35-second fall/recovery, then restarts the same route from zero with full cargo. Animal emergency braking remains nonfatal. [Implementation and QA](../docs/iterations/17_pink_city_polish_v16.md).

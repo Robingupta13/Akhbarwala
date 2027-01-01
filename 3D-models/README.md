@@ -2,7 +2,12 @@
 
 Versioned archive of the **actual** authored game models: 26 GLB exports, one editable Blender master, material masks, texture maps and manifests. Earlier iterations are kept intact. These folders reference the same Git objects as the canonical runtime assets; they are not concept images or newly generated placeholder models.
 
-## Current build (v0.13 Living Streets)
+## Current build (v0.16 Pink City)
+
+- [v16 runtime camel and twelve regional cast models, source and rendered evidence](v16/README.md)
+- [v15](v15/README.md) — prior Pink City and buffalo revisions.
+
+## Retained v0.13 Living Streets assets
 
 | Asset | Model | Associated files / evidence |
 |---|---|---|

@@ -186,7 +186,7 @@ export function characterKind(role,y,r,g,b){
  // The source GLB carries authored vertex paint. Convert to sRGB for region
  // categorization, using role and anatomical height rather than a global tint.
  tmp.setRGB(r,g,b,T.LinearSRGBColorSpace);mapped.copy(tmp);mapped.convertLinearToSRGB();({r,g,b}=mapped);
- if(role==='cow'||role==='dog'){if(Math.max(r,g,b)<.35)return y>.55?'glass':'rubber';if(r>.65&&g<.65&&b>g*.78)return 'skin';return 'hair';}
+ if(role==='cow'||role==='dog'||role==='camel'){if(Math.max(r,g,b)<.35)return y>.55?'glass':'rubber';if(r>.65&&g<.65&&b>g*.78)return 'skin';return 'hair';}
  if(Math.max(r,g,b)<.27)return 'hair';
  const warm=r>g*1.19&&g>b*1.16&&r>.41&&g<.74;
  const cap=role==='courier'&&y>2.25;
@@ -202,7 +202,7 @@ export function characterKind(role,y,r,g,b){
 }
 export function styleCharacterMesh(mesh,role='courier'){
  const g=mesh.geometry,p=g.attributes.position,colors=g.attributes.color;
- if(!p)return;if(!colors){const n=mesh.material.name||'';const kind=n.includes('woven')||n.includes('tassel')?'cloth':n.includes('Eye')?'glass':n.includes('hooves')?'rubber':'skin';mesh.material=styleMaterial(mesh.material.clone(),{kind,rim:.65});mesh.castShadow=true;mesh.receiveShadow=true;return;}
+ if(!p)return;if(!colors){const n=(mesh.material.name||'').toLowerCase();const kind=n.includes('woven')||n.includes('braid')||n.includes('tassel')?'cloth':n.includes('eye')?'glass':n.includes('hooves')?'rubber':'skin';mesh.material=styleMaterial(mesh.material.clone(),{kind,rim:.65});mesh.castShadow=true;mesh.receiveShadow=true;return;}
  const arr=new Float32Array(p.count*4),mask=applyBackgroundMask(g,role);
  const names=Object.keys(SURFACE);
  for(let i=0;i<p.count;i++){

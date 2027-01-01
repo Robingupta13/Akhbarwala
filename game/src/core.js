@@ -43,13 +43,13 @@ export const HAZARDS = Object.freeze([
   {id:'dog-4',type:'dog',lane:0,at:269,hard:true,animal:true,crossDirection:-1,crossLead:27,crossDuration:3.6},
   {id:'crate-1',type:'crate',lane:-1,at:277,hard:true},
 ]);
-export const PINK_HAZARDS=Object.freeze(HAZARDS.map(h=>Object.freeze(h.type==='cow'?{...h,type:'camel',heading:h.heading*.7}:h.id==='cones-1'||h.id==='cones-2'?{...h,type:'pottery',hard:false}:h.id==='cart-1'?{...h,type:'textilecart',hard:true}:h.id==='crate-1'||h.id==='gate-1'?{...h,type:'camelbarrier',hard:true}:h)));
+export const PINK_HAZARDS=Object.freeze(HAZARDS.map(h=>Object.freeze(h.type==='cow'?{...h,type:'camel',crossDirection:h.lane<0?1:-1,crossLead:38,crossDuration:6.8}:h.id==='cones-1'||h.id==='cones-2'?{...h,type:'pottery',hard:false}:h.id==='cart-1'?{...h,type:'textilecart',hard:true}:h.id==='crate-1'||h.id==='gate-1'?{...h,type:'camelbarrier',hard:true}:h)));
 export const PINK_STOP_NAMES=Object.freeze({chai:'Kulhad chai seller',kirana:'Blue pottery merchant',verma:'Haveli resident',press:'Mithai sweet vendor',phool:'Pagdi & textile seller',florist:'Bangle and flower seller'});
 export const CROSSING_WAIT=3.5;
 export const CROSSING = 105; // a guaranteed safe automated stop at the zebra crossing
 export const PAD_HALF = 2.8;
 export const RECIPIENT_SECONDS=2.6;
-export const recipientLead=speed=>Math.max(26,Math.min(42,Math.max(8,speed)*RECIPIENT_SECONDS+9));
+export const recipientLead=speed=>Math.max(15,Math.min(24,speed*1.8));
 export const MEDALS = Object.freeze({bronze:750,silver:1350,gold:2200}); // provisional 6-stop calibration
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ease=x=>x*x*(3-2*x);
@@ -85,7 +85,7 @@ export function hazardMotion(h,distance,clock=0,dogCrossings=null){
   const {lap,offset,key}=occurrence(h,distance),delta=offset*(1+(h.approach||0));
   let x=LANES[h.lane+1],heading=h.heading||0,travel=Math.max(0,distance)*(h.approach||0),phase=0,crossing=false,stationary=!h.approach&&!h.moves,lateralVelocity=0;
   const longitudinalVelocity=h.approach? -h.approach:0; // longitudinal route travel per metre rider progress
-  if(h.type==='dog'){
+  if(h.type==='dog'||h.type==='camel'){
     const dir=h.crossDirection||1,duration=h.crossDuration||3.8,lead=h.crossLead||25,start=dogCrossings?.get(key);
     if(start!==undefined)phase=clamp((clock-start)/duration,0,1);
     else if(!dogCrossings)phase=clamp((lead-offset)/(duration*9.5),0,1);
@@ -106,7 +106,7 @@ export function hazardCue(h,distance,speed,clock=0,x=0,dogCrossings=null){
   const motion=hazardMotion(h,distance,clock,dogCrossings),relative=1+(h.approach||0);
   const conservative=Math.max(.4,Math.max(speed,MAX_CRUISE_SPEED)),seconds=Math.max(0,(motion.delta-hazardHalfLength(h))/(conservative*relative));
   let predictedX=motion.x;
-  if(h.type==='dog'){
+  if(h.type==='dog'||h.type==='camel'){
     const duration=h.crossDuration||3.8,lead=h.crossLead||25,start=dogCrossings?.get(motion.key);
     const timeAtContact=Math.max(0,(h.at-routeAt(distance)+(motion.lap-lapAt(distance))*ROUTE_LENGTH)/Math.max(3,speed));
     const untilStart=Math.max(0,(motion.delta-lead)/Math.max(3,speed));
@@ -137,9 +137,9 @@ export function calculateResult(run){
 }
 let nextId=0;
 export class GameRun {
-  constructor({assist=false,id,level='dilli'}={}){
+  constructor({assist=false,id,level='dilli',restartOnCrash=true}={}){
     this.id=id||globalThis.crypto?.randomUUID?.()||`run-${Date.now()}-${++nextId}`;
-    this.assist=assist;this.level=level;this.stops=STOPS;this.hazards=level==='pink'?PINK_HAZARDS:HAZARDS;this.recipientWindows=new Map(); this.state='playing'; this.clock=0; this.remaining=SHIFT_SECONDS;
+    this.assist=assist;this.level=level;this.restartOnCrash=restartOnCrash;this.cargoLost=false;this.stops=STOPS;this.hazards=level==='pink'?PINK_HAZARDS:HAZARDS;this.recipientWindows=new Map(); this.state='playing'; this.clock=0; this.remaining=SHIFT_SECONDS;
     this.distance=0;this.wheelTravel=0;this.speed=START_SPEED;this.lane=0;this.x=0;this.targetLane=0;this.moveFrom=0;this.moveTime=0;this.moveDuration=LANE_SHIFT_SECONDS;this.queued=0;
     this.lateralVelocity=0;this.steer=0;this.lean=0;this.acceleration=0;this.brake=0;this.difficulty=difficultyAt();this.animalBrake=null;this.animalBrakeAge=0;this.dogCrossings=new Map();
     this.completed=new Set();this.passed=new Set();this.hitKeys=new Set();this.crossings=new Set();
@@ -165,7 +165,7 @@ export class GameRun {
   hazardMotion(h,distance=this.distance,clock=this.clock){return hazardMotion(h,distance,clock,this.dogCrossings);}
   hazardCue(h){return hazardCue(h,this.distance,this.speed,this.clock,this.x,this.dogCrossings);}
   get totalPoints(){return this.points+this.nearMissPoints+this.cleanPassPoints;}
-  get papersRemaining(){return STOPS.length-this.completed.size;}
+  get papersRemaining(){return this.cargoLost?0:STOPS.length-this.completed.size;}
   get nextStop(){
     return this.stops.filter(s=>!this.completed.has(s.id)).map(s=>{
       let delta=forwardDistance(this.distance,s.at),lap=Math.floor((this.distance+delta-s.at+.01)/ROUTE_LENGTH),key=lap+':'+s.id;
@@ -174,13 +174,13 @@ export class GameRun {
     }).sort((a,b)=>a.delta-b.delta)[0]||null;
   }
   get deliveryWindow(){
-    const s=this.nextStop;if(!s||s.delta < -PAD_HALF||this.pendingDelivery)return null;
+    const s=this.nextStop;if(!s||s.delta < -PAD_HALF||this.pendingDelivery||this.crash)return null;
     const started=this.recipientWindows.get(s.key);if(started===undefined)return null;
     const elapsed=Math.max(0,this.clock-started),remaining=Math.max(0,RECIPIENT_SECONDS-elapsed);
     return remaining>0?{id:s.id,key:s.key,started,elapsed,remaining,fraction:remaining/RECIPIENT_SECONDS}:null;
   }
   syncRecipientWindow(){
-    const s=this.nextStop;if(!s||this.pendingDelivery)return;
+    const s=this.nextStop;if(!s||this.pendingDelivery||this.crash)return;
     if(s.delta<=recipientLead(this.speed)&&s.delta>=-PAD_HALF&&!this.recipientWindows.has(s.key)){
       this.recipientWindows.set(s.key,this.clock);this.emit('recipientOpen',{id:s.id,seconds:RECIPIENT_SECONDS});
     }
@@ -236,12 +236,14 @@ export class GameRun {
   }
   beginCrash(h,side){
     if(this.crash)return;
-    if(this.pendingDelivery&&this.clock-this.pendingDelivery.started<DELIVERY_TIMING.release){
+    if(this.pendingDelivery&&(this.restartOnCrash||this.clock-this.pendingDelivery.started<DELIVERY_TIMING.release)){
       const id=this.pendingDelivery.s.id;this.pendingDelivery=null;this.emit('throwCancelled',{id});
     }
-    const duration=h.hard?CRASH_TIMING.hard:CRASH_TIMING.soft;
+    const duration=this.restartOnCrash?3.35:(h.hard?CRASH_TIMING.hard:CRASH_TIMING.soft);
+    const papersLost=this.papersRemaining;
+    if(this.restartOnCrash){this.cargoLost=true;this.recipientWindows.clear();this.emit('papersScattered',{count:papersLost,side,distance:this.distance,x:this.x});}
     const nearest=LANES.reduce((best,v,i)=>Math.abs(v-this.x)<Math.abs(LANES[best]-this.x)?i:best,1)-1;
-    this.crash={age:0,duration,side,hard:h.hard,fromX:this.x,lane:nearest};
+    this.crash={age:0,duration,side,hard:h.hard,fromX:this.x,lane:nearest,papersLost};
     this.recover=duration;this.immune=duration+.8;this.speed=0;this.brake=1;
     this.moveTime=0;this.queued=0;this.lateralVelocity=0;this.steer=0;this.lean=0;
   }
@@ -260,8 +262,9 @@ export class GameRun {
       const c=this.crash;c.age=Math.min(c.duration,c.age+dt);this.speed=0;this.brake=1;this.acceleration=0;
       const u=clamp((c.age/c.duration-.76)/.24,0,1);
       this.x=c.fromX+(LANES[c.lane+1]-c.fromX)*ease(u);
+      if(c.age>=c.duration&&this.restartOnCrash){const events=this.events,attempt=this.id;Object.assign(this,new GameRun({level:this.level,assist:this.assist,restartOnCrash:true}));this.events=events;this.emit('restarted',{previousAttempt:attempt});return;}
       if(c.age>=c.duration){this.x=LANES[c.lane+1];this.lane=this.targetLane=c.lane;this.crash=null;this.recover=0;this.emit('recovered');}
-      this.advanceDelivery();this.syncRecipientWindow();if(!this.crash&&this.finishAfterRecovery){this.finishAfterRecovery=false;this.finish();}
+      if(!this.restartOnCrash)this.advanceDelivery();this.syncRecipientWindow();if(!this.crash&&this.finishAfterRecovery){this.finishAfterRecovery=false;this.finish();}
       else if(!this.remaining)this.finish();return;
     }
     if(this.moveTime>0){
@@ -282,7 +285,7 @@ export class GameRun {
     // Start dogs well ahead; their independent clock continues while the
     // bicycle is stopped. No periodic repeat/teleport within the same lap.
     for(const h of this.hazards){
-      if(h.type!=='dog')continue;
+      if(h.type!=='dog'&&h.type!=='camel')continue;
       const occ=occurrence(h,before);
       if(occ.offset<=(h.crossLead||25)&&occ.offset>=-2&&!this.dogCrossings.has(occ.key))this.dogCrossings.set(occ.key,previousClock);
     }
@@ -314,7 +317,7 @@ export class GameRun {
       this.animalBrakeAge+=dt;
       // A stationary cow cannot clear the road itself. If ignored for two
       // seconds, a low-speed safety bypass keeps the accessible game moving.
-      if((h.type==='cow'||h.type==='camel')&&this.animalBrakeAge>2.1&&this.moveTime===0&&Math.abs(this.x-m.x)<hazardHalfWidth(h)+.38){
+      if(h.type==='cow'&&this.animalBrakeAge>2.1&&this.moveTime===0&&Math.abs(this.x-m.x)<hazardHalfWidth(h)+.38){
         const dir=h.lane===-1?1:h.lane===1?-1:(this.lane===-1?1:-1);
         this.laneShift(dir);
       }
@@ -354,7 +357,7 @@ export class GameRun {
       if(h.hard){
         this.hardHits++;this.pips--;this.streak=0;this.skillChain=0;this.beginCrash(h,Math.sign(this.x-b.x)||Math.sign(h.lane)||1);
         this.emit('hit',{name:h.type,hard:true,pips:this.pips,animal:false,id:h.id,side:Math.sign(this.x-b.x)||Math.sign(h.lane)||1});
-        if(this.pips<=0){this.pips=1;this.remaining=Math.max(0,this.remaining-12);this.emit('checkpoint');}
+        if(!this.restartOnCrash&&this.pips<=0){this.pips=1;this.remaining=Math.max(0,this.remaining-12);this.emit('checkpoint');}
       }else{this.beginCrash(h,Math.sign(this.x-b.x)||1);this.skillChain=0;this.emit('hit',{name:h.type,hard:false,id:h.id,side:Math.sign(this.x-b.x)||1});}
     }
     // One clean-line reward per nearby hard obstacle; close-call rewards only

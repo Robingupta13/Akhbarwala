@@ -26,10 +26,11 @@ function castEntry(role,gltf,curve,meta=manifest.assets[role]){
 }
 export class SkinnedCast {
   constructor(entries){this.entries=entries;}
-  static async load(urls,curve=m=>m,overrides=revised){
+  static async load(urls,curve=m=>m,overrides=revised,onProgress=()=>{}){
+    let completed=0;const total=Object.keys(urls).length;
     const pairs=await Promise.all(Object.keys(urls).map(async role=>{
       if(!urls[role])throw Error('Missing model asset URL: '+role);
-      return [role,castEntry(role,await loader.loadAsync(urls[role]),curve,overrides[role]||manifest.assets[role])];
+      const entry=castEntry(role,await loader.loadAsync(urls[role]),curve,overrides[role]||manifest.assets[role]);onProgress(++completed,total,role);return [role,entry];
     }));
     return new SkinnedCast(new Map(pairs));
   }

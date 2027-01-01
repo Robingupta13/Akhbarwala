@@ -1,0 +1,18 @@
+{
+  "role": "camel",
+  "style": "Continuous fused sculpt, blended anatomical skin, draped embroidered saddle, authored grounded pacing",
+  "clips": [
+    "Idle",
+    "Walk",
+    "Look"
+  ],
+  "worldScale": 0.78,
+  "stride": {
+    "Walk": 1.43
+  },
+  "headY": 3.44,
+  "revision": "0.16",
+  "sculptVertices": 20396,
+  "bones": 19,
+  "bytes": 3526404
+}

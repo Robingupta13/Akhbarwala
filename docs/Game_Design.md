@@ -4,9 +4,9 @@
 
 This is an editable export of the latest source data in `tools/documentation/quickplay_theme.py`.
 
-## Current runtime supplement — v0.15
+## Current runtime supplement — v0.16
 
-The current gameplay and implementation supersede the older cyan-zone and automatically selected route mockups. See [Iteration 16](iterations/16_pink_city_v15.md) for the authoritative timed recipient, menu route selection, day/night settings, asset and collision contracts.
+The current gameplay and implementation supersede the older cyan-zone and automatically selected route mockups. See [Iteration 17](iterations/17_pink_city_polish_v16.md) for the authoritative regional asset selection, city loader, near-recipient timer, camel gait, day/night settings, paper loss and same-city restart. All actual obstacle falls reset the attempt after recovery; safety braking for animals is nonfatal.
 
 ## 01. Game vision & concept
 
