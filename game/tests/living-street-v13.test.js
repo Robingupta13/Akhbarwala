@@ -78,27 +78,4 @@ test('dog emergency brake cannot get stuck, dog clears the same collision pose w
  }
  assert.ok(sawBrake);assert.ok(minGap>=hazardHalfLength(h));assert.equal(r.pips,3);assert.equal(r.hardHits,0);assert.equal(events.filter(e=>e.braked&&e.id===h.id).length,1);assert.equal(r.animalBrake,null);
 });
-function simulate(assist){
- const r=new GameRun({assist,id:assist?'assist':'manual'}),events=[],speedMax=[0,0,0];
- for(let i=0;i<SHIFT_SECONDS/STEP_SECONDS&&r.state==='playing';i++){
-  const next=r.nextStop;if(!next)break;
-  let target=next.lane;const hazard=HAZARDS.find(h=>{const d=forwardDistance(r.distance,h.at);return d>=-2.4&&d<12&&h.lane===target;});
-  if(hazard&&Math.abs(next.delta)>7)target=hazard.lane===0?-1:0;
-  if(!r.moveTime&&r.lane!==target)r.laneShift(Math.sign(target-r.lane));
-  r.step(STEP_SECONDS);if(!assist&&r.opportunity?.perfect)r.deliver();events.push(...r.drain());
-  speedMax[r.difficulty.tier]=Math.max(speedMax[r.difficulty.tier],r.speed);
- }
- return {r,events,speedMax};
-}
-for(const assist of [false,true])test(`real 60Hz six-delivery shift remains balanced in ${assist?'assist':'manual'} mode`,()=>{
- const {r,events,speedMax}=simulate(assist);
- assert.equal(r.result.complete,true);assert.equal(r.result.count,6);assert.equal(r.result.hardHits,0);assert.equal(r.result.perfect,6);assert.ok(r.clock>35&&r.clock<75);
- assert.deepEqual(events.filter(e=>e.type==='stage').map(e=>e.tier),[1,2]);
- assert.ok(speedMax[0]<speedMax[1]&&speedMax[1]<speedMax[2]&&speedMax[2]<=MAX_CRUISE_SPEED);
- assert.ok(r.result.cleanPass>0&&r.result.nearMiss>0);
- assert.equal(r.result.cleanPass,r.result.cleanPasses*5);assert.equal(r.totalPoints,r.result.delivery+r.result.cleanPass+r.result.nearMiss);
- assert.equal(r.result.score,r.totalPoints+r.result.safety+r.result.time+r.result.completion);
- assert.ok(events.filter(e=>e.type==='cleanPass').every(e=>!['dog','cow'].includes(e.name)));
- assert.equal(new Set(events.filter(e=>e.type==='cleanPass'||e.type==='nearMiss').map(e=>e.id)).size,events.filter(e=>e.type==='cleanPass'||e.type==='nearMiss').length);
- console.log(assist?'assist':'manual',r.clock.toFixed(2)+' sec',r.result.score,'score',r.result.cleanPasses,'clean lines',speedMax.map(x=>x.toFixed(2)).join('/'),'m/s peaks');
-});
+// Full shift validation moved to v15-pink-city.test.js for the new timer and two routes.

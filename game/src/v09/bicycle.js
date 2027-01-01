@@ -27,10 +27,13 @@ function fender(g,z){
  for(const side of [-1,1])rod(g,STEEL,[side*.045,.55,z],[side*.044,.93,z+.35],.012);
 }
 function makePaper(g){
- for(let i=0;i<4;i++)piece(g,'round',i%2?0xffefd0:0xe9d9b4,0,.006+i*.014,0,.58,.018,.51);
- piece(g,'box',0x4c6261,-.13,.066,-.12,.25,.009,.09);piece(g,'box',0xbb3e38,0,.068,.21,.60,.012,.065);
- for(let i=0;i<4;i++)piece(g,'box',0x81897c,-.11,.067,-.02+i*.054,.29,.007,.012);
- piece(g,'box',0x587d80,.16,.067,-.01,.15,.007,.20,0,0,0,'paper');for(let k=0;k<5;k++)piece(g,'box',0x9c8e71,-.29,.010+k*.010,0,.006,.004,.49,0,0,0,'paper');g.traverse(o=>{if(o.isMesh)skinSurface(o,'paper');});return bake(g);
+ // Folded newspaper: thin layered pages, returned edges and ink on the skin.
+ const curve=(x,z)=>.004*Math.pow(x/.29,4)+.002*Math.sin(z*12);
+ const patch=(x0,x1,z0,z1,y,color)=>{const pos=[],idx=[],nx=8,nz=5;for(let k=0;k<=nz;k++)for(let j=0;j<=nx;j++){const x=x0+(x1-x0)*j/nx,z=z0+(z1-z0)*k/nz;pos.push(x,y+curve(x,z),z);}for(let k=0;k<nz;k++)for(let j=0;j<nx;j++){const i=k*(nx+1)+j;idx.push(i,i+nx+1,i+1,i+1,i+nx+1,i+nx+2,i,i+1,i+nx+1,i+1,i+nx+2,i+nx+1);}const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.setAttribute('normal',new T.Float32BufferAttribute(Array.from({length:pos.length/3},()=>[0,1,0]).flat(),3));g.add(new T.Mesh(geo,mat(color,.88,0,'paper')));};
+ for(let i=0;i<3;i++)patch(-.29,.29,-.25,.25,.003+i*.003,i%2?0xe9ddbc:0xffedce);
+ patch(-.25,.25,-.22,-.17,.010,0x314d54);patch(-.25,.25,-.15,-.137,.010,0xae4941);
+ for(let k=0;k<9;k++)for(let col=0;col<3;col++)patch(-.25+col*.172,-.10+col*.172,-.10+k*.031,-.092+k*.031,.0103,0x8c8a78);
+ return bake(g);
 }
 export function bicycle(cast){
  const group=new T.Group(),chassis=new T.Group();group.add(chassis);group.scale.setScalar(RIDER_SCALE);
@@ -72,7 +75,7 @@ export function bicycle(cast){
  for(let k of [-1,1])piece(chassis,'round',0xe0bf65,k*.061,1.08,-.20,.027,.042,.52,0,0,0,'metal');
  chassis.traverse(o=>{if(o.isMesh){const hex=o.material.color?.getHex();if(hex===GREEN)skinSurface(o,'paint');if(hex===STEEL)skinSurface(o,'metal');if(hex===DARK)skinSurface(o,'rubber');}});
  bake(chassis);bake(forkSkin);
- const bundles=[];for(let i=0;i<STOPS.length;i++){const q=makePaper(new T.Group());q.position.set(0,1.073+i*.066,.91);q.rotation.y=(i%2-.5)*.08;group.add(q);bundles.push(q);}
+ const bundles=[];for(let i=0;i<STOPS.length;i++){const q=makePaper(new T.Group());q.position.set(0,1.073+i*.019,.91);q.rotation.y=(i%2-.5)*.08;group.add(q);bundles.push(q);}
  const twine=new T.Group();group.add(twine);for(const xx of [-.15,.15]){piece(twine,'box',0x9a704a,xx,1.09,.91,.031,.036,.55);}
  const gear=new T.Group();gear.position.set(...BB);group.add(gear);const ring=new T.Mesh(new T.TorusGeometry(.135,.021,6,24),mat(STEEL,.45,.35));ring.rotation.y=PI/2;gear.add(ring);piece(gear,'cyl',STEEL,0,0,0,.14,.22,.14,0,0,PI/2);bake(gear);
  const pedals=[];for(const side of [-1,1]){const crank=rod(group,STEEL,[side*.13,.54,.13],[side*.29,.72,.13],.031);const pedal=piece(group,'round',DARK,side*.29,.72,.13,.25,.058,.16);pedals.push({side,crank,pedal});}
@@ -117,7 +120,7 @@ export function bicycle(cast){
    const dir=gripDirections.get(side).clone().applyAxisAngle(new T.Vector3(0,1,0),steering);
    let c=neutral.toArray(),throwWeight=0;
    if(throwing?.lane===side&&throwing.age<THROW_TIMING.regrip){
-    const age=throwing.age,pickupY=1.08+(run?.papersRemaining??5)*.066-rider.position.y+.04;
+    const age=throwing.age,pickupY=1.08+(run?.papersRemaining??5)*.019-rider.position.y+.04;
     // Reach the front corner of the paper bundle, then wind up at chest height,
     // extend sideways, follow through, and smoothly re-grip. The pickup/launch
     // window matches the scene's actual newspaper attachment.
@@ -134,7 +137,7 @@ export function bicycle(cast){
   poseCourier(skin,phase,legTargets,armTargets,throwing,reduced,{...feel,contactRig:true,steering});
   const n=Math.min(STOPS.length,(run?.papersRemaining??STOPS.length)+(run?.pendingDelivery?(run.clock-run.pendingDelivery.started>=THROW_TIMING.pickup?-1:0):(throwing&&!throwing.staged&&throwing.age<THROW_TIMING.pickup?1:0)));
   for(let i=0;i<bundles.length;i++)bundles[i].visible=i<n;
-  twine.position.y=Math.max(0,n-1)*.066+.048;twine.visible=n>0;
+  twine.position.y=Math.max(0,n-1)*.019+.012;twine.visible=n>0;
  };
  const poseCrash=(d,run,reduced,feel)=>{
   const c=run.crash,f=crashPose(c.age,c.duration,c.side);
@@ -152,12 +155,12 @@ export function bicycle(cast){
     skin.bones.get('spine')?.rotateX(-.34*fold);
     for(const [n,b] of skin.bones){const q=posed.get(n);b.position.lerp(q.p,1-f.blend);b.quaternion.slerp(q.q,1-f.blend);b.scale.lerp(q.s,1-f.blend);}
   }
-  const roll=f.bikeRoll;group.rotation.z=roll;
+  const roll=f.bikeRoll;group.rotation.z=roll;group.rotation.x+=f.bikePitch;
   // Rider transform expressed in unbanked route coordinates so torso and
   // bicycle move independently. Keep the axle above the ground as it tips.
   const lift=.12*Math.abs(Math.sin(roll));group.position.y+=lift;
-  rider.position.set(f.bodyX,f.bodyY-lift/RIDER_SCALE,.18).applyAxisAngle(new T.Vector3(0,0,1),-roll);
-  rider.rotation.z=f.bodyRoll-roll;
+  rider.position.set(f.bodyX,f.bodyY-lift/RIDER_SCALE,.18+f.bodyZ).applyAxisAngle(new T.Vector3(0,0,1),-roll);
+  rider.rotation.z=f.bodyRoll-roll;rider.rotation.x=f.bodyPitch;
   rider.updateWorldMatrix(true,true);
   return f;
  };

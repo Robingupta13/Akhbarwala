@@ -43,9 +43,13 @@ export const HAZARDS = Object.freeze([
   {id:'dog-4',type:'dog',lane:0,at:269,hard:true,animal:true,crossDirection:-1,crossLead:27,crossDuration:3.6},
   {id:'crate-1',type:'crate',lane:-1,at:277,hard:true},
 ]);
+export const PINK_HAZARDS=Object.freeze(HAZARDS.map(h=>Object.freeze(h.type==='cow'?{...h,type:'camel',heading:h.heading*.7}:h.id==='cones-1'||h.id==='cones-2'?{...h,type:'pottery',hard:false}:h.id==='cart-1'?{...h,type:'textilecart',hard:true}:h.id==='crate-1'||h.id==='gate-1'?{...h,type:'camelbarrier',hard:true}:h)));
+export const PINK_STOP_NAMES=Object.freeze({chai:'Kulhad chai seller',kirana:'Blue pottery merchant',verma:'Haveli resident',press:'Mithai sweet vendor',phool:'Pagdi & textile seller',florist:'Bangle and flower seller'});
 export const CROSSING_WAIT=3.5;
 export const CROSSING = 105; // a guaranteed safe automated stop at the zebra crossing
 export const PAD_HALF = 2.8;
+export const RECIPIENT_SECONDS=2.6;
+export const recipientLead=speed=>Math.max(26,Math.min(42,Math.max(8,speed)*RECIPIENT_SECONDS+9));
 export const MEDALS = Object.freeze({bronze:750,silver:1350,gold:2200}); // provisional 6-stop calibration
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const ease=x=>x*x*(3-2*x);
@@ -71,8 +75,8 @@ function occurrence(h,distance){
 // Oncoming cars move toward the bicycle in route space. Animals are not
 // oncoming traffic: the cow stays put and the dog crosses at fixed route s.
 export function hazardDelta(h,distance){return occurrence(h,distance).offset*(1+(h.approach||0));}
-export function hazardHalfLength(h){return ({rickshaw:1.65,scooter:1.35,cow:1.4,dog:.84}[h.type]||1.05);}
-export function hazardHalfWidth(h){return ({rickshaw:1.24,scooter:.88,cow:1.03,dog:.77,manhole:.86}[h.type]||.95);}
+export function hazardHalfLength(h){return ({rickshaw:1.65,scooter:1.35,cow:1.65,camel:1.75,dog:.84,textilecart:1.25,pottery:1.0,camelbarrier:1.1}[h.type]||1.05);}
+export function hazardHalfWidth(h){return ({rickshaw:1.24,scooter:.88,cow:1.31,camel:1.35,dog:.77,manhole:.86,textilecart:1.12,pottery:1.05,camelbarrier:1.08}[h.type]||.95);}
 /** Authoritative motion; heading is renderer yaw offset from its +Z/oncoming
  * basis. active is never a hide flag (parked dogs stay visible on the curb).
  * A run's crossing start timestamps keep the dog walking when the rider stops.
@@ -133,9 +137,9 @@ export function calculateResult(run){
 }
 let nextId=0;
 export class GameRun {
-  constructor({assist=false,id}={}){
+  constructor({assist=false,id,level='dilli'}={}){
     this.id=id||globalThis.crypto?.randomUUID?.()||`run-${Date.now()}-${++nextId}`;
-    this.assist=assist; this.state='playing'; this.clock=0; this.remaining=SHIFT_SECONDS;
+    this.assist=assist;this.level=level;this.stops=STOPS;this.hazards=level==='pink'?PINK_HAZARDS:HAZARDS;this.recipientWindows=new Map(); this.state='playing'; this.clock=0; this.remaining=SHIFT_SECONDS;
     this.distance=0;this.wheelTravel=0;this.speed=START_SPEED;this.lane=0;this.x=0;this.targetLane=0;this.moveFrom=0;this.moveTime=0;this.moveDuration=LANE_SHIFT_SECONDS;this.queued=0;
     this.lateralVelocity=0;this.steer=0;this.lean=0;this.acceleration=0;this.brake=0;this.difficulty=difficultyAt();this.animalBrake=null;this.animalBrakeAge=0;this.dogCrossings=new Map();
     this.completed=new Set();this.passed=new Set();this.hitKeys=new Set();this.crossings=new Set();
@@ -163,23 +167,48 @@ export class GameRun {
   get totalPoints(){return this.points+this.nearMissPoints+this.cleanPassPoints;}
   get papersRemaining(){return STOPS.length-this.completed.size;}
   get nextStop(){
-    return STOPS.filter(s=>!this.completed.has(s.id)).map(s=>({...s,delta:forwardDistance(this.distance,s.at)})).sort((a,b)=>a.delta-b.delta)[0]||null;
+    return this.stops.filter(s=>!this.completed.has(s.id)).map(s=>{
+      let delta=forwardDistance(this.distance,s.at),lap=Math.floor((this.distance+delta-s.at+.01)/ROUTE_LENGTH),key=lap+':'+s.id;
+      if(this.passed.has(key)){delta+=ROUTE_LENGTH;lap++;key=lap+':'+s.id;}
+      return {...s,name:this.level==='pink'?PINK_STOP_NAMES[s.id]:s.name,delta,key,targetDistance:this.distance+delta};
+    }).sort((a,b)=>a.delta-b.delta)[0]||null;
+  }
+  get deliveryWindow(){
+    const s=this.nextStop;if(!s||s.delta < -PAD_HALF||this.pendingDelivery)return null;
+    const started=this.recipientWindows.get(s.key);if(started===undefined)return null;
+    const elapsed=Math.max(0,this.clock-started),remaining=Math.max(0,RECIPIENT_SECONDS-elapsed);
+    return remaining>0?{id:s.id,key:s.key,started,elapsed,remaining,fraction:remaining/RECIPIENT_SECONDS}:null;
+  }
+  syncRecipientWindow(){
+    const s=this.nextStop;if(!s||this.pendingDelivery)return;
+    if(s.delta<=recipientLead(this.speed)&&s.delta>=-PAD_HALF&&!this.recipientWindows.has(s.key)){
+      this.recipientWindows.set(s.key,this.clock);this.emit('recipientOpen',{id:s.id,seconds:RECIPIENT_SECONDS});
+    }
+    const started=this.recipientWindows.get(s.key);
+    if(started!==undefined&&this.clock-started>=RECIPIENT_SECONDS){
+      this.passed.add(s.key);this.recipientWindows.delete(s.key);this.streak=0;this.emit('miss',{name:s.name,reason:'time'});
+    }
   }
   get opportunity(){
     const s=this.nextStop;
-    if(!s || Math.abs(s.delta)>PAD_HALF || this.state!=='playing'||this.recover>0||this.cooldown>0||this.pendingDelivery||this.crash) return null;
-    if(this.speed>(s.fragile?3.5:5)+.001)return null;
-    if(this.lane!==s.lane || this.moveTime>0 || Math.abs(this.x-LANES[s.lane+1])>.25)return null;
-    const diff=difficultyAt(this.distance,this.clock),error=Math.abs(s.delta),precision=clamp(1-error/PAD_HALF,0,1),perfect=error<=diff.perfectHalf;
-    return {...s,phase:clamp((PAD_HALF-s.delta)/(PAD_HALF*2),0,1),precision,perfect,perfectHalf:diff.perfectHalf,greatHalf:diff.greatHalf,grade:perfect?'perfect':error<=diff.greatHalf?'great':'good'};
+    if(!s||s.delta<-PAD_HALF||this.state!=='playing'||this.recover>0||this.cooldown>0||this.pendingDelivery||this.crash)return null;
+    const win=this.deliveryWindow;
+    // Historical injected poses / replays can validate close to the stop; live input
+    // calls syncRecipientWindow first, so normal gameplay uses only the actual timer.
+    if(!win&&Math.abs(s.delta)>PAD_HALF)return null;
+    if(this.lane!==s.lane||this.moveTime>0||Math.abs(this.x-LANES[s.lane+1])>.25)return null;
+    const diff=difficultyAt(this.distance,this.clock),error=Math.abs(s.delta),precision=win?Math.max(0,1-Math.abs(win.elapsed-1.15)/1.45):clamp(1-error/PAD_HALF,0,1);
+    const perfect=win?win.elapsed>=.65&&win.elapsed<=1.65:error<=diff.perfectHalf;
+    const great=win?win.elapsed>=.3&&win.elapsed<=2.1:error<=diff.greatHalf;
+    return {...s,phase:win?1-win.fraction:clamp((PAD_HALF-s.delta)/(PAD_HALF*2),0,1),precision,perfect,perfectHalf:diff.perfectHalf,greatHalf:diff.greatHalf,grade:perfect?'perfect':great?'great':'good'};
   }
   // The live game calls tapRecipient with the ID of the actual highlighted
   // person. Keep deliver() as an immediate legacy/test entry point.
   tapRecipient(id){
     if(this.state!=='playing'||this.pendingDelivery||this.crash)return false;
-    const s=this.opportunity;
-    if(!s||s.id!==id){this.emit('invalid',{reason:id!==this.nextStop?.id?'TAP THE BLUE RECIPIENT':Math.abs(this.nextStop?.delta??99)>PAD_HALF?'APPROACH THE RECIPIENT':'STEER TO THE RECIPIENT SIDE'});return false;}
-    const event={id:s.id,name:s.name,lane:s.lane,originX:this.x,originDistance:this.distance,targetDistance:this.distance+s.delta,grade:s.grade,perfect:s.perfect,started:this.clock,staged:true};
+    this.syncRecipientWindow();const s=this.opportunity;
+    if(!s||s.id!==id){this.emit('invalid',{reason:id!==this.nextStop?.id?'TAP THE RED TIMER':!this.deliveryWindow?'APPROACH THE RECIPIENT':'STEER TO THE RECIPIENT SIDE'});return false;}
+    const event={id:s.id,name:s.name,lane:s.lane,originX:this.x,originDistance:this.distance,targetDistance:s.targetDistance,grade:s.grade,perfect:s.perfect,started:this.clock,arrive:DELIVERY_TIMING.arrive+Math.min(.45,Math.max(0,s.delta-8)*.018),staged:true};
     this.pendingDelivery={s,event,started:this.clock};
     this.emit('throw',event);return true;
   }
@@ -194,14 +223,14 @@ export class GameRun {
     const priorityOnTime=Boolean(s.priority&&this.clock<=s.priority);
     if(s.priority&&!priorityOnTime)this.streak=0;
     const add=deliveryPoints(s.base,this.streak,s.perfect,priorityOnTime)+(s.grade==='great'?20:0);
-    this.points+=add;this.streak++;this.completed.add(s.id);this.cooldown=.35;
+    this.points+=add;this.streak++;this.completed.add(s.id);this.recipientWindows.delete(s.key);this.cooldown=.35;
     if(s.perfect)this.perfect++;
-    this.emit('delivery',{id:s.id,name:s.name,points:add,perfect:s.perfect,priorityOnTime,precision:s.precision,grade:s.grade,streak:this.streak,lane:s.lane,originX:this.x,originDistance:this.distance,targetDistance:this.distance+s.delta,staged});
+    this.emit('delivery',{id:s.id,name:s.name,points:add,perfect:s.perfect,priorityOnTime,precision:s.precision,grade:s.grade,streak:this.streak,lane:s.lane,originX:this.x,originDistance:this.distance,targetDistance:s.targetDistance??this.distance+s.delta,staged});
     if(this.completed.size===STOPS.length){if(this.crash)this.finishAfterRecovery=true;else this.finish();}
     return true;
   }
   advanceDelivery(){
-    if(this.pendingDelivery&&this.clock-this.pendingDelivery.started>=DELIVERY_TIMING.arrive){
+    if(this.pendingDelivery&&this.clock-this.pendingDelivery.started>=(this.pendingDelivery.event.arrive??DELIVERY_TIMING.arrive)){
       const {s}=this.pendingDelivery;this.pendingDelivery=null;this.completeDelivery(s,true);
     }
   }
@@ -232,7 +261,7 @@ export class GameRun {
       const u=clamp((c.age/c.duration-.76)/.24,0,1);
       this.x=c.fromX+(LANES[c.lane+1]-c.fromX)*ease(u);
       if(c.age>=c.duration){this.x=LANES[c.lane+1];this.lane=this.targetLane=c.lane;this.crash=null;this.recover=0;this.emit('recovered');}
-      this.advanceDelivery();if(!this.crash&&this.finishAfterRecovery){this.finishAfterRecovery=false;this.finish();}
+      this.advanceDelivery();this.syncRecipientWindow();if(!this.crash&&this.finishAfterRecovery){this.finishAfterRecovery=false;this.finish();}
       else if(!this.remaining)this.finish();return;
     }
     if(this.moveTime>0){
@@ -252,7 +281,7 @@ export class GameRun {
     this.difficulty=difficulty;
     // Start dogs well ahead; their independent clock continues while the
     // bicycle is stopped. No periodic repeat/teleport within the same lap.
-    for(const h of HAZARDS){
+    for(const h of this.hazards){
       if(h.type!=='dog')continue;
       const occ=occurrence(h,before);
       if(occ.offset<=(h.crossLead||25)&&occ.offset>=-2&&!this.dogCrossings.has(occ.key))this.dogCrossings.set(occ.key,previousClock);
@@ -260,7 +289,7 @@ export class GameRun {
     // Explicit clearance braking stops short of a cow/dog, never visually
     // shoves an animal away. Controls stay live, so the rider can steer out.
     let brakeTarget=null;
-    for(const h of HAZARDS){
+    for(const h of this.hazards){
       if(!h.animal)continue;
       const m=this.hazardMotion(h,before,this.clock);
       const safetyGap=hazardHalfLength(h)+.42,clear=m.delta-safetyGap;
@@ -285,18 +314,14 @@ export class GameRun {
       this.animalBrakeAge+=dt;
       // A stationary cow cannot clear the road itself. If ignored for two
       // seconds, a low-speed safety bypass keeps the accessible game moving.
-      if(h.type==='cow'&&this.animalBrakeAge>2.1&&this.moveTime===0&&Math.abs(this.x-m.x)<hazardHalfWidth(h)+.38){
+      if((h.type==='cow'||h.type==='camel')&&this.animalBrakeAge>2.1&&this.moveTime===0&&Math.abs(this.x-m.x)<hazardHalfWidth(h)+.38){
         const dir=h.lane===-1?1:h.lane===1?-1:(this.lane===-1?1:-1);
         this.laneShift(dir);
       }
     }else{this.animalBrake=null;this.animalBrakeAge=0;}
-    const stop=this.nextStop,steeringCost=Math.min(1.15,Math.abs(this.lateralVelocity)*.14);
+    const steeringCost=Math.min(1.15,Math.abs(this.lateralVelocity)*.14);
     let wanted=this.recover>0?2:Math.max(5,difficulty.cruise-steeringCost);
-    if(stop&&Math.abs(stop.delta)<17){
-      const deliveryCap=stop.fragile?2.85:difficulty.deliveryCap;
-      // Braking distance ramp, not abrupt cruise-to-delivery transition.
-      wanted=Math.min(wanted,Math.sqrt(deliveryCap*deliveryCap+2*SERVICE_BRAKE*Math.max(0,stop.delta-4.6)));
-    }
+    // Timed delivery never sets a speed cap. Only hazards, turns and safety braking affect speed.
     // One finite automatic pedestrian wait per lap; cruise ramps down before it.
     if(!this.crossings.has(lap)&&local>=CROSSING-18&&local<CROSSING-5)wanted=Math.min(wanted,Math.sqrt(2*SERVICE_BRAKE*Math.max(.1,CROSSING-5-local)));
     if(local >= CROSSING-5 && local < CROSSING && !this.crossings.has(lap)){
@@ -315,7 +340,7 @@ export class GameRun {
     this.acceleration=(this.speed-previousSpeed)/dt;this.brake=clamp(-this.acceleration/EMERGENCY_BRAKE,0,1);
     this.distance+=advance;this.wheelTravel+=Math.hypot(advance,this.x-previousX);
     const after=this.distance;
-    for(const h of HAZARDS){
+    for(const h of this.hazards){
       if(h.animal)continue; // separately handled as non-contact clearance
       const a=this.hazardMotion(h,before,previousClock),b=this.hazardMotion(h,after,this.clock);
       const key=a.key,halfLength=hazardHalfLength(h);
@@ -334,7 +359,7 @@ export class GameRun {
     }
     // One clean-line reward per nearby hard obstacle; close-call rewards only
     // for moving vehicles, never animals. No reward for steering into danger.
-    for(const h of HAZARDS){
+    for(const h of this.hazards){
       if(h.animal||!h.hard)continue;
       const a=this.hazardMotion(h,before,previousClock),b=this.hazardMotion(h,after,this.clock),key=a.key;
       if(this.clearedKeys.has(key)||a.key!==b.key||a.delta< -hazardHalfLength(h)||b.delta>= -hazardHalfLength(h))continue;
@@ -345,12 +370,12 @@ export class GameRun {
       if(h.approach&&gap>=.35&&gap<=1.55){this.nearMissPoints+=15;this.emit('nearMiss',{id:h.id,name:h.type,points:15,chain:this.skillChain,side});}
       else {this.cleanPassPoints+=5;this.cleanPasses++;this.emit('cleanPass',{id:h.id,name:h.type,points:5,chain:this.skillChain,side});}
     }
-    this.advanceDelivery();
+    this.advanceDelivery();this.syncRecipientWindow();
     if(this.remaining>0&&this.assist&&this.opportunity?.perfect)this.deliver();
     for(const s of STOPS){
       const key=`${lap}:${s.id}`, exit=lap*ROUTE_LENGTH+s.at+PAD_HALF;
       if(!this.completed.has(s.id)&&this.pendingDelivery?.s.id!==s.id&&!this.passed.has(key)&&before<=exit&&this.distance>exit){
-        this.passed.add(key);this.streak=0;this.emit('miss',{name:s.name});
+        this.passed.add(key);this.recipientWindows.delete(key);this.streak=0;this.emit('miss',{name:s.name});
       }
     }
     if(this.remaining<=0)this.finish();

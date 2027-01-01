@@ -7,11 +7,11 @@ import {SceneView} from '../src/scene.js';
 
 const tick=(r,n)=>{for(let i=0;i<n;i++)r.step(1/60);};
 const inLane=(r,l)=>{r.lane=r.targetLane=l;r.x=LANES[l+1];r.moveTime=0;r.queued=0;};
-test('arcade cruise progresses from a readable warm-up; delivery approach automatically slows',()=>{
+test('arcade cruise progresses from a readable warm-up; timed delivery does not automatically slow',()=>{
   const r=new GameRun();assert.equal(r.speed,START_SPEED);assert.ok(difficultyAt(210,45).cruise>CRUISE_SPEED);tick(r,60);assert.ok(r.distance>7&&r.distance<10.6);
   r.distance=STOPS[0].at-11;inLane(r,-1);
   while(r.distance<STOPS[0].at-1)r.step(1/60);
-  assert.ok(r.speed<=5);assert.ok(r.opportunity);
+  assert.ok(r.speed>8);assert.ok(r.opportunity);
 });
 test('two oncoming vehicle classes use a faster relative approach and repeat by lap; animals do not',()=>{
   for(const type of ['rickshaw','scooter']){

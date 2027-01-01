@@ -27,7 +27,7 @@ export const DISTRICTS=[
  {id:'modern',name:'Indigo Market',start:246,end:292,palette:'indigo'}
 ];
 export function districtAt(s){const t=((s%292)+292)%292;return DISTRICTS.find(d=>t>=d.start&&t<d.end).id;}
-export function districtName(s){return DISTRICTS.find(d=>d.id===districtAt(s)).name;}
+export function districtName(s,level='dilli'){const i=DISTRICTS.findIndex(d=>d.id===districtAt(s));return level==='pink'?['Johari Bazaar','Haveli Lane','Chhatri Chowk','Rose Palace Road','Bangle Market','Saffron Gate'][i]:DISTRICTS[i].name;}
 
 export function cadence(distance){return -distance/1.28;} // ~79–91 RPM at arcade cruise
 export function animalCycles(h,s){return h.type==='cow'?0:hazardMotion(h,s).travel/.62;}

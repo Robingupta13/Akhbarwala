@@ -135,3 +135,7 @@ Re-authored Indian dog and bovine, lateral dog crossing and stationary grazing c
 - Rigged courier fall/down/get-up/lift/remount poses blend to the hand/pedal contact pose. Steering and forward movement lock during recovery; acceleration resumes after remount.
 - Mounted hero assembly is uniformly 83% of prior size, wheel spin uses the scaled radius; pedestrians use role-specific adult height targets.
 - Per-delivery original project fanfare, recipient acknowledgement and controlled celebration. See [iteration checklist](../docs/iterations/15_recipient_recovery_v14.md).
+
+## v0.15 update
+
+Select Dilli Bazaar or Pink City before Play. Settings: Day, Night, Auto Cycle. Red recipient countdown 2.6s; steer to the correct side and tap the person, without delivery slowdown. See [iteration 16](../docs/iterations/16_pink_city_v15.md).

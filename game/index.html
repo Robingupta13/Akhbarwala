@@ -13,14 +13,14 @@
     <div id="world" aria-label="Three-dimensional Dilli Bazaar riding scene"></div>
     <div class="edge-shade" aria-hidden="true"></div>
     <main id="home" class="screen home" aria-label="Main menu">
-      <div class="home-top"><div class="district-tag"><span class="pin-dot"></span> DILLI BAZAAR <span>•</span> MORNING ROUTE</div><div class="home-tools"><button id="home-fullscreen" class="utility" aria-label="Toggle fullscreen">⛶</button><button id="home-settings" class="utility" aria-label="Settings">⚙</button></div></div>
+      <div class="home-top"><div class="district-tag"><span class="pin-dot"></span> <span id="home-district">DILLI BAZAAR</span> <span>•</span> <span id="home-time">DAY ROUTE</span></div><div class="home-tools"><button id="home-fullscreen" class="utility" aria-label="Toggle fullscreen">⛶</button><button id="home-settings" class="utility" aria-label="Settings">⚙</button></div></div>
       <div class="home-content">
         <img id="wordmark" alt="Khabarwala" class="wordmark">
-        <div class="home-copy"><h1>Good morning, rider!</h1><p>Dodge street obstacles, steer into the correct lane and tap each recipient to deliver.</p></div>
+        <div class="home-copy"><h1>Ready for your shift?</h1><p>Dodge street obstacles, steer into the correct lane and tap each recipient before the timer expires.</p><label class="route-select">Choose route <select id="route-select"><option value="dilli">Dilli Bazaar</option><option value="pink">Pink City · Rajasthan</option></select></label></div>
         <button id="play" class="primary play" autofocus><span class="play-triangle" aria-hidden="true"></span> PLAY</button>
         <div class="home-foot"><span>Tap Play or press Enter</span><span id="home-best">BEST 0</span></div>
       </div>
-      <div class="home-bottom"><span>LEFT · RIGHT · TAP RECIPIENT</span><span>v0.14 • RECIPIENT RECOVERY</span></div>
+      <div class="home-bottom"><span>LEFT · RIGHT · TAP RECIPIENT</span><span>v0.15 • TWO CITY ROUTES</span></div>
     </main>
     <section id="hud" class="hud" hidden aria-label="Ride controls">
       <header class="hud-top">
@@ -53,6 +53,7 @@
         <label class="setting"><span>Swipe steering<small>Swipe left/right on the street; tap the highlighted person</small></span><input id="swipe" type="checkbox" checked></label>
         <label class="setting"><span>Control size</span><select id="control-size"><option value="normal">Standard</option><option value="large">Large</option></select></label>
         <label class="setting"><span>Developer diagnostics</span><input id="show-fps" type="checkbox"></label>
+        <label class="setting"><span>Time of day<small>Applies to both routes</small></span><select id="lighting"><option value="day">Day</option><option value="night">Night</option><option value="cycle">Auto cycle</option></select></label>
         <label class="setting"><span>Render resolution</span><select id="quality"><option value="auto">Auto</option><option value="high">High</option><option value="low">Battery saver</option></select></label>
         <button id="settings-back" class="primary">DONE</button>
       </div>

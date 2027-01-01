@@ -26,7 +26,7 @@ export function inferSurface(hex,rough=.86,metal=0){
 let heroPaint=null;
 export function setHeroPaintTextures(albedo,finish){heroPaint=albedo&&finish?{albedo,finish}:null;}
 export function heroPaintReady(){return Boolean(heroPaint);}
-export const ART_TIME={value:0},ART_MOTION={value:1},ART_DETAIL={value:1};
+export const ART_TIME={value:0},ART_MOTION={value:1},ART_DETAIL={value:1},ART_NIGHT={value:0};
 const vertHeader=`
 varying vec3 vArtPos;
 varying vec3 vArtNormal;
@@ -68,7 +68,7 @@ const fragHeader=`
 varying vec3 vArtPos;
 varying vec3 vArtNormal;
 varying vec4 vArtSurface;
-uniform float artTime, artMotion, artDetail, artRim;
+uniform float artTime, artMotion, artDetail, artRim, artNight;
 uniform sampler2D artFinishAtlas;
 #ifdef ART_UNIQUE_HERO
  varying vec2 vHeroUV;
@@ -136,6 +136,7 @@ outgoingLight+=artKind(3.)*rim*.032*vec3(1.,.46,.22);
 // Restrained wrap sheen for fabric/fur and bevel-facing warm accents. Keep
 // eyes, skin and enamel glossy rather than applying a generic rim everywhere.
 float wrapSheen=artKind(2.)*.055+artKind(13.)*.075;
+outgoingLight+=artNight*artKind(8.)*smoothstep(1.65,2.2,vArtPos.y)*vec3(.50,.20,.045);
 outgoingLight+=rim*wrapSheen*diffuseColor.rgb*vec3(1.15,.92,.72);
 float litEdge=pow(clamp(1.-facing,0.,1.),2.4)*smoothstep(.42,.90,nDot);
 outgoingLight+=litEdge*(artKind(5.)*.10+artKind(6.)*.12+artKind(11.)*.045)*vec3(1.,.78,.48);
@@ -149,7 +150,7 @@ export function styleMaterial(material,{kind='plaster',vertex=false,wind=false,r
  const p=profile(kind);uniqueHero=Boolean(uniqueHero&&heroPaint);material.userData.artStyle={kind,vertex,wind,rim,uniqueHero};material.userData.surfaceKind=kind;
  material.roughness=p[0];material.metalness=p[1];material.envMapIntensity=kind==='metal'?.57:kind==='paint'?.33:kind==='water'?.56:.18;
  material.onBeforeCompile=shader=>{
-  shader.uniforms.artTime=ART_TIME;shader.uniforms.artMotion=ART_MOTION;shader.uniforms.artDetail=ART_DETAIL;shader.uniforms.artRim={value:rim};
+  shader.uniforms.artNight=ART_NIGHT;shader.uniforms.artTime=ART_TIME;shader.uniforms.artMotion=ART_MOTION;shader.uniforms.artDetail=ART_DETAIL;shader.uniforms.artRim={value:rim};
   shader.uniforms.artFinishAtlas={value:finishAtlas()};
   if(uniqueHero){shader.uniforms.artHeroAlbedo={value:heroPaint.albedo};shader.uniforms.artHeroFinish={value:heroPaint.finish};}
   shader.uniforms.artProfile={value:new T.Vector4(...p,1)};
@@ -201,7 +202,7 @@ export function characterKind(role,y,r,g,b){
 }
 export function styleCharacterMesh(mesh,role='courier'){
  const g=mesh.geometry,p=g.attributes.position,colors=g.attributes.color;
- if(!p||!colors)return;
+ if(!p)return;if(!colors){const n=mesh.material.name||'';const kind=n.includes('woven')||n.includes('tassel')?'cloth':n.includes('Eye')?'glass':n.includes('hooves')?'rubber':'skin';mesh.material=styleMaterial(mesh.material.clone(),{kind,rim:.65});mesh.castShadow=true;mesh.receiveShadow=true;return;}
  const arr=new Float32Array(p.count*4),mask=applyBackgroundMask(g,role);
  const names=Object.keys(SURFACE);
  for(let i=0;i<p.count;i++){

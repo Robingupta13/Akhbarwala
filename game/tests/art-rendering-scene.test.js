@@ -38,7 +38,7 @@ test('v13 real assets and scene graph: winding street, skinned courier, animated
  for(const size of [[390,844],[1280,720]]){
    v.width=size[0];v.height=size[1];
    for(const stop of STOPS){const r=new GameRun();for(const prev of STOPS.slice(0,STOPS.indexOf(stop)))r.completed.add(prev.id);
-    r.distance=stop.at-2.1;r.speed=4;r.lane=r.targetLane=stop.lane;r.x=LANES[stop.lane+1];v.follow.reset();v.update(r,.1,true);
+    r.distance=stop.at-2.1;r.speed=4;r.lane=r.targetLane=stop.lane;r.x=LANES[stop.lane+1];r.syncRecipientWindow();v.follow.reset();v.update(r,.1,true);
     const rect=v.recipientTarget(r);assert.ok(rect?.id===stop.id,JSON.stringify({stop:stop.id,size,rect}));assert.ok(rect.left>=0&&rect.top>=0&&rect.width>=16&&rect.height>=16);
    }
  }

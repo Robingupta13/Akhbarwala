@@ -17,7 +17,7 @@ test('v14 pre-release crash returns paper; post-release crash completes exactly 
  for(const after of [false,true]){const r=atStop();const id=STOPS[0].id;assert.ok(r.tapRecipient(id));tick(r,after?.48:.1);r.beginCrash({hard:true},-1);
   assert.equal(r.laneShift(1),false);assert.equal(r.tapRecipient(id),false);const d=r.distance;tick(r,1);assert.equal(r.distance,d);
   const events=r.drain();assert.equal(events.some(e=>e.type==='throwCancelled'),!after);assert.equal(r.completed.has(id),after);
-  tick(r,1.6);assert.equal(r.crash,null);assert.ok(r.drain().some(e=>e.type==='recovered'));assert.ok(r.speed>=0);
+  tick(r,1.8);assert.equal(r.crash,null);assert.ok(r.drain().some(e=>e.type==='recovered'));assert.ok(r.speed>=0);
  }
 });
 test('v14 physical obstacle hit enters fall, locks progression, recovers safely',()=>{

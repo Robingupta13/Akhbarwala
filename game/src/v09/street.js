@@ -1,3 +1,4 @@
+import {pinkFacade,pinkSkyline,pinkVendor} from '../v15/pink-city.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {frame,ROAD_HALF,WALK_EDGE,CHUNK,districtAt} from './route.js';
@@ -140,7 +141,7 @@ function sidewalkLife(type,seed){
 function drain(s0,d,material){const g=new T.Group();piece(g,'box',0x46565a,0,.01,0,.24,.023,.67);for(let i=0;i<6;i++)piece(g,'box',0x89918a,0,.033,-.27+i*.108,.24,.035,.042);at(g,s0,d);return bake(g);}
 function curbFace(s0,s1,d,material){const p=[],ix=[];let n=Math.ceil((s1-s0)/.65);for(let i=0;i<=n;i++){const s=s0+(s1-s0)*i/n;for(const y of [.015,.22]){let f=frame(s,d,y);p.push(f.x,f.y,f.z);}if(i<n){let a=2*i;ix.push(a,a+1,a+2,a+2,a+1,a+3);}}const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array((n+1)*4),2));geo.setIndex(ix);geo.computeVertexNormals();return new T.Mesh(geo,material);}
 export class Street{
- constructor(scene){this.scene=scene;this.tiles=new Map();this.road=bgRoad();this.pave=bgPave();this.templates=new Map();this.garden=new FoliageGarden(scene);}
+ constructor(scene,level="dilli"){this.level=level;this.scene=scene;this.tiles=new Map();this.road=bgRoad();this.pave=bgPave();this.templates=new Map();this.garden=new FoliageGarden(scene);}
  template(key,make){if(!this.templates.has(key))this.templates.set(key,make());return this.templates.get(key).clone(true);}
  update(s){const i=Math.floor(s/CHUNK);this.currentTile=i;for(let k=i-1;k<=i+6;k++)if(!this.tiles.has(k))this.make(k);
   for(const [k,g] of this.tiles){if(g.userData.detail){const near=k*CHUNK-s<52;g.userData.detail.visible=near;g.userData.far.visible=!near;const shadowed=k*CHUNK-s<28&&k*CHUNK-s>-24;if(g.userData.shadowed!==shadowed){g.userData.shadowed=shadowed;g.userData.detail.traverse(o=>{if(o.isMesh&&o.material?.vertexColors)o.castShadow=shadowed;});}}}
@@ -150,24 +151,26 @@ export class Street{
     this.preparing=true;window.requestIdleCallback(()=>{this.preparing=false;const latest=this.currentTile;if(latest===i&&!this.tiles.has(i+7))this.make(i+7);},{timeout:700});
   }
  }
- make(i){const g=new T.Group(),far=new T.Group(),s0=i*CHUNK,s1=s0+CHUNK,dist=districtAt(s0+7),seed=i*37,plants=[],blockers=[];
+ make(i){const g=new T.Group(),far=new T.Group(),s0=i*CHUNK,s1=s0+CHUNK,dist=districtAt(s0+7),seed=i*37,plants=[],blockers=[],pink=this.level==='pink';
   const add=(o,owned=false)=>{if(owned)o.userData.owned=true;g.add(o);return o;};
   add(ribbon(s0,s1,-ROAD_HALF,ROAD_HALF,.0,this.road,3.2),true);
   for(const side of [-1,1]){
    const [d0,d1]=side<0?[-WALK_EDGE,-ROAD_HALF]:[ROAD_HALF,WALK_EDGE];
    add(ribbon(s0,s1,d0,d1,.19,this.pave,1.4),true);
    add(ribbon(s0,s1,side<0?-14:6.35,side<0?-6.35:14,.15,mat(dist==='park'?0x7b9a5d:0xdcb894),4),true);
-   for(let row=0;row<2;row++){const ss=s0+3.0+row*7.4,sk=this.template('skyline-'+(Math.abs(i+side+row)%7),()=>skylineModule(Math.abs(i+side+row)%5,Math.abs(seed+row+side)%11));at(sk,ss,side*(row?22.9:15.2+rnd(seed+side)*2.5),.10,side<0?Math.PI/2:-Math.PI/2);sk.userData.backdrop=true;far.add(sk);const nsk=sk.clone(true);nsk.userData.backdrop=true;add(nsk);}
+   for(let row=0;row<2;row++){const ss=s0+3.0+row*7.4,sk=this.template('skyline-'+(Math.abs(i+side+row)%7),()=>pink?pinkSkyline(Math.abs(i+side+row)%6):skylineModule(Math.abs(i+side+row)%5,Math.abs(seed+row+side)%11));at(sk,ss,side*(row?22.9:15.2+rnd(seed+side)*2.5),.10,side<0?Math.PI/2:-Math.PI/2);sk.userData.backdrop=true;far.add(sk);const nsk=sk.clone(true);nsk.userData.backdrop=true;add(nsk);}
    for(let n=0;n<7;n++){const a=s0+n*2,b=a+2;const m=ribbon(a,b,side<0?-4.50:4.32,side<0?-4.32:4.50,.22,curbs[(i*7+n+70)%2],1);add(m,true);add(curbFace(a,b,side*ROAD_HALF,curbs[(i*7+n+70)%2]),true);}
    for(let n=0;n<2;n++){
     const s=s0+3.5+7*n,variant=((i*2+n+(side===1?3:0))%6+6)%6;
     let obj;
     // Distant silhouette keeps the same massing / color family, not a blank horizon.
     const proxy=new T.Group(),ph=dist==='residential'?5.4:dist==='temple'?4.1:dist==='modern'?8:dist==='heritage'?7.6:6.2;
-    if(dist==='park'){piece(proxy,'box',0xc4aa8a,0,.47,0,6.4,.90,.34);piece(proxy,'box',0x6b8361,0,1.11,0,6.4,.34,.23);rod(proxy,0x70503f,[0,0,-.7],[0,4.2,-.7],.18);piece(proxy,'ball',variant%2?0x5c9959:0xc97990,0,4.4,-.7,4.4,2.9,3.9);}
+    if(pink){piece(proxy,'box',0xe49a91,0,ph/2,-2,6.5,ph,4);piece(proxy,'box',0xffdeb3,0,ph,-2,6.6,.25,4.1);for(let x=-2;x<=2;x+=2)piece(proxy,'round',0xa85f67,x,ph-1,.06,1.3,1.55,.11);}
+    else if(dist==='park'){piece(proxy,'box',0xc4aa8a,0,.47,0,6.4,.90,.34);piece(proxy,'box',0x6b8361,0,1.11,0,6.4,.34,.23);rod(proxy,0x70503f,[0,0,-.7],[0,4.2,-.7],.18);piece(proxy,'ball',variant%2?0x5c9959:0xc97990,0,4.4,-.7,4.4,2.9,3.9);}
     else{const col=dist==='heritage'?0xe8c797:dist==='modern'?0xa7c5c8:dist==='temple'?0xf1c58a:palette[variant];piece(proxy,'box',col,0,ph/2,-2,6.5,ph,4);piece(proxy,'box',0xe8c59a,0,ph,-2,6.6,.28,4.1);for(let y of [1.3,3.8,6.1])if(y+1<ph)for(let x of [-2,0,2])piece(proxy,'box',0x547070,x,y,.04,1.1,1.3,.08);}
     at(proxy,s,side*6.45,.12,side<0?Math.PI/2:-Math.PI/2);far.add(proxy);
-    if(dist==='park' && (n===0||side===-1)){
+    if(pink){obj=this.template('pink-'+variant+'-'+dist,()=>pinkFacade(variant,Math.abs(seed+n+side),dist));at(obj,s,side*6.65,.12,side<0?Math.PI/2:-Math.PI/2);add(obj);blockers.push(buildingBlocker(obj));}
+    else if(dist==='park' && (n===0||side===-1)){
       obj=this.template('wall',parkWall);at(obj,s,side*6.22,.12,side<0?Math.PI/2:-Math.PI/2);add(obj);
       const family=Math.abs(i+n+side)%5;plants.push({kind:family,s:s+1.1,side:side*8.25,y:.16,scale:1.10+rnd(seed+n)*.19,yaw:rnd(seed+n+side)*Math.PI});
       for(let j=0;j<3;j++)plants.push({kind:5+(j%2),s:s-2+j*1.7,side:side*6.62,y:.17,scale:.70+rnd(seed+j)*.36,yaw:j*2.4});
@@ -184,7 +187,7 @@ export class Street{
 
    }
    const kind=dist==='park'?'park':dist==='modern'?'bus':dist==='residential'?'cycle':dist==='temple'?'flower':dist==='heritage'?'press':'tea';
-   if(i%2===0){const life=this.template('story-'+kind,()=>['bus','cycle'].includes(kind)?sidewalkLife(kind,seed):streetSet(kind,seed));at(life,s0+9.0,side*6.0,.19,side<0?Math.PI/2:-Math.PI/2);add(life);}
+   if(i%2===0){const life=this.template('story-'+kind,()=>pink?pinkVendor(['kirana','phool','florist','press'][Math.abs(i+side)%4]):['bus','cycle'].includes(kind)?sidewalkLife(kind,seed):streetSet(kind,seed));at(life,s0+9.0,side*6.0,.19,side<0?Math.PI/2:-Math.PI/2);add(life);}
    if(i%3===0)add(drain(s0+3,side*4.11));
    add(ribbon(s0,s1,side<0?-4.29:4.24,side<0?-4.24:4.29,.013,paint,3),true);
   }
@@ -195,7 +198,7 @@ export class Street{
   for(let j=0;j<2;j++){const ss=s0+2.6+j*7.1,off=(rnd(seed+j*7)-.5)*6.8;const crack=mat(0x485761,.99,0,'stone');add(ribbon(ss,ss+.6,off-.018,off+.018,.012,crack,1),true);}
 
   if(dist==='residential'||dist==='bazaar'){const utility=new T.Group();for(let side of [-1,1]){rod(utility,0x6e6552,[side*6.0,0,0],[side*6.0,5.4,0],.072);rod(utility,0x584b40,[side*6.45,5.0,0],[side*5.55,5.0,0],.035);}for(let j=0;j<2;j++){rod(utility,0x4f4b44,[-6,5.1+j*.15,0],[0,4.86+j*.15,0],.012);rod(utility,0x4f4b44,[0,4.86+j*.15,0],[6,5.1+j*.15,0],.012);}at(utility,s0+1,0);add(bake(utility));}
-  if(dist==='heritage'&&i%3===0)add(makeArchway(s0+7));
+  if(!pink&&dist==='heritage'&&i%3===0)add(makeArchway(s0+7));
   const byMat=new Map();for(const child of [...g.children])if(child.userData.owned){const a=byMat.get(child.material)||[];a.push(child);byMat.set(child.material,a);}
   for(const [m,ms] of byMat){const geo=mergeGeometries(ms.map(x=>x.geometry));if(!geo)continue;for(const o of ms){o.geometry.dispose();o.removeFromParent();}const mesh=new T.Mesh(geo,m);mesh.receiveShadow=true;mesh.userData.owned=true;g.add(mesh);}
   // Batch the static painted geometry per tile. Keep sign textures separate.

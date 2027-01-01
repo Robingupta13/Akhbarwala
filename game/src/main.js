@@ -15,9 +15,10 @@ import heroAlbedoURL from '../assets/characters/v13/hero/courier_albedo_2048.png
 import heroFinishURL from '../assets/characters/v13/hero/courier_finish_1024.png?url';
 import heroV13 from '../assets/characters/v13/hero/manifest.partial.json' with {type:'json'};
 import animalsV13 from '../assets/characters/v13/animals/manifest.partial.json' with {type:'json'};
+import artV15 from '../assets/characters/v15/manifest.partial.json' with {type:'json'};
 import artV11 from '../assets/characters/v11/manifest.partial.json' with {type:'json'};
 const $=id=>document.getElementById(id);
-const defaults={sound:true,assist:false,motion:matchMedia('(prefers-reduced-motion: reduce)').matches,showFps:true,quality:'auto',leftHanded:false,swipe:true,controlSize:'normal'};
+const defaults={sound:true,assist:false,motion:matchMedia('(prefers-reduced-motion: reduce)').matches,showFps:true,quality:'auto',leftHanded:false,swipe:true,controlSize:'normal',level:'dilli',lighting:'day'};
 function load(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback;}catch{return fallback;}}
 function save(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}}
 let settings={...defaults,...load('khabarwala:settings',{}),assist:false};
@@ -26,7 +27,7 @@ if(!Array.isArray(profile.processed))profile=defaultProfile();
 let visualScore=0,resultPending=null,resultClock=0,lastCombo=1;
 let run=null,view,screen='home',settingsFrom='home',pendingDeliver=null,pendingLeft=false,pendingRight=false,feedbackUntil=0,accumulator=0,lastTime=performance.now(),lastHUD=0;
 const fmt=n=>Math.round(n).toLocaleString('en-IN');
-const names={manhole:'OPEN MANHOLE',cone:'TRAFFIC CONES',puddle:'PUDDLE',cart:'MARKET CART',rickshaw:'ONCOMING AUTO-RICKSHAW',gate:'NARROW GATE',scooter:'ONCOMING SCOOTER',dog:'STRAY DOG',cow:'COW',crate:'CRATES'};
+const names={manhole:'OPEN MANHOLE',cone:'TRAFFIC CONES',puddle:'PUDDLE',cart:'MARKET CART',rickshaw:'ONCOMING AUTO-RICKSHAW',gate:'NARROW GATE',scooter:'ONCOMING SCOOTER',dog:'STRAY DOG',cow:'BUFFALO',camel:'CAMEL',pottery:'POTTERY',textilecart:'TEXTILE CART',camelbarrier:'MARKET BARRIER',crate:'CRATES'};
 $('wordmark').src=wordmark;
 $('home-best').textContent=`BEST ${fmt(profile.best)}`;
 $('home').querySelector('.home-foot span').textContent='Tap Play · Enter or Tab';
@@ -68,7 +69,7 @@ function applySettings(){
   document.body.classList.toggle('left-handed',settings.leftHanded);document.body.classList.toggle('large-controls',settings.controlSize==='large');
   $('swipe').checked=settings.swipe;$('control-size').value=settings.controlSize;
   $('sound').checked=settings.sound;$('motion').checked=settings.motion;$('show-fps').checked=settings.showFps;$('quality').value=settings.quality;
-  $('fps').hidden=!settings.showFps;
+  $('fps').hidden=!settings.showFps;$('route-select').value=settings.level;$('lighting').value=settings.lighting;$('home-district').textContent=settings.level==='pink'?'PINK CITY':'DILLI BAZAAR';$('home-time').textContent=settings.lighting==='cycle'?'AUTO CYCLE':settings.lighting.toUpperCase();if(view)view.needsDraw=true;
   if(run)run.assist=false;
   if(!settings.sound)audio.stop();
   view?.applyQuality(true);
@@ -79,9 +80,9 @@ function flash(message,type='normal',secs=1.25){
 }
 function start(){
   if(!view||screen==='playing')return;
-  audio.initialize();visualScore=0;lastCombo=1;resultPending=null;run=new GameRun({assist:false});view.resetEffects();clearInputs();accumulator=0;feedbackUntil=0;lastHUD=0;
+  audio.initialize();visualScore=0;lastCombo=1;resultPending=null;run=new GameRun({assist:false,level:settings.level});view.resetEffects();clearInputs();accumulator=0;feedbackUntil=0;lastHUD=0;
   $('feedback').className='feedback';$('ready-banner').hidden=true;
-  show('playing');audio.start();renderHUD(true);flash('STEER INTO THE CORRECT LANE • TAP THE BLUE RECIPIENT','normal',2.2);
+  show('playing');audio.start();renderHUD(true);flash('STEER INTO THE CORRECT LANE • TAP THE RED TIMER','normal',2.2);
 }
 function pause(){
   if(screen!=='playing'||!run)return;
@@ -102,7 +103,7 @@ function shift(dir){
   if(dir<0)pendingLeft=true;else pendingRight=true;
 }
 function deliver(){const target=$('recipient-target');if(screen==='playing'&&!target.hidden&&target.dataset.recipient)pendingDeliver=target.dataset.recipient;}
-function renderRecipient(){const el=$('recipient-target'),rect=screen==='playing'?view.recipientTarget?.(run):null;el.hidden=!rect;if(!rect){delete el.dataset.recipient;return;}el.dataset.recipient=rect.id;el.classList.toggle('ready',Boolean(rect.ready));el.setAttribute('aria-label','Deliver newspaper to '+(run.nextStop?.name||'recipient'));for(const k of ['left','top','width','height'])el.style[k]=rect[k]+'px';el.firstElementChild.textContent=rect.ready?'TAP TO DELIVER':'LINE UP';}
+function renderRecipient(){const el=$('recipient-target'),rect=screen==='playing'?view.recipientTarget?.(run):null;el.hidden=!rect;if(!rect){delete el.dataset.recipient;return;}el.dataset.recipient=rect.id;el.classList.toggle('ready',Boolean(rect.ready));el.setAttribute('aria-label','Deliver newspaper to '+(run.nextStop?.name||'recipient'));for(const k of ['left','top','width','height'])el.style[k]=rect[k]+'px';el.style.setProperty('--timer-angle',Math.round(rect.fraction*360)+'deg');el.firstElementChild.textContent=rect.remaining.toFixed(1)+'s';}
 function handleEvents(){
   if(!run)return;
   for(const e of run.drain()){
@@ -151,16 +152,16 @@ function renderHUD(force=false){
   $('time-bar').style.width=(100*run.remaining/180)+'%';
   const targetScore=(run.totalPoints??run.points+run.nearMissPoints);visualScore=settings.motion?targetScore:Math.min(targetScore,visualScore+Math.max(1,(targetScore-visualScore)*.45));$('score').textContent=fmt(visualScore);
   const combo=1+Math.min(run.streak,4)*.25;$('combo').textContent='×'+combo.toFixed(2);if(combo>lastCombo){$('combo').classList.remove('combo-pop');void $('combo').offsetWidth;$('combo').classList.add('combo-pop');}lastCombo=combo;
-  $('district-name').textContent=districtName(run.distance).toUpperCase();
+  $('district-name').textContent=districtName(run.distance,run.level).toUpperCase();
   $('pips').innerHTML=[0,1,2].map(i=>`<i class="${i<run.pips?'active':''}"></i>`).join('');
   $('cargo').textContent=run.papersRemaining+' PAPERS';
   $('speed').textContent=Math.round(run.speed*3.6)+' km/h'+(run.brake>.35?' · BRAKING':'');
   $('difficulty-tag').textContent=(run.difficulty?.name??'WARM UP').toUpperCase();
   const s=run.nextStop,opp=run.opportunity;
-  if(s){$('next-stop').textContent=s.name+(s.priority?' • Priority':'');$('distance').textContent=opp?'READY':Math.max(0,Math.ceil(s.delta))+' m';$('lane-arrow').textContent=s.lane<0?'LEFT':s.lane>0?'RIGHT':'CENTRE';}
+  if(s){$('next-stop').textContent=s.name+(s.priority?' • Priority':'');$('distance').textContent=run.deliveryWindow?run.deliveryWindow.remaining.toFixed(1)+'s':Math.max(0,Math.ceil(s.delta))+' m';$('lane-arrow').textContent=s.lane<0?'LEFT':s.lane>0?'RIGHT':'CENTRE';}
   const phase=run.crash?crashPose(run.crash.age,run.crash.duration,run.crash.side).phase:null;
-  $('ready-banner').textContent=phase?(phase==='lift'||phase==='remount'?'REMOUNTING…':phase==='get-up'?'GETTING UP…':'RECOVERING…'):run.pendingDelivery?'PAPER IN FLIGHT':opp?'TAP RECIPIENT '+(s?.lane<0?'LEFT':'RIGHT'):'';
-  $('ready-banner').hidden=!(opp||phase||run.pendingDelivery);
+  $('ready-banner').textContent=phase?(phase==='lift'||phase==='remount'?'REMOUNTING…':phase==='get-up'?'GETTING UP…':'RECOVERING…'):run.pendingDelivery?'PAPER IN FLIGHT':run.deliveryWindow?(opp?'TAP RECIPIENT':'MOVE '+(s?.lane<0?'LEFT':'RIGHT'))+' • '+run.deliveryWindow.remaining.toFixed(1)+'s':'';
+  $('ready-banner').hidden=!(run.deliveryWindow||phase||run.pendingDelivery);
   $('hazard-banner').hidden=true; // Visual-only: read the actual obstacles, not intrusive floating warnings.
   $('route-banner')?.classList?.toggle('is-ready',Boolean(opp));
   if(feedbackUntil<now)$('feedback').classList.remove('show');
@@ -177,9 +178,11 @@ let swipeStart=null;
 $('world').addEventListener('pointerdown',e=>{if(screen==='playing'&&settings.swipe){swipeStart={x:e.clientX,y:e.clientY,id:e.pointerId};$('world').setPointerCapture?.(e.pointerId);}});
 $('world').addEventListener('pointerup',e=>{if(!swipeStart||swipeStart.id!==e.pointerId)return;const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;swipeStart=null;if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy))shift(Math.sign(dx));});
 $('world').addEventListener('pointercancel',()=>{swipeStart=null;});
-for(const [id,key] of [['sound','sound'],['motion','motion'],['show-fps','showFps'],['quality','quality'],['swipe','swipe'],['control-size','controlSize']]){
-  $(id).addEventListener('change',e=>{settings[key]=['quality','controlSize'].includes(key)?e.target.value:e.target.checked;if(key==='sound'&&settings.sound)audio.initialize();applySettings();});
+for(const [id,key] of [['sound','sound'],['motion','motion'],['show-fps','showFps'],['quality','quality'],['swipe','swipe'],['control-size','controlSize'],['lighting','lighting']]){
+  $(id).addEventListener('change',e=>{settings[key]=['quality','controlSize','lighting'].includes(key)?e.target.value:e.target.checked;if(key==='sound'&&settings.sound)audio.initialize();applySettings();});
 }
+// Route assets are rebuilt on menu selection; reload prevents retaining old GPU resources.
+$('route-select').addEventListener('change',e=>{settings.level=e.target.value;save('khabarwala:settings',settings);location.reload();});
 // Buttons accept both pointer and keyboard clicks. Pointerdown makes touch latency independent of click delay.
 for(const [id,fn] of [['left',()=>shift(-1)],['right',()=>shift(1)],['recipient-target',deliver]]){
   $(id).addEventListener('pointerdown',e=>{e.preventDefault();fn();});
@@ -214,8 +217,8 @@ try{
        setHeroPaintTextures(base,finish);
       }catch(e){console.warn('Courier unique texture not available; retaining vertex paint',e);}
      };
-     const [cast]=await Promise.all([SkinnedCast.load(characterURLs,cleanMaterial,{...artV11,...heroV13,...animalsV13}),loadHeroPaint()]);view=new StudioScene($('world'),settings,{cast});view.mode='WebGL 3D';}catch(err){console.warn('Full 3D unavailable, using compatibility rendering',err);view=new CompatScene($('world'),settings);}}else{view=new CompatScene($('world'),settings);}
-  if(view.mode==='compatibility'){$('home').querySelector('.home-bottom span:last-child').textContent='v0.14 • 2D COMPATIBILITY';$('world').setAttribute('aria-label','Illustrated compatibility riding scene');}
+     const [cast]=await Promise.all([SkinnedCast.load(characterURLs,cleanMaterial,{...artV11,...heroV13,...animalsV13,...artV15}),loadHeroPaint()]);view=new StudioScene($('world'),settings,{cast});view.mode='WebGL 3D';}catch(err){console.warn('Full 3D unavailable, using compatibility rendering',err);view=new CompatScene($('world'),settings);}}else{view=new CompatScene($('world'),settings);}
+  if(view.mode==='compatibility'){$('home').querySelector('.home-bottom span:last-child').textContent='v0.15 • 2D COMPATIBILITY';$('world').setAttribute('aria-label','Illustrated compatibility riding scene');}
   $('play').innerHTML=playLabel;$('play').disabled=false;
   $('world').addEventListener('game-context-lost',()=>{if(run)run.pause();audio.stop();$('error-message').textContent='Graphics context was lost. Reload to start a new shift.';show('error');});
   applySettings();show('home');
@@ -246,8 +249,8 @@ if(view)requestAnimationFrame(loop);
 // Read-only diagnostic surface for runtime verification. No game mutation hooks.
 Object.defineProperty(window,'__KHABARWALA__',{value:Object.freeze({
   snapshot:()=>run?{screen,state:run.state,distance:run.distance,lane:run.lane,x:run.x,remaining:run.remaining,score:(run.totalPoints??run.points+run.nearMissPoints),completed:[...run.completed],next:run.nextStop,opportunity:run.opportunity,crash:run.crash,pendingDelivery:run.pendingDelivery,target:view?.recipientTarget?.(run),hardHits:run.hardHits,pips:run.pips,profile:{...profile},difficulty:run.difficulty,lateralVelocity:run.lateralVelocity,lean:run.lean,brake:run.brake,performance:view?.performance}: {screen,profile:{...profile},performance:view?.performance},
-  build:'0.14.0',
-  visual:()=>({heroPaint:heroPaintReady(),renderMode:view?.mode,quality:settings.quality}),
+  build:'0.15.0',
+  visual:()=>({level:settings.level,lighting:settings.lighting,heroPaint:heroPaintReady(),renderMode:view?.mode,quality:settings.quality}),
   renderer:()=>view?.mode,
   cast:()=>view?.cast?{roles:[...view.cast.entries.keys()],rigged:Boolean(view.player.skin),animations:([...view.cast.entries.values()]).reduce((n,e)=>n+e.clips.size,0)}:null
 })});

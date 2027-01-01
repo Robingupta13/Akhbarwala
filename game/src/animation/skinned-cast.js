@@ -27,14 +27,14 @@ function castEntry(role,gltf,curve,meta=manifest.assets[role]){
 export class SkinnedCast {
   constructor(entries){this.entries=entries;}
   static async load(urls,curve=m=>m,overrides=revised){
-    const pairs=await Promise.all(Object.keys(manifest.assets).map(async role=>{
+    const pairs=await Promise.all(Object.keys(urls).map(async role=>{
       if(!urls[role])throw Error('Missing model asset URL: '+role);
       return [role,castEntry(role,await loader.loadAsync(urls[role]),curve,overrides[role]||manifest.assets[role])];
     }));
     return new SkinnedCast(new Map(pairs));
   }
   static async parse(buffers,curve=m=>m,overrides={}){
-    const pairs=await Promise.all(Object.keys(manifest.assets).map(async role=>{
+    const pairs=await Promise.all(Object.keys(buffers).map(async role=>{
       if(!buffers[role])throw Error('Missing model buffer: '+role);
       return [role,castEntry(role,await loader.parseAsync(buffers[role],''),curve,overrides[role]||manifest.assets[role])];
     }));
@@ -63,7 +63,7 @@ export class SkinnedCast {
       for(const bone of bones.values())bone.quaternion.normalize();
     };
     rig.animateCitizen=(t,{walking=false,pace=1,phase=0,wave=0,waveSide=1,waveAge=0,reduced=false}={})=>{
-      const base=workers.has(role)?'Work':'Idle',dt=rig.lastT===null?1:Math.max(0,t-rig.lastT);
+      const base=workers.has(role.replace(/^pink_/,''))?'Work':'Idle',dt=rig.lastT===null?1:Math.max(0,t-rig.lastT);
       rig.lastT=t;const target=walking&&!reduced?1:0;
       rig.baseBlend+=(target-rig.baseBlend)*Math.min(1,dt*9);
       if(reduced)rig.baseBlend=0;

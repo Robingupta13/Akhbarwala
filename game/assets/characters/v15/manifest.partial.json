@@ -1,0 +1,273 @@
+{
+  "cow": {
+    "role": "cow",
+    "style": "Round, stocky Indian water buffalo; charcoal hide, broad cheeks and belly",
+    "breed": "stylized Indian domestic water buffalo",
+    "legs": [
+      "FL",
+      "FR",
+      "HL",
+      "HR"
+    ],
+    "legRest": {
+      "FL": [
+        [
+          -0.218,
+          0.99,
+          0.444
+        ],
+        [
+          -0.218,
+          0.551,
+          0.388
+        ],
+        [
+          -0.218,
+          0.123,
+          0.465
+        ]
+      ],
+      "FR": [
+        [
+          0.218,
+          0.99,
+          0.444
+        ],
+        [
+          0.218,
+          0.551,
+          0.388
+        ],
+        [
+          0.218,
+          0.123,
+          0.465
+        ]
+      ],
+      "HL": [
+        [
+          -0.236,
+          0.99,
+          -0.695
+        ],
+        [
+          -0.236,
+          0.565,
+          -0.5569999999999999
+        ],
+        [
+          -0.236,
+          0.123,
+          -0.7809999999999999
+        ]
+      ],
+      "HR": [
+        [
+          0.236,
+          0.99,
+          -0.695
+        ],
+        [
+          0.236,
+          0.565,
+          -0.5569999999999999
+        ],
+        [
+          0.236,
+          0.123,
+          -0.7809999999999999
+        ]
+      ]
+    },
+    "headForward": "+Z",
+    "heightM": 1.604,
+    "stationary": true,
+    "defaultClip": "Graze",
+    "muzzleRest": [
+      0,
+      1.04,
+      1.825
+    ],
+    "muzzleTargetMaxY": 0.2,
+    "revision": "0.15",
+    "skinShell": {
+      "method": "voxel-unioned anatomical body/neck/limbs; closest-triangle paint and bone weights; 3-pass envelope blend",
+      "vertices": 9502,
+      "inputVertices": 5650,
+      "maxReprojectionMetres": 0.01128
+    },
+    "vertices": 19866,
+    "triangles": 39596,
+    "bones": 20,
+    "clips": [
+      "Graze",
+      "LowerHead",
+      "Idle",
+      "Chew",
+      "Alert",
+      "Yield"
+    ],
+    "bytes": 1584564,
+    "finishMask": {
+      "attribute": "_finish_id",
+      "regions": [
+        "ceramic",
+        "glass",
+        "hair",
+        "rubber",
+        "skin"
+      ]
+    },
+    "artRevision": "0.15",
+    "source": "tools/character-authoring/pink_city_v15.py",
+    "bodyWidthM": 1.329,
+    "previousBodyWidthM": 0.989
+  },
+  "pink_chai": {
+    "hipY": 0.7644,
+    "headY": 2.4077999782562256,
+    "role": "pink_chai",
+    "style": "Rajasthan-inspired wrapped pagdi and festive garments",
+    "face": "moustache",
+    "build": 1.12,
+    "vertices": 12942,
+    "triangles": 25562,
+    "bones": 17,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Work",
+      "WaveL",
+      "WaveR"
+    ],
+    "bytes": 1032528,
+    "sourceRole": "chai",
+    "artRevision": "0.15",
+    "revision": "0.15"
+  },
+  "pink_kirana": {
+    "hipY": 0.7722,
+    "headY": 2.4259998989105225,
+    "role": "pink_kirana",
+    "style": "Rajasthan-inspired wrapped pagdi and festive garments",
+    "face": "glasses",
+    "build": 1.24,
+    "vertices": 11360,
+    "triangles": 22358,
+    "bones": 17,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Work",
+      "WaveL",
+      "WaveR"
+    ],
+    "bytes": 922080,
+    "sourceRole": "kirana",
+    "artRevision": "0.15",
+    "revision": "0.15"
+  },
+  "pink_verma": {
+    "hipY": 0.8112,
+    "headY": 2.516999979019165,
+    "role": "pink_verma",
+    "style": "Rajasthan-inspired wrapped pagdi and festive garments",
+    "face": "elder",
+    "build": 0.93,
+    "vertices": 10900,
+    "triangles": 21478,
+    "bones": 17,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Work",
+      "WaveL",
+      "WaveR"
+    ],
+    "bytes": 891240,
+    "sourceRole": "verma",
+    "artRevision": "0.15",
+    "revision": "0.15"
+  },
+  "pink_phool": {
+    "hipY": 0.8190000000000001,
+    "headY": 2.535199899673462,
+    "role": "pink_phool",
+    "style": "Rajasthan-inspired wrapped pagdi and festive garments",
+    "face": "moustache",
+    "build": 0.9,
+    "vertices": 14940,
+    "triangles": 29526,
+    "bones": 17,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Work",
+      "WaveL",
+      "WaveR"
+    ],
+    "bytes": 1169576,
+    "sourceRole": "phool",
+    "artRevision": "0.15",
+    "revision": "0.15"
+  },
+  "pink_press": {
+    "hipY": 0.8190000000000001,
+    "headY": 2.6150000286102295,
+    "role": "pink_press",
+    "style": "Rajasthan-inspired wrapped pagdi and festive garments",
+    "face": "youth",
+    "build": 0.89,
+    "vertices": 11516,
+    "triangles": 22642,
+    "bones": 17,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Work",
+      "WaveL",
+      "WaveR"
+    ],
+    "bytes": 933072,
+    "sourceRole": "press",
+    "artRevision": "0.15",
+    "revision": "0.15"
+  },
+  "pink_florist": {
+    "hipY": 0.741,
+    "headY": 2.093319892883301,
+    "role": "pink_florist",
+    "style": "Rajasthan-inspired sari and jewelry",
+    "face": "aunty",
+    "build": 1.48,
+    "vertices": 19399,
+    "triangles": 38284,
+    "bones": 17,
+    "clips": [
+      "Idle",
+      "Walk",
+      "Work",
+      "WaveL",
+      "WaveR"
+    ],
+    "bytes": 1408556,
+    "sourceRole": "florist",
+    "artRevision": "0.15",
+    "revision": "0.15"
+  },
+  "camel": {
+    "role": "camel",
+    "style": "Original stylized one-hump camel with decorative saddle and weighted joints",
+    "clips": [
+      "Idle",
+      "Walk"
+    ],
+    "worldScale": 0.86,
+    "stride": {
+      "Walk": 1.2
+    },
+    "headY": 3.35,
+    "revision": "0.15",
+    "bytes": 2378664
+  }
+}

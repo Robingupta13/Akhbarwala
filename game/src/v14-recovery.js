@@ -1,6 +1,6 @@
 // v0.14 gameplay/animation contract, shared by both presentation paths.
 export const DELIVERY_TIMING=Object.freeze({pickup:.19,release:.43,arrive:.82});
-export const CRASH_TIMING=Object.freeze({hard:2.4,soft:1.65});
+export const CRASH_TIMING=Object.freeze({hard:2.65,soft:1.65});
 export const RIDER_SCALE=.83;
 export const ADULT_HEIGHTS=Object.freeze({courier:1.76,chai:1.66,kirana:1.72,verma:1.76,press:1.68,phool:1.71,florist:1.57,shopper:1.62,commuter:1.77,resident:1.69,student:1.56,auto_driver:1.69,scooter_rider:1.74});
 export const heightScale=(role,headY)=>ADULT_HEIGHTS[role]&&headY?ADULT_HEIGHTS[role]/headY:1;
@@ -12,8 +12,8 @@ export function crashPose(age,duration,side=1){
  // lift the bicycle, remount. Values are authored local metres/radians.
  const keys=[
  [0,0,0,1.19,0,0,'impact'],
- [.15,.72,.42,.71,.71,.35,'fall'],
- [.28,1.13,.90,.32,1.30,1,'down'],
+ [.12,.55,.47,1.41,.65,.66,'fall'],
+ [.30,1.25,1.04,.30,1.40,1,'down'],
  [.44,1.08,.90,.35,1.08,1,'down'],
  [.62,.82,.88,.67,.43,1,'get-up'],
  [.79,.36,.65,1.00,.02,.96,'lift'],
@@ -21,7 +21,8 @@ export function crashPose(age,duration,side=1){
  [1,0,0,1.19,0,0,'ride']];
  let a=keys[0],b=keys[1];for(let i=0;i<keys.length-1;i++)if(t>=keys[i][0]){a=keys[i];b=keys[i+1];}
  const w=ease((t-a[0])/(b[0]-a[0]));const v=i=>a[i]+(b[i]-a[i])*w;
- return {phase:t>=1?'ride':a[6],bikeRoll:-side*v(1),bodyX:side*v(2),bodyY:v(3),bodyRoll:-side*v(4),blend:v(5),fraction:t};
+ const launch=Math.sin(Math.PI*clamp(t/.32))*Math.max(0,1-t*.8),separate=Math.sin(Math.PI*t)**.8;
+ return {bodyZ:-.85*separate,bodyPitch:.35*launch-.20*separate,bikePitch:.28*launch,phase:t>=1?'ride':a[6],bikeRoll:-side*v(1),bodyX:side*v(2),bodyY:v(3),bodyRoll:-side*v(4),blend:v(5),fraction:t};
 }
 export function targetRect(points,width,height){
  // points are viewport pixel projection, z is positive for visible front-side.

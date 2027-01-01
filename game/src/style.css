@@ -65,3 +65,12 @@
 .recipient-target span{position:absolute;left:50%;top:-23px;white-space:nowrap;transform:translateX(-50%);font-size:10px;font-weight:800;letter-spacing:.03em;background:#115aba;color:white;padding:4px 7px;border-radius:6px;pointer-events:none}
 .controls{justify-content:center}.steering{width:min(100%,460px);justify-content:space-between}.route-banner>span{font-size:13px;width:45px}
 .ride-bottom{z-index:4}.ready-banner{font-size:11px}
+
+/* Timer pin: no bounding box or blue overlay on the person. */
+.recipient-target,.recipient-target.ready{border:0;background:none;box-shadow:none;overflow:visible}
+.recipient-target span{display:grid;place-items:center;top:-28px;width:47px;height:47px;border-radius:50%;border:2px solid #fff1cf;background:radial-gradient(circle,#b32439 0 54%,transparent 56%),conic-gradient(#ffcf53 var(--timer-angle,360deg),#792839 0);color:white;font-size:13px;padding:0;box-shadow:0 3px 6px #281a2b80}
+.recipient-target span:after{content:'';position:absolute;bottom:-7px;left:16px;border:6px solid transparent;border-top:8px solid #b32439;border-bottom:0}
+.recipient-target.ready span{background:radial-gradient(circle,#e03c3d 0 54%,transparent 56%),conic-gradient(#ffe27a var(--timer-angle,360deg),#801f33 0);box-shadow:0 3px 8px #301d35aa}
+.route-select{display:flex;align-items:center;gap:8px;margin:11px 0 2px;font-size:12px;font-weight:700;color:#fff4dd}.route-select select{color:#fff4dd;background:#273944;border:1px solid #f0c881;border-radius:9px;min-height:40px;padding:6px 12px;font-size:14px;font-weight:700;max-width:75%}
+@media(max-width:700px) and (orientation:portrait){.route-select{justify-content:center}.home-copy p{font-size:13px}}
+@media(max-height:570px) and (orientation:landscape){.route-select{margin:5px 0}.route-select select{min-height:32px;padding:3px 8px}}

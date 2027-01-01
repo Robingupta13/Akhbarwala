@@ -4,6 +4,10 @@
 
 This is an editable export of the latest source data in `tools/documentation/quickplay_theme.py`.
 
+## Current runtime supplement — v0.15
+
+The current gameplay and implementation supersede the older cyan-zone and automatically selected route mockups. See [Iteration 16](iterations/16_pink_city_v15.md) for the authoritative timed recipient, menu route selection, day/night settings, asset and collision contracts.
+
 ## 01. Game vision & concept
 
 *A cheerful cycle courier races the clock through India-inspired old-town lanes.*
