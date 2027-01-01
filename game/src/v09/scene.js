@@ -34,7 +34,7 @@ export class StudioScene{
   this.rim=new T.DirectionalLight(0xbfeaff,.58);this.scene.add(this.rim,this.rim.target);
   this.sun.shadow.radius=3;this.sun.shadow.mapSize.set(1024,1024);this.sun.shadow.camera.left=-11;this.sun.shadow.camera.right=11;this.sun.shadow.camera.top=11;this.sun.shadow.camera.bottom=-11;this.sun.shadow.camera.near=.1;this.sun.shadow.camera.far=60;this.sun.shadow.bias=-.0007;this.sun.shadow.normalBias=.035;
   this.street=new Street(this.scene);
-  this.texShadow=shadowTexture();this.texPin=iconTexture('delivery');this.texSuccess=iconTexture('done');this.texWarn=iconTexture('hazard');
+  this.texShadow=shadowTexture();this.texPin=iconTexture('delivery');this.texSuccess=iconTexture('done');
   this.player=bicycle(cast);this.scene.add(this.player.group);this.playerShadow=shadow(1.7,3.4,this.texShadow);this.scene.add(this.playerShadow);
   this.player.group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
   this.pads=STOPS.map(s=>{
@@ -49,8 +49,7 @@ export class StudioScene{
    else if(h.approach){rig=traffic(h.type,i,cast.instantiate(h.type==='rickshaw'?'auto_driver':'scooter_rider'));model=rig.root;}
    else model=obstacle(h);
    g.add(model);g.add(shadow(h.type==='rickshaw'?2.5:h.type==='cow'?1.8:1.55,h.type==='rickshaw'?3.1:h.type==='cow'?2.6:1.9,this.texShadow));
-   const warn=marker('hazard',this.texWarn);warn.position.y=h.type==='rickshaw'?2.9:h.type==='cow'?2.7:h.type==='dog'?1.9:h.type==='scooter'?2.7:1.55;g.add(warn);
-   return {h,g,model,rig,warn};
+   return {h,g,model,rig};
   });
   // A pair of animated crossing pedestrians and roadside characters.
   this.cross=new T.Group();this.scene.add(this.cross);
@@ -65,7 +64,7 @@ export class StudioScene{
   this.sparkGeo=new T.BufferGeometry();this.sparkArray=new Float32Array(24*3);this.sparkGeo.setAttribute('position',new T.BufferAttribute(this.sparkArray,3));this.sparkMat=new T.PointsMaterial({color:0xffd467,size:.17,transparent:true,opacity:.9,depthWrite:false});this.sparks=new T.Points(this.sparkGeo,this.sparkMat);this.sparks.frustumCulled=false;this.scene.add(this.sparks);this.sparks.visible=false;this.sparkAge=9;this.sparkOrigin=new T.Vector3();
   const petalTex=tex(32,(c,n)=>{c.fillStyle='#ef83a4';c.beginPath();c.ellipse(16,16,11,5,-.35,0,Math.PI*2);c.fill();});
   this.petalsGeo=new T.BufferGeometry();this.petalsArray=new Float32Array(25*3);this.petalsGeo.setAttribute('position',new T.BufferAttribute(this.petalsArray,3));this.petals=new T.Points(this.petalsGeo,new T.PointsMaterial({map:petalTex,size:.16,transparent:true,alphaTest:.08,depthWrite:false,opacity:.72}));this.petals.frustumCulled=false;this.scene.add(this.petals);
-  this.performance={fps:0,drawCalls:0,triangles:0,ratio:1};this.intervals=[];this.adapt=0;this.pixelRatio=1;
+  this.performance={fps:0,drawCalls:0,triangles:0,ratio:1};this.intervals=[];this.adapt=0;this.pixelRatio=1;this.slowWindows=0;this.fastWindows=0;
   this.resize();window.addEventListener('resize',()=>{this.resize();this.needsDraw=true;});
   r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();container.dispatchEvent(new Event('game-context-lost'));});
   this.update(null,0,false);
@@ -87,15 +86,14 @@ export class StudioScene{
  update(run,dt,active){
   this.elapsed+=dt;ART_TIME.value=this.elapsed;ART_MOTION.value=this.settings.motion?0:1;const d=run?.distance||0,x=run?.x||0,clock=run?.clock||0;const moving=active&&run?.state==='playing';this.street.update(d);
   const thisLap=Math.floor(d/ROUTE_LENGTH),next=run?.nextStop;
-  for(const o of this.obstacles){const {h,g,rig,warn,model}=o,delta=hazardDelta(h,d);const hs=d+delta;
+  for(const o of this.obstacles){const {h,g,rig,model}=o,delta=hazardDelta(h,d);const hs=d+delta;
    g.visible=delta>-8&&delta<(h.approach?88:57)&&!this.broken.has(thisLap+':'+h.id);if(!g.visible)continue;
    let lane=hazardX(h,clock),sway=0,yieldAge=this.animalYield.has(h.id)?this.elapsed-this.animalYield.get(h.id):-1;
    if(yieldAge>=0&&yieldAge<1.65){const side=h.lane===-1?-1:h.lane===1?1:(h.id.endsWith('1')?-1:1);lane+=side*Math.min(2.75,yieldAge*3.4);sway=side*Math.min(.70,yieldAge*1.2);}else if(yieldAge>=1.65)this.animalYield.delete(h.id);
    at(g,hs,lane,0);g.rotation.x=Math.atan(slope(hs));model.rotation.y=sway;
-   if(rig?.wheels){for(const w of rig.wheels)w.rotation.x=d*h.approach/(h.type==='rickshaw'?.40:.37);rig.driver?.sample([{name:'Drive',time:clock*.7+h.at*.02,weight:1}]);model.rotation.z=h.type==='scooter'?Math.sin(clock*.9+h.at)*.035:0;rig.body.position.y=.018*Math.sin(d*2.4+h.at);}
-   if(h.animal&&rig){const stride=h.type==='cow'?1.42:1.35,travel=d*h.approach+(yieldAge>0?Math.min(yieldAge,1.65)*1.7:0);rig.animateAnimal(travel,{strideLength:stride,pace:clamp((run?.speed??0)*h.approach/.7,0,1)});}
+   if(rig?.wheels){for(const w of rig.wheels)w.rotation.x=d*h.approach/(w.userData.radius??(h.type==='rickshaw'?.40:.37));rig.driver?.sample([{name:'Drive',time:clock*.7+h.at*.02,weight:1}]);model.rotation.z=h.type==='scooter'?Math.sin(clock*.9+h.at)*.035:0;rig.body.position.y=.018*Math.sin(d*2.4+h.at);}
+   if(h.animal&&rig){const stride=h.type==='cow'?1.42:1.35,travel=d*h.approach+(yieldAge>0?Math.min(yieldAge,1.65)*1.7:0);rig.animateAnimal(travel/model.scale.x,{strideLength:stride,clock,yielding:yieldAge>=0,pace:clamp((run?.speed??0)*h.approach/.3,0,1)});}
    if(h.type==='puddle'){const age=this.elapsed-(this.puddleHits.get(h.id)??-10);model.traverse(m=>{if(m.userData.ripple){m.scale.setScalar(age<1.1?1+age*1.8:1+.07*Math.sin(this.elapsed*2));m.material.opacity=age<1.1?.48*(1-age/1.1):.20;}});}
-   const cue=hazardCue(h,d,run?.speed||0,clock,x);warn.visible=cue.visible&&(!h.animal||yieldAge<0);warn.scale.setScalar(cue.threat?1.21:.82);
   }
   for(const p of this.pads){const sd=forward(d,p.s.at),delta=sd-d,side=p.s.lane,done=Boolean(run?.completed.has(p.s.id)),isNext=next?.id===p.s.id;
    p.group.visible=delta>-10&&delta<57;p.ring.visible=p.group.visible&&isNext&&!done&&delta<26;if(!p.group.visible)continue;
@@ -139,6 +137,13 @@ export class StudioScene{
   this.pipeline.render(this.scene,this.camera);
  }
  measure(dt){if(dt<=0||dt>.7)return;this.intervals.push(dt);if(this.intervals.length>100)this.intervals.shift();this.adapt+=dt;if(this.adapt<1.7)return;this.adapt=0;const a=[...this.intervals].sort((a,b)=>a-b),fps=Math.round(a.length/a.reduce((n,v)=>n+v,0));this.performance={fps,p95:Math.round(a[Math.floor((a.length-1)*.95)]*10000)/10,drawCalls:this.pipeline.stats.drawCalls??this.renderer.info.render.calls,triangles:this.pipeline.stats.triangles??this.renderer.info.render.triangles,ratio:this.pixelRatio,ao:this.pipeline.stats.ao,bloom:this.pipeline.stats.bloom,hdr:this.pipeline.stats.hdr,geometries:this.renderer.info.memory?.geometries??0,textures:this.renderer.info.memory?.textures??0};
-  if(this.settings.quality==='auto'&&fps<47&&a.length>8&&this.pixelRatio>.70){this.pixelRatio=Math.max(.68,this.pixelRatio-.10);this.renderer.setPixelRatio(this.pixelRatio);this.renderer.setSize(this.width,this.height,false);this.pipeline.resize(this.width,this.height,this.pixelRatio);if(this.pixelRatio<.82){this.pipeline.configure('low');ART_DETAIL.value=.5;}}
+  if(this.settings.quality==='auto'&&a.length>8){
+   this.slowWindows=fps<48?this.slowWindows+1:0;this.fastWindows=fps>=58?this.fastWindows+1:0;
+   if(this.slowWindows>=2){this.slowWindows=0;
+    if(this.pipeline.quality!=='low'){this.pipeline.configure('low');ART_DETAIL.value=.25;}
+    else if(this.pixelRatio>.70){this.pixelRatio=Math.max(.68,this.pixelRatio-.10);this.renderer.setPixelRatio(this.pixelRatio);this.renderer.setSize(this.width,this.height,false);this.pipeline.resize(this.width,this.height,this.pixelRatio);}
+   }
+   if(this.fastWindows>=5&&this.pixelRatio<.95){this.fastWindows=0;this.pixelRatio=Math.min(.95,this.pixelRatio+.05);this.renderer.setPixelRatio(this.pixelRatio);this.renderer.setSize(this.width,this.height,false);this.pipeline.resize(this.width,this.height,this.pixelRatio);}
+  }
  }
 }

@@ -83,7 +83,7 @@ float nDot=0.65;
 // Warm sun and teal fill are retained, with no heavy ink outline.
 float band=artBand(nDot);
 float original=.42+.58*nDot;
-outgoingLight*=mix(1.,band/max(original,.34),.23);
+outgoingLight*=mix(1.,band/max(original,.34),.36);
 float shadowAccent=1.-smoothstep(.0,.65,nDot);
 outgoingLight*=mix(vec3(1.),vec3(.91,.98,1.06),shadowAccent*.40);
 float rimMask=(.35+.65*(1.-nDot))*artRim;
@@ -125,7 +125,7 @@ export function characterKind(role,y,r,g,b){
  // The source GLB carries authored vertex paint. Convert to sRGB for region
  // categorization, using role and anatomical height rather than a global tint.
  tmp.setRGB(r,g,b,T.LinearSRGBColorSpace);mapped.copy(tmp);mapped.convertLinearToSRGB();({r,g,b}=mapped);
- if(role==='cow'||role==='dog')return Math.max(r,g,b)<.19?'rubber':'hair';
+ if(role==='cow'||role==='dog'){if(Math.max(r,g,b)<.35)return y>.55?'glass':'rubber';if(r>.65&&g<.65&&b>g*.78)return 'skin';return 'hair';}
  if(Math.max(r,g,b)<.27)return 'hair';
  const warm=r>g*1.19&&g>b*1.16&&r>.41&&g<.74;
  const cap=role==='courier'&&y>2.25;

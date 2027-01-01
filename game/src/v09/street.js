@@ -3,7 +3,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {frame,ROAD_HALF,WALK_EDGE,CHUNK,districtAt} from './route.js';
 import {P,piece,rod,arch,bake,mat,label,rnd,roadTexture,pavingTexture,shadowTexture,skinSurface} from './materials.js';
 import {artMaterial,styleMaterial} from './stylized.js';
-import {FoliageGarden} from './foliage.js';
+import {buildingBlocker,FoliageGarden} from './foliage.js';
 import {clothCanopy,facadeStory,skylineModule,streetSet,jali,clayPot} from './street-art.js';
 
 const palette=[0xe6ae7b,0xdf8d76,0xf2cf91,0x8cbeb4,0xebac92,0xf2cf9f,0x9da8bc];
@@ -142,14 +142,14 @@ export class Street{
  constructor(scene){this.scene=scene;this.tiles=new Map();this.road=bgRoad();this.pave=bgPave();this.templates=new Map();this.garden=new FoliageGarden(scene);}
  template(key,make){if(!this.templates.has(key))this.templates.set(key,make());return this.templates.get(key).clone(true);}
  update(s){const i=Math.floor(s/CHUNK);this.currentTile=i;for(let k=i-1;k<=i+6;k++)if(!this.tiles.has(k))this.make(k);
-  for(const [k,g] of this.tiles){if(g.userData.detail){const near=k*CHUNK-s<52;g.userData.detail.visible=near;g.userData.far.visible=!near;g.userData.detail.traverse(o=>{if(o.isMesh&&o.material?.vertexColors)o.castShadow=k*CHUNK-s<28&&k*CHUNK-s>-24;});}}
+  for(const [k,g] of this.tiles){if(g.userData.detail){const near=k*CHUNK-s<52;g.userData.detail.visible=near;g.userData.far.visible=!near;const shadowed=k*CHUNK-s<28&&k*CHUNK-s>-24;if(g.userData.shadowed!==shadowed){g.userData.shadowed=shadowed;g.userData.detail.traverse(o=>{if(o.isMesh&&o.material?.vertexColors)o.castShadow=shadowed;});}}}
   for(const [k,g] of this.tiles)if(k<i-2||k>i+7){g.removeFromParent();this.garden.deleteTile(k);g.traverse(o=>{if(o.isMesh&&o.userData.owned)o.geometry.dispose();});this.tiles.delete(k);}
   this.garden.sync(s);
   if(typeof window!=='undefined'&&typeof window.requestIdleCallback==='function'&&!this.preparing&&!this.tiles.has(i+7)){
     this.preparing=true;window.requestIdleCallback(()=>{this.preparing=false;const latest=this.currentTile;if(latest===i&&!this.tiles.has(i+7))this.make(i+7);},{timeout:700});
   }
  }
- make(i){const g=new T.Group(),far=new T.Group(),s0=i*CHUNK,s1=s0+CHUNK,dist=districtAt(s0+7),seed=i*37,plants=[];
+ make(i){const g=new T.Group(),far=new T.Group(),s0=i*CHUNK,s1=s0+CHUNK,dist=districtAt(s0+7),seed=i*37,plants=[],blockers=[];
   const add=(o,owned=false)=>{if(owned)o.userData.owned=true;g.add(o);return o;};
   add(ribbon(s0,s1,-ROAD_HALF,ROAD_HALF,.0,this.road,3.2),true);
   for(const side of [-1,1]){
@@ -172,14 +172,14 @@ export class Street{
       for(let j=0;j<3;j++)plants.push({kind:5+(j%2),s:s-2+j*1.7,side:side*6.62,y:.17,scale:.70+rnd(seed+j)*.36,yaw:j*2.4});
       for(let j=0;j<2;j++){const q=this.template('planter',()=>planter(seed));at(q,s+j*2-1.0,side*5.55,.19);add(q);}
     }else if(dist==='heritage'&&side===-1&&n===0&&i%3===0){
-      obj=this.template('tower',()=>clockTower(seed));at(obj,s,side*7.0,.12,Math.PI/2);add(obj);
+      obj=this.template('tower',()=>clockTower(seed));at(obj,s,side*7.0,.12,Math.PI/2);add(obj);blockers.push(buildingBlocker(obj));
     }else{
       const v=dist==='heritage'?5:dist==='residential'?2:variant;const key='facade-'+v+'-'+((i+n+10)%3)+'-'+dist;
-      obj=this.template(key,()=>facade(v,Math.abs(seed+n+side)%10,dist));at(obj,s,side*6.45,.12,side<0?Math.PI/2:-Math.PI/2);add(obj);
+      obj=this.template(key,()=>facade(v,Math.abs(seed+n+side)%10,dist));at(obj,s,side*6.45,.12,side<0?Math.PI/2:-Math.PI/2);add(obj);blockers.push(buildingBlocker(obj));
     }
     if((i+n+(side===1?1:0))%3===0){const q=this.template('lamp',lamp);at(q,s-2.6,side*5.53,.19,side<0?Math.PI/2:-Math.PI/2);add(q);}
-    if(dist!=='park'&&((i+n+(side===1?1:0))%3===0)){const family=Math.abs(i+n+side)%5;plants.push({kind:family,s:s-2.3,side:side*7.35,y:.19,scale:.80+rnd(seed+n+9)*.21,yaw:rnd(seed+n)*Math.PI*2});}
-    if((i+n+side)%2===0){plants.push({kind:5+Math.abs(i+n)%2,s:s+.92,side:side*6.26,y:.17,scale:.65+rnd(seed+side)*.18,yaw:rnd(seed+n)*Math.PI});}
+    if(dist!=='park'&&((i+n+(side===1?1:0))%3===0)){const family=5+Math.abs(i+n+side)%2;plants.push({kind:family,s:s-2.3,side:side*4.88,y:.19,scale:.29+rnd(seed+n+9)*.04,yaw:rnd(seed+n)*Math.PI*2});}
+    if((i+n+side)%2===0){plants.push({kind:5+Math.abs(i+n)%2,s:s+.92,side:side*4.92,y:.19,scale:.35+rnd(seed+side)*.08,yaw:rnd(seed+n)*Math.PI});}
 
    }
    const kind=dist==='park'?'park':dist==='modern'?'bus':dist==='residential'?'cycle':dist==='temple'?'flower':dist==='heritage'?'press':'tea';
@@ -204,6 +204,6 @@ export class Street{
   // Ground is kept for every tile; all non-ground meshes are culled beyond 52m.
   for(const child of [...g.children])if(!child.userData.owned||child.material?.vertexColors)detail.add(child);
   g.add(detail);bake(far,{paint:false});far.traverse(o=>{if(o.isMesh)o.userData.owned=true;});g.add(far);g.userData.detail=detail;g.userData.far=far;far.visible=false;
-  this.scene.add(g);this.tiles.set(i,g);this.garden.setTile(i,plants);
+  this.scene.add(g);this.tiles.set(i,g);this.garden.setTile(i,plants,blockers);
  }
 }

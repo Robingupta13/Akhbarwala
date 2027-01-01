@@ -10,8 +10,9 @@ import {SkinnedCast} from './animation/skinned-cast.js';
 import characterURLs from './character-assets.js';
 import heroV09 from '../assets/characters/v09/manifest.partial.json' with {type:'json'};
 
+import animalsV10 from '../assets/characters/v10/manifest.partial.json' with {type:'json'};
 const $=id=>document.getElementById(id);
-const defaults={sound:true,assist:false,motion:matchMedia('(prefers-reduced-motion: reduce)').matches,showFps:false,quality:'auto',leftHanded:false,swipe:true,controlSize:'normal'};
+const defaults={sound:true,assist:false,motion:matchMedia('(prefers-reduced-motion: reduce)').matches,showFps:true,quality:'auto',leftHanded:false,swipe:true,controlSize:'normal'};
 function load(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback;}catch{return fallback;}}
 function save(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{return false;}}
 let settings={...defaults,...load('khabarwala:settings',{})};
@@ -147,12 +148,10 @@ function renderHUD(force=false){
   $('deliver').classList.toggle('ready',Boolean(opp));$('deliver').classList.toggle('perfect',Boolean(opp?.perfect));
   $('ready-banner').textContent=settings.assist?'AUTO DELIVER':opp?.perfect?'PERFECT TIMING':'DELIVER NOW!';
   $('ready-banner').hidden=!opp;
-  const hazard=HAZARDS.map(h=>hazardCue(h,run.distance,run.speed,run.clock,run.x)).filter(q=>q.visible&&q.threat&&q.delta>0).sort((a,b)=>a.seconds-b.seconds)[0];
-  $('hazard-banner').hidden=!hazard;
-  if(hazard)$('hazard-banner').textContent=`⚠ ${names[hazard.h.type]} · ${hazard.seconds.toFixed(1)} s`;
+  $('hazard-banner').hidden=true; // Visual-only: read the actual obstacles, not intrusive floating warnings.
   $('route-banner')?.classList?.toggle('is-ready',Boolean(opp));
   if(feedbackUntil<now)$('feedback').classList.remove('show');
-  if(settings.showFps)$('fps').textContent=(view.performance.fps||'–')+' FPS · '+(view.performance.drawCalls??'–')+' draws';
+  if(settings.showFps)$('fps').textContent=(view.performance.fps||'–')+' FPS · '+(view.performance.p95??'–')+'ms · '+(view.mode==='compatibility'?'2D':(view.performance.drawCalls??'–')+'d');
 }
 function bind(id,fn){$(id).addEventListener('click',fn);}
 bind('play',start);bind('pause',pause);bind('resume',resume);bind('again',start);
@@ -194,8 +193,8 @@ try{
   const playLabel=$('play').innerHTML;$('play').textContent='LOADING CHARACTERS…';
   const probe=document.createElement('canvas');
   const gl=probe.getContext('webgl2',{failIfMajorPerformanceCaveat:false});
-  if(gl){gl.getExtension('WEBGL_lose_context')?.loseContext();try{const cast=await SkinnedCast.load(characterURLs,cleanMaterial,heroV09);view=new StudioScene($('world'),settings,{cast});view.mode='WebGL 3D';}catch(err){console.warn('Full 3D unavailable, using compatibility rendering',err);view=new CompatScene($('world'),settings);}}else{view=new CompatScene($('world'),settings);}
-  if(view.mode==='compatibility'){$('home').querySelector('.home-bottom span:last-child').textContent='v0.9 • 2D COMPATIBILITY';$('world').setAttribute('aria-label','Illustrated compatibility riding scene');}
+  if(gl){gl.getExtension('WEBGL_lose_context')?.loseContext();try{const cast=await SkinnedCast.load(characterURLs,cleanMaterial,{...heroV09,...animalsV10});view=new StudioScene($('world'),settings,{cast});view.mode='WebGL 3D';}catch(err){console.warn('Full 3D unavailable, using compatibility rendering',err);view=new CompatScene($('world'),settings);}}else{view=new CompatScene($('world'),settings);}
+  if(view.mode==='compatibility'){$('home').querySelector('.home-bottom span:last-child').textContent='v0.10 • 2D COMPATIBILITY';$('world').setAttribute('aria-label','Illustrated compatibility riding scene');}
   $('play').innerHTML=playLabel;$('play').disabled=false;
   $('world').addEventListener('game-context-lost',()=>{if(run)run.pause();audio.stop();$('error-message').textContent='Graphics context was lost. Reload to start a new shift.';show('error');});
   applySettings();show('home');

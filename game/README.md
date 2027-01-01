@@ -1,6 +1,6 @@
-# खबरवाला · Khabarwala — Three.js studio rebuild v0.7.0
+# खबरवाला · Khabarwala — Three.js studio rebuild v0.10.0
 
-An original, browser-based newspaper courier game. This is the seventh arcade prototype iteration, not a finished release.
+An original, browser-based newspaper courier game. This is the visual refinement prototype iteration, not a finished release.
 
 ## Run locally
 
@@ -110,3 +110,7 @@ The single HTML embeds fonts, original game audio, wordmark, and the 15 skinned 
 - Courier Ride and ThrowL/ThrowR blend with exact hand/pedal constraints; independent vendor Work, Wave and Idle poses and walk loops. Dog Trot and cow Walk. All model clones have their own skeletons.
 - Build ships the same GLBs used by the rigged lineup renders. No external asset downloads.
 - See [iteration 05](../docs/iterations/05_skinned_indian_cast.md) and [actual GLB previews](../media/concept-art/iteration-05-skinned-cast/README.md).
+
+## v0.10 — visual-only art refinement
+
+New original dog and zebu meshes and grounded gaits; new three-wheel rickshaw silhouette; building-aware foliage; less intrusive HUD; adaptive rendering. The game engine rules remain unchanged. See the [complete 56-item audit](../docs/iterations/11_visual_refinement_v10.md), [CSV checklist](../docs/iterations/11_visual_acceptance_v10.csv), and [runtime asset studio render](../media/art-review/v10/01_runtime_animal_lineup.png). This is an engineering iteration, not a certified AAA release.

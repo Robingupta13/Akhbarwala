@@ -8,7 +8,8 @@ import bpy, sys, math, json, pathlib, re
 sys.path.insert(0,str(pathlib.Path(__file__).parent))
 from hero_v06 import hero_v06
 from hero_v09 import hero_v09
-REVISION='09' if '--art09' in sys.argv else '06'
+from animal_v10 import sculpt_animal, actions_animal
+REVISION='10' if '--art10' in sys.argv else '09' if '--art09' in sys.argv else '06'
 from mathutils import Vector, Quaternion, Euler
 from math import sin, cos, pi, sqrt, exp
 OUT=pathlib.Path(sys.argv[sys.argv.index('--')+1]).resolve()
@@ -673,9 +674,10 @@ def clear():
             col.remove(d)
 def build(name):
     clear();bpy.context.scene.render.fps=30
-    a,bones,meta=(hero_v09 if REVISION=='09' else hero_v06)(Sculpt,wmix,smooth,interp,shade,mix,v) if name=='courier' else human(name,CAST[name]) if name in CAST else animal(name)
+    a,bones,meta=(hero_v09 if REVISION=='09' else hero_v06)(Sculpt,wmix,smooth,interp,shade,mix,v) if name=='courier' else human(name,CAST[name]) if name in CAST else sculpt_animal(name,Sculpt,v,wmix,smooth,mix,shade) if REVISION=='10' else animal(name)
     rig=make_rig(name,bones);mesh=a.append_mesh(name,rig)
     if name in CAST:human_actions(rig,name)
+    elif REVISION=='10':actions_animal(rig,name,meta,key_action)
     else:animal_actions(rig,name)
     rig['asset_role']=name;rig['art_revision']=REVISION;rig['description']='Original hand-defined contour sculptures with smooth skin envelopes and original keyed actions.'
     bpy.context.view_layer.objects.active=rig;rig.select_set(True);mesh.select_set(True)

@@ -80,32 +80,47 @@ export function organicBush(variant=0,lod=false){
  if(!lod)for(let i=0;i<7;i++){let a=i*2.4,dx=Math.cos(a),dz=Math.sin(a),q=new T.CubicBezierCurve3(new T.Vector3(0,.04,0),new T.Vector3(dx*.08,.34,dz*.08),new T.Vector3(dx*.35,.50,dz*.35),new T.Vector3(dx*.47,.32,dz*.47));leafRibbon(g,q,.11,0x70a14a,true);}
  return bake(g,{wind:true,paint:true});
 }
-const align=new T.Object3D(),tempMatrix=new T.Matrix4();
+const align=new T.Object3D(),tempMatrix=new T.Matrix4(),plantBounds=new T.Box3();
+export function buildingBlocker(root){
+ root.updateMatrixWorld(true);const inverse=root.matrixWorld.clone().invert(),full=new T.Box3(),base=new T.Box3(),p=new T.Vector3(),local=new T.Matrix4();
+ root.traverse(o=>{if(!o.isMesh)return;const a=o.geometry.attributes.position;if(!a)return;local.multiplyMatrices(inverse,o.matrixWorld);
+  for(let i=0;i<a.count;i++){p.fromBufferAttribute(a,i).applyMatrix4(local);full.expandByPoint(p);if(p.y<1.15)base.expandByPoint(p);}
+ });
+ if(base.isEmpty())base.copy(full);base.min.y=full.min.y;base.max.y=1.15;
+ return {inverse,full,base};
+}
+export function plantClear(bounds,matrix,blockers){
+ return !blockers.some(b=>{
+  if(b.isBox3){plantBounds.copy(bounds).applyMatrix4(matrix);return b.intersectsBox(plantBounds);}
+  tempMatrix.multiplyMatrices(b.inverse,matrix);plantBounds.copy(bounds).applyMatrix4(tempMatrix);
+  return (plantBounds.max.y<1.15?b.base:b.full).intersectsBox(plantBounds);
+ });
+}
 export class FoliageGarden{
  constructor(scene){
-  this.scene=scene;this.tiles=new Map();this.pool=new Map();this.lastKey='';this.instances=0;
+  this.scene=scene;this.tiles=new Map();this.blockers=new Map();this.pool=new Map();this.lastKey='';this.instances=0;
   // 5 species and 2 bushes, each with near/far level of detail. Near and far
   // share authored silhouette; capacity is bounded, no per-frame allocations.
   for(let kind=0;kind<7;kind++)for(const far of [false,true]){
    const group=kind<5?organicTree(kind,far):organicBush(kind-5,far),src=group.children.find(o=>o.isMesh);
-   const inst=new T.InstancedMesh(src.geometry,src.material,kind<5?32:96);inst.count=0;inst.instanceMatrix.setUsage(T.DynamicDrawUsage);inst.castShadow=!far;inst.receiveShadow=true;inst.frustumCulled=false;inst.name='Foliage:'+kind+':'+far;scene.add(inst);this.pool.set(kind+':'+far,inst);
+   src.geometry.computeBoundingBox();const inst=new T.InstancedMesh(src.geometry,src.material,kind<5?32:96);inst.count=0;inst.instanceMatrix.setUsage(T.DynamicDrawUsage);inst.castShadow=!far;inst.receiveShadow=true;inst.frustumCulled=false;inst.name='Foliage:'+kind+':'+far;scene.add(inst);this.pool.set(kind+':'+far,inst);
   }
   const sm=new T.MeshBasicMaterial({map:shadowTexture(),transparent:true,opacity:.75,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3});
   this.shadows=new T.InstancedMesh(new T.PlaneGeometry(1,1),sm,180);this.shadows.count=0;this.shadows.frustumCulled=false;scene.add(this.shadows);
  }
- setTile(i,items){this.tiles.set(i,items);this.lastKey='';}
- deleteTile(i){this.tiles.delete(i);this.lastKey='';}
+ setTile(i,items,blockers=[]){this.tiles.set(i,items);this.blockers.set(i,blockers);this.lastKey='';}
+ deleteTile(i){this.tiles.delete(i);this.blockers.delete(i);this.lastKey='';}
  sync(distance){
   const key=Math.floor(distance/7)+':'+this.tiles.size;if(key===this.lastKey)return;this.lastKey=key;
-  for(const m of this.pool.values())m.count=0;this.shadows.count=0;this.instances=0;
+  for(const m of this.pool.values())m.count=0;this.shadows.count=0;this.instances=0;this.rejected=0;const blockers=[...this.blockers.values()].flat();
   for(const arr of this.tiles.values())for(const p of arr){
    const delta=p.s-distance;if(delta<-16||delta>92)continue;
    const far=delta>44,m=this.pool.get(p.kind+':'+far);if(m.count>=m.instanceMatrix.count)continue;
-   const f=frame(p.s,p.side,p.y??.18);align.position.set(f.x,f.y,f.z);align.rotation.set(0,f.yaw+p.yaw,0);align.scale.setScalar(p.scale);align.updateMatrix();m.setMatrixAt(m.count++,align.matrix);this.instances++;
+   const f=frame(p.s,p.side,p.y??.18);align.position.set(f.x,f.y,f.z);align.rotation.set(0,f.yaw+p.yaw,0);align.scale.setScalar(p.scale);align.updateMatrix();if(!plantClear(m.geometry.boundingBox,align.matrix,blockers)){this.rejected++;continue;}m.setMatrixAt(m.count++,align.matrix);this.instances++;
    if(!far&&this.shadows.count<this.shadows.instanceMatrix.count){
     align.position.set(f.x,f.y+.013,f.z);align.rotation.set(-Math.PI/2,0,f.yaw);align.scale.set(p.scale*(p.kind<5?2.65:1.1),p.scale*(p.kind<5?2.25:.85),1);align.updateMatrix();this.shadows.setMatrixAt(this.shadows.count++,align.matrix);
    }
   }
-  for(const m of this.pool.values())m.instanceMatrix.needsUpdate=true;this.shadows.instanceMatrix.needsUpdate=true;
+  for(const m of this.pool.values()){m.visible=m.count>0;m.instanceMatrix.needsUpdate=true;}this.shadows.instanceMatrix.needsUpdate=true;
  }
 }

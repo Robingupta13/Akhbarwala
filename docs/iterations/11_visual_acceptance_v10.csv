@@ -1,0 +1,57 @@
+ID,Category,Category weight (%),Status,Acceptance criterion,Evidence / remaining work
+A01,Art direction,9,P,Consistent palette and art bible,Original warm marigold/teal palette preserved; stronger light band shaping; final reference match needs game captures.
+A02,Art direction,9,P,"Rounded, authored silhouettes","New curved animal meshes and auto; full cast, props and architecture have not been reauthored."
+A03,Art direction,9,P,Consistent model scale,Animal heights and auto wheel heights tested; full cast lineup and screen occupancy still need review.
+A04,Art direction,9,P,Mobile readability and restrained background saturation,"Existing fog, palette and framing retained; live mobile readability not proven."
+B01,Courier and bicycle,11,P,Appealing expressive Indian newspaper boy,Existing v09 original sculpt and approved brand retained; no new hero art in this pass.
+B02,Courier and bicycle,11,P,Authentic Indian roadster,Existing bike retained; not newly rendered or approved in this revision.
+B03,Courier and bicycle,11,V,Grips/pedals with physically aligned hand and foot contact,Existing exact grip and pedal pose regression tests pass.
+B04,Courier and bicycle,11,P,"Cloth seams, skin, face and delivery bag detail",Existing vertex-painted courier and material separation preserved; art-director approval pending.
+B05,Courier and bicycle,11,V,Visible diminishing stack of newspapers,Existing cargo count and scene tests preserved.
+C01,Cow and street dog,11,P,"Original rounded, appealing animal sculpt",New skinned dog and zebu; exact runtime GLBs rendered in studio. Needs in-game style/appeal sign-off.
+C02,Cow and street dog,11,V,Correct relative animal scale,Dog and cow height bounds tested; measured relative to original metre-scale courier.
+C03,Cow and street dog,11,P,"Dog idle, walk, trot, turn, alert and yield",Six authored GLB clips validated; runtime trot and idle plus joint-level yielding; walk/turn/alert tracks not selected as distinct states.
+C04,Cow and street dog,11,P,"Cow four-beat gait, head, tail, ears, idle and chew","Five authored tracks; four-beat walk, animated head/ears/tail/idle. Dedicated jaw/chew cycle not implemented."
+C05,Cow and street dog,11,V,Ground contact and distance-based stride (no obvious foot skating),"36 samples/gait: dog Walk 2.7mm y / 1.2mm z; dog Trot 2.2mm / 1.1mm; cow Walk 9.4mm / 3.5mm at ankle; in-place model-space stance test, not full gameplay motion capture."
+C06,Cow and street dog,11,P,Friendly reaction and safe yielding,Existing nonviolent yield event retained; head/neck/tail reaction over locomotion. Visual collision/yield capture pending.
+D01,Traffic and market props,7,P,"Recognizable green-yellow three-wheel auto, visible driver","Original compact rounded geometry, arched canopy, passenger apertures, central lamp, mirrors, driver and seat. No live raster sign-off."
+D02,Traffic and market props,7,V,"Correct 3-wheel layout, ground contact and rotation","3 wheels verified, centered front, rear pair, center height equals radius; driver parented to body."
+D03,Traffic and market props,7,P,"Scooter, bicycle, prop painted wear",Existing original materials retained; individual texture wear art pass remains.
+D04,Traffic and market props,7,P,"Carts, baskets, kettles, produce silhouette/collision",Existing street kit retained; collider behavior unchanged; prop close-up review pending.
+E01,Animation polish,10,V,Bike cadence synchronized with travel,Existing route/cadence regression tests pass.
+E02,Animation polish,10,P,"Acceleration, braking, banking, recovery transitions",Existing camera/rider response unchanged; new transition tuning not done.
+E03,Animation polish,10,V,"Grip, throw release and paper flight",Integrated scene verifies paper at palm socket and then release/arrival.
+E04,Animation polish,10,P,Secondary cloth/ear/tail motion,"New animal ears, tail and head; existing cloth/foliage shader. Full character secondary simulation not validated."
+E05,Animation polish,10,P,Vendor-specific activity,Existing Work/Wave animations retained; no new vendor action assets.
+E06,Animation polish,10,P,NPC clips and no T-pose/pop,Skinned asset clips and clone independence tested; continuous game capture pending.
+F01,Environment and foliage,10,V,Resolve vegetation-building intersections,"Oriented building-local bounds and canopy clearance, curb-side shrub placement; sampled route integration tests reject intersecting instances."
+F02,Environment and foliage,10,V,Continuous real spline route,"Existing unit tangents, aligned ribbons and grade continuity tests pass."
+F03,Environment and foliage,10,V,Distinct districts,Existing six district route/material identities preserved and tested.
+F04,Environment and foliage,10,P,Organic and varied foliage,"Five original species/two bushes retained; revised placement prevents façade overlap, but variation polish not visually signed off."
+F05,Environment and foliage,10,P,Layered skyline and depth,Existing skyline/proxies retained; no latest game view verified.
+F06,Environment and foliage,10,P,Authentic Indian street storytelling,Original shops/vendors and props preserved; new location dressing not added.
+G01,"Lighting, shader, materials",12,P,Cartoon shader validated in real WebGL,"Band mix .23→.36, per-region animal profiles revised. Shader source/tests pass; actual WebGL pixel validation unavailable."
+G02,"Lighting, shader, materials",12,P,Warm directional light and cool ambient,Existing lighting rig preserved; tune against comparable game footage pending.
+G03,"Lighting, shader, materials",12,P,Grounded contact shadows,"Existing shadows retained; front wheel ground geometry verified, raster shadow acceptance pending."
+G04,"Lighting, shader, materials",12,P,Selective ambient occlusion,Existing depth AO retained; adaptive fallback disables AO/bloom earlier. Real visual quality pending.
+G05,"Lighting, shader, materials",12,P,Differentiated material response,"Animal coat, dark muzzle/eye and hoof regions plus existing PBR profiles. Existing shader profile tests pass."
+G06,"Lighting, shader, materials",12,P,"Rim, atmospheric fog, bloom and colour grade",Original pipeline retained; banding adjusted; actual output not verified.
+H01,Obstacle and road readability,8,V,Remove intrusive hazard triangles and warning banner,Removed world marker objects and Canvas warning triangles; HUD warning banner permanently hidden; delivery cues remain.
+H02,Obstacle and road readability,8,P,Readable anticipation at all speed tiers,Existing distance horizon logic retained; visual recognition without markers requires gameplay capture.
+H03,Obstacle and road readability,8,P,Manhole depth and irregular puddles,Existing geometry/reaction ripples unchanged; no newly authored surfaces.
+H04,Obstacle and road readability,8,P,Street detail without visual noise,"Existing road textures, lane markings and seams preserved; façade vegetation cleaned up; mobile rating pending."
+H05,Obstacle and road readability,8,V,Lane and collision regression,Core game file byte-identical; existing obstacle/collision tests pass.
+I01,Visual feedback and game feel,8,V,"Signature delivery, paper stock and reaction","Existing delivery grip, release, diminishing stock and recipient effects validated in scene tests."
+I02,Visual feedback and game feel,8,P,Combo and reward presentation,Existing score/medal effects preserved; no new reward presentation this pass.
+I03,Visual feedback and game feel,8,P,Wheel dust and puddle splash,Existing particle effects preserved; new wheel dust treatment not implemented.
+I04,Visual feedback and game feel,8,P,"Impact wobble, debris and safe animal reaction",Crate debris replay/reset tests pass; animal joint reaction added. Actual motion visual sign-off pending.
+I05,Visual feedback and game feel,8,D,"Tempo, difficulty, risk-reward, retry mechanics",Explicitly deferred: visual-only request; core rules and progression untouched.
+J01,Camera and HUD,6,V,Full rider silhouette framed,Existing narrow phone/tablet/wide camera envelope tests pass.
+J02,Camera and HUD,6,P,"Damped follow, look-ahead, speed FOV",Original camera retained; dynamic visual feel not reviewed in new footage.
+J03,Camera and HUD,6,P,"Compact HUD, delivery markers and safe area",Hazard markers removed; FPS line compacted. Device-level safe area/rendering needs validation.
+J04,Camera and HUD,6,V,FPS/frame-time diagnostics and graphics settings,"Default FPS for fresh settings; opt-out; p95 frame time, WebGL draw count / 2D label; low/auto/high and motion settings retained."
+K01,Performance and release gates,8,N,Sustained 60 FPS Android and stable 30 FPS fallback,No real Android measurements; must profile actual handset before approval.
+K02,Performance and release gates,8,P,"CPU/GPU draw, textures and memory profiling","Engine logs true draws/triangles, p95 and available memory counts; no hardware profiling session."
+K03,Performance and release gates,8,P,"Instancing, LOD, culling, pooling and adaptive tiers","Existing LOD/instancing retained; avoid repeated shadow traversal, hide empty pools, staged degradation before reducing resolution; no-pop-in playback not verified."
+K04,Performance and release gates,8,N,Thermal/memory stress and device matrix,Not done; require 10-20 minute sessions on target phones/desktops.
+K05,Performance and release gates,8,P,"Same-camera before/after, complete art acceptance","Exact new GLB studio render available; latest video unavailable, no real before/after gameplay or final AAA approval."

@@ -53,3 +53,6 @@
 .hud .hazard-banner{top:24%;bottom:auto;max-width:90%;left:50%;right:auto;transform:translateX(-50%);}
 .hud .feedback{top:33%}
 @media(max-height:570px) and (orientation:landscape){.hud .hazard-banner{top:32%;}.hud .feedback{top:45%}}
+
+/* v0.10 opt-out diagnostics, compact on mobile. */
+.ride-meta{flex-wrap:wrap;column-gap:6px;row-gap:3px}.fps{font-size:9px;letter-spacing:0;white-space:nowrap}

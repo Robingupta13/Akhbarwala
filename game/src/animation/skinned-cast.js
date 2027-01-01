@@ -76,11 +76,17 @@ export class SkinnedCast {
       if(greet>0)layers.push({name:waveSide<0?'WaveL':'WaveR',time:waveAge*1.45,weight:greet,loop:false});
       rig.sample(layers);
     };
-    rig.animateAnimal=(travel,{reduced=false,strideLength=null,pace=1}={})=>{
-      const clip=role==='cow'?'Walk':'Trot',d=actions.get(clip).getClip().duration;
-      const stride=strideLength||(role==='cow'?1.15:.84);
+    rig.animateAnimal=(travel,{reduced=false,strideLength=null,pace=1,clock=travel*.22,yielding=false}={})=>{
+      const authored=Boolean(e.meta.stride);
+      // Locked gait selection prevents discontinuous walk/trot swaps in live traffic.
+      const clip=role==='cow'?'Walk':'Trot';
+      const d=actions.get(clip).getClip().duration;
+      const stride=authored?e.meta.stride[clip]:(strideLength||(role==='cow'?1.15:.84));
       const locomotion=reduced?0:clamp(pace,0,1);
-      rig.sample([{name:clip,time:travel/stride*d,weight:locomotion},{name:'Idle',time:travel*.22,weight:1-locomotion}]);
+      const idle=authored&&yielding?'Yield':'Idle';
+      rig.sample([{name:clip,time:travel/stride*d,weight:locomotion},{name:idle,time:clock*.65,weight:1-locomotion}]);
+      // React through upper-body joints while retaining the contact-corrected gait.
+      if(authored&&yielding&&!reduced){bones.get('head')?.rotateZ(.12);bones.get('neck')?.rotateX(-.08);bones.get('tail')?.rotateZ(.14*Math.sin(clock*9));}
     };
     return rig;
   }
