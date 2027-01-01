@@ -6,7 +6,7 @@
 
 ## Project status
 
-Design baseline v1.2 · brand and reward presentation revision · 31 December 2026. Khabarwala is an original, quick-play game set in fictional Indian old-town streets, designed for mobile and desktop web: one-click Play, automatic forward movement, Left / Right / Deliver, optional two-button assist. The screen book and showcase remain design references. A version 0.10 Three.js visual refinement now lives in [game/](game/README.md); see its launch instructions, test results and limitations.
+Design baseline v1.2 · brand and reward presentation revision · 31 December 2026. Khabarwala is an original, quick-play game set in fictional Indian old-town streets, designed for mobile and desktop web: one-click Play, automatic forward movement, Left / Right / Deliver, optional two-button assist. The screen book and showcase remain design references. A version 0.11 Three.js painterly visual refinement now lives in [game/](game/README.md); see its launch instructions, test results and limitations.
 
 ## Play the draft
 

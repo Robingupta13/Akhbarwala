@@ -7,11 +7,11 @@ import {StudioScene,cleanMaterial} from '../src/v09/scene.js';
 import {plantClear} from '../src/v09/foliage.js';
 import {GameRun,STOPS,LANES} from '../src/core.js';
 import overrides from '../assets/characters/v09/manifest.partial.json' with {type:'json'};
-import animals from '../assets/characters/v10/manifest.partial.json' with {type:'json'};
+import current from '../assets/characters/v11/manifest.partial.json' with {type:'json'};
 const buffers={};
-for(const role of Object.keys(CAST_MANIFEST.assets)){const b=fs.readFileSync(new URL('../assets/characters/'+(role==='courier'?'v09':animals[role]?'v10':'v05')+'/'+role+'.glb',import.meta.url));buffers[role]=b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);}
-test('v10 real assets and scene graph: winding street, skinned courier, animated traffic, paper and crate effects',async()=>{
- const cast=await SkinnedCast.parse(buffers,cleanMaterial,{...overrides,...animals});
+for(const role of Object.keys(CAST_MANIFEST.assets)){const b=fs.readFileSync(new URL('../assets/characters/'+(current[role]?'v11':'v05')+'/'+role+'.glb',import.meta.url));buffers[role]=b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);}
+test('v11 real assets and scene graph: winding street, skinned courier, animated traffic, paper and crate effects',async()=>{
+ const cast=await SkinnedCast.parse(buffers,cleanMaterial,current);
  assert.equal(cast.entries.get('courier').meta.design,'original_v09');assert.equal(cast.entries.get('courier').clips.size,14);
  const prevW=globalThis.window,prevD=globalThis.document;
  const ctx=new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}}),measureText:()=>({width:10})},{get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>(o[k]=v,true)});

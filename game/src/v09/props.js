@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {P,piece,rod,bake,mat,label,iconTexture,shadowTexture,rnd,skinSurface} from './materials.js';
+import {cavity,P,piece,rod,bake,mat,label,iconTexture,shadowTexture,rnd,skinSurface} from './materials.js';
 import {styleMaterial,artMaterial} from './stylized.js';
 import {loft,clothCanopy,wovenBasket,blossom,fruit,kettle,clayPot,tiedPapers} from './street-art.js';
 const wheelCache=new Map();
@@ -75,7 +75,7 @@ export function traffic(type,variant,driver){
     rod(g,ink,[k*.63,1.47,.63],[k*.93,1.56,.80],.026);
     piece(g,'round',ink,k*.95,1.56,.81,.20,.21,.085);
     piece(g,'round',0xb9d1d0,k*.95,1.56,.862,.15,.16,.016,0,0,0,'glass');
-    piece(g,'round',c,k*.77,.58,-.65,.30,.58,.90);
+    piece(g,'round',c,k*.77,.58,-.65,.30,.58,.90,0,0,0,'paint');
     piece(g,'round',0xe9c65e,k*.83,.82,-.16,.055,.075,1.22);
     piece(g,'round',0xd95b35,k*.56,.88,.97,.16,.12,.065);
     piece(g,'round',0xe24435,k*.61,.72,-1.19,.20,.24,.055);
@@ -88,7 +88,7 @@ export function traffic(type,variant,driver){
   const mud=new T.Mesh(new T.TorusGeometry(.41,.053,10,32,Math.PI),mat(c,.43,.09,'paint'));mud.rotation.set(0,Math.PI/2,0);mud.position.set(0,.40,1.04);g.add(mud);
   piece(g,'round',ink,0,.89,1.10,.46,.39,.13);
   piece(g,'sphere',0xffefa9,0,.91,1.19,.34,.31,.09,0,0,0,'glass');
-  piece(g,'round',0x29463c,0,.54,1.23,.58,.13,.08);
+  cavity(piece(g,'round',0x29463c,0,.54,1.23,.58,.13,.08,0,0,0,'rubber'),.72);
   label(g,'KA 01','2707',0,.59,1.285,.35,.14,'#e1b744','#213638');
   wheels.push(wheel(root,-.72,.40,-.71,.40,.19),wheel(root,.72,.40,-.71,.40,.19),wheel(root,0,.40,1.04,.40,.19));
  }else{
@@ -106,17 +106,37 @@ export function traffic(type,variant,driver){
 export function obstacle(h){
  const g=new T.Group(),ink=0x32464a;
  if(h.type==='manhole'){
-  piece(g,'cyl',0x8d8270,0,.048,0,1.73,.086,1.73);piece(g,'cyl',0x14272e,0,.098,0,1.42,.035,1.42);piece(g,'cyl',0x091a23,0,.121,0,1.16,.013,1.16);const ring=new T.Mesh(new T.TorusGeometry(.81,.07,6,28),mat(0xb69b68));ring.rotation.x=-Math.PI/2;ring.position.y=.1;g.add(ring);
-  piece(g,'cyl',0x767c72,.82,.25,-.55,1.05,.10,1.05,.46,0,.25);for(let j=0;j<5;j++)piece(g,'box',0x44534f,.82,.31,-.88+j*.14,.70,.028,.05,.46,0,.25);
- }else if(h.type==='cone'){for(const x of [-.40,.4]){piece(g,'round',ink,x,.05,0,.61,.10,.61);piece(g,'cone',0xe68131,x,.42,0,.52,.74,.52);piece(g,'cyl',0xffefd0,x,.37,0,.36,.11,.36);}}
+  // Cast iron inspection opening: surface rim, recessed dark throat and radial retaining bolts.
+  piece(g,'cyl',0x81766a,0,.024,0,1.73,.047,1.73,0,0,0,'stone');
+  cavity(piece(g,'cyl',0x13262e,0,.050,0,1.43,.012,1.43,0,0,0,'metal'),.38);
+  const ring=new T.Mesh(new T.TorusGeometry(.78,.073,9,36),mat(0xad8b63,.39,.65,'metal'));ring.rotation.x=-Math.PI/2;ring.position.y=.087;g.add(ring);
+  for(let j=0;j<8;j++){const a=j*Math.PI/4;piece(g,'cyl',0x6f6759,.76*Math.sin(a),.147,.76*Math.cos(a),.075,.029,.075,0,0,0,'metal');}
+  piece(g,'cyl',0x78796d,.82,.23,-.55,1.03,.095,1.03,.46,0,.25, 'metal');
+  for(let j=0;j<5;j++)piece(g,'round',0x4d5753,.82,.29,-.88+j*.14,.70,.025,.048,.46,0,.25,'metal');
+ }else if(h.type==='cone'){
+  for(const x of [-.40,.4]){
+   piece(g,'round',ink,x,.05,0,.61,.10,.61,0,0,0,'rubber');
+   // A subtly bulged lathed safety cone, full reflective band rather than a separate cylinder.
+   const q=new T.Group();q.position.x=x;g.add(q);
+   loft(q,[[.10,.242,.242],[.14,.246,.246],[.20,.224,.224],[.36,.168,.168],[.51,.119,.119],[.67,.052,.052],[.79,.027,.027],[.81,.012,.012]],0xe78035,'paint',32,1);
+   loft(q,[[.34,.179,.179],[.40,.155,.155],[.455,.138,.138]],0xffefcb,'paint',32,1);
+  }
+ }
  else if(h.type==='puddle'){
  const sh=new T.Shape();for(let i=0;i<24;i++){const a=i*Math.PI/12,r=.79+.15*Math.sin(a*3+.3)+.1*Math.cos(a*5);const x=Math.cos(a)*r*1.23,y=Math.sin(a)*r*.95;i?sh.lineTo(x,y):sh.moveTo(x,y);}sh.closePath();
- const water=new T.Mesh(new T.ShapeGeometry(sh),artMaterial('water',0x5e9eae,{side:T.DoubleSide}));water.rotation.x=-Math.PI/2;water.position.y=.025;water.userData.keep=true;g.add(water);
+ const lip=new T.Mesh(new T.ShapeGeometry(sh),artMaterial('stone',0x526c79,{side:T.DoubleSide}));lip.rotation.x=-Math.PI/2;lip.scale.set(1.055,1.065,1);lip.position.y=.019;g.add(lip);
+ const water=new T.Mesh(new T.ShapeGeometry(sh),artMaterial('water',0x4d8a9c,{side:T.DoubleSide}));water.rotation.x=-Math.PI/2;water.position.y=.025;water.userData.keep=true;g.add(water);
  for(let k=0;k<3;k++){const ripple=new T.Mesh(new T.RingGeometry(.25+k*.18,.265+k*.18,34),new T.MeshBasicMaterial({color:0xbfe4dd,transparent:true,opacity:.28,depthWrite:false,side:T.DoubleSide}));ripple.rotation.x=-Math.PI/2;ripple.position.set(-.16,.035,.06);ripple.userData.keep=true;ripple.userData.ripple=true;ripple.userData.baseScale=1;g.add(ripple);}
  }
- else if(h.type==='gate'){for(const x of [-.8,.8]){piece(g,'round',ink,x,.10,0,.42,.20,.62);piece(g,'box',0xd69233,x,.66,0,.18,1.1,.19);}piece(g,'round',0xf0b936,0,.88,0,1.9,.29,.15);for(let i=0;i<5;i++)piece(g,'box',ink,-.73+i*.365,.88,.09,.15,.29,.03,0,0,-.3);}
+ else if(h.type==='gate'){for(const x of [-.8,.8]){piece(g,'round',ink,x,.10,0,.42,.20,.62);piece(g,'round',0xd69233,x,.66,0,.18,1.1,.19,0,0,0,'paint');}piece(g,'round',0xf0b936,0,.88,0,1.9,.29,.15);for(let i=0;i<5;i++)piece(g,'box',ink,-.73+i*.365,.88,.09,.15,.29,.03,0,0,-.3);}
  else if(h.type==='cart'){piece(g,'round',0xa17345,0,.72,0,1.64,.68,1.32,0,0,0,'wood');for(let k of [-1,1])wheel(g,k*.83,.35,0,.35,.12,ink,true);for(let j=0;j<12;j++)fruit(g,(j%3-1)*.43,1.12,(Math.floor(j/3)-1.5)*.28,[0xda9f38,0xb75038,0x7cac4d][j%3],j,j%3===1?'mango':'orange');for(let j=0;j<4;j++)piece(g,'box',0x704c32,0,.48+j*.14,.672,1.56,.025,.025,0,0,0,'wood');}
- else {piece(g,'round',0x92633c,0,.42,0,1.34,.84,1.10);for(let j=0;j<3;j++)piece(g,'box',0xc28a50,0,.19+j*.25,.57,1.28,.18,.045);for(let x of [-.55,.55])piece(g,'box',0xe1b778,x,.43,.62,.13,.79,.06);}
+ else {
+  // Slatted delivery crate: real wood boards, shadowed interior and metal nail heads.
+  cavity(piece(g,'round',0x6d4831,0,.14,0,1.24,.23,1.02,0,0,0,'wood'),.72);
+  for(let j=0;j<3;j++){const yy=.21+j*.235;for(const z of [-.52,.52])piece(g,'round',j%2?0xc69559:0xbb854c,0,yy,z,1.28,.195,.085,0,0,0,'wood');for(const x of [-.595,.595])piece(g,'round',0xb17c46,x,yy,0,.085,.195,.99,0,0,0,'wood');}
+  for(const x of [-.56,.56])for(const z of [-.55,.55]){piece(g,'round',0xe1b778,x,.43,z,.12,.79,.095,0,0,0,'wood');for(const yy of [.18,.65])piece(g,'sphere',0x766e5c,x,yy,z+Math.sign(z)*.054,.035,.035,.02,0,0,0,'metal');}
+  for(let j=0;j<4;j++)piece(g,'round',0xc39458,-.45+j*.30,.82,0,.235,.08,1.05,0,0,0,'wood');
+ }
  return bake(g);
 }
 export function shadow(w,d,texture){const m=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:texture,transparent:true,opacity:.95,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));m.rotation.x=-Math.PI/2;m.position.y=.016;return m;}

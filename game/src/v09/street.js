@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {frame,ROAD_HALF,WALK_EDGE,CHUNK,districtAt} from './route.js';
-import {P,piece,rod,arch,bake,mat,label,rnd,roadTexture,pavingTexture,shadowTexture,skinSurface} from './materials.js';
+import {cavity,P,piece,rod,arch,bake,mat,label,rnd,roadTexture,pavingTexture,shadowTexture,skinSurface} from './materials.js';
 import {artMaterial,styleMaterial} from './stylized.js';
 import {buildingBlocker,FoliageGarden} from './foliage.js';
 import {clothCanopy,facadeStory,skylineModule,streetSet,jali,clayPot} from './street-art.js';
@@ -30,16 +30,16 @@ function shutter(g,x,w,h,c,z=.068){
 }
 function door(g,x,w,h,c,z=.08,kind='arch'){
  if(kind==='arch'){
-  arch(g,0xe9c99b,x,.14,z,w+.26,h+.23,.13);arch(g,0x254b50,x,.24,z+.15,w,h-.02,.09);
-  piece(g,'box',c,x,.98,z+.265,w*.85,1.55,.035);
+  arch(g,0xe9c99b,x,.14,z,w+.26,h+.23,.13);cavity(arch(g,0x254b50,x,.24,z+.15,w,h-.02,.09),.50);
+  cavity(piece(g,'round',c,x,.98,z+.265,w*.85,1.55,.035,0,0,0,'wood'),.80);
   for(let k of [-1,1])piece(g,'box',0x92714c,x+k*w*.21,.96,z+.29,.038,1.43,.04);
  }else shutter(g,x,w,h,c,z);
  piece(g,'round',0xcea17a,x,.10,z+.26,w+.40,.2,.55);
 }
 function window(g,x,y,w,h,c,arched){
- if(arched){arch(g,0xf6d4a5,x,y-h/2,.07,w+.20,h+.2,.12);arch(g,0x304b4c,x,y-h/2+.09,.20,w,h-.03,.06);}
- else{piece(g,'box',0xe9ba89,x,y,.09,w+.23,h+.22,.16);piece(g,'box',0x234647,x,y,.19,w,h,.05,0,0,0,'glass');}
- piece(g,'box',c,x-w*.50,y,.27,w*.24,h*.94,.13,0,-.12,0);piece(g,'box',c,x+w*.5,y,.27,w*.24,h*.94,.13,0,.12,0);
+ if(arched){arch(g,0xf6d4a5,x,y-h/2,.07,w+.20,h+.2,.12);cavity(arch(g,0x304b4c,x,y-h/2+.09,.20,w,h-.03,.06),.57);}
+ else{piece(g,'round',0xe9ba89,x,y,.09,w+.23,h+.22,.16,0,0,0,'stone');cavity(piece(g,'round',0x234647,x,y,.19,w,h,.05,0,0,0,'glass'),.62);}
+ piece(g,'round',c,x-w*.50,y,.27,w*.24,h*.94,.13,0,-.12,0,'wood');piece(g,'round',c,x+w*.5,y,.27,w*.24,h*.94,.13,0,.12,0,'wood');
  for(const k of [-1,0,1])piece(g,'box',0x9caa9a,x+k*w*.19,y-.08,.255,.045,h*.74,.04);
  piece(g,'box',0xb59a71,x,y-.06,.255,w,.043,.04);
  piece(g,'round',0xd5b084,x,y-h/2-.045,.22,w+.37,.12,.45);
@@ -62,12 +62,13 @@ export function facade(variant,seed,district='bazaar'){
  piece(g,'round',0xe9c99b,0,height-.15,-1.92,w+.22,.32,4.25,0,0,0,'stone');
  piece(g,'box',0xb77c58,0,height+.09,-1.91,w-.15,.15,4.0);
  for(const x of [-3.1,3.1]){piece(g,'box',0xe2b587,x,height/2,.04,.22,height,.17);piece(g,'round',0xcda073,x,2.7,.14,.39,.25,.34);}
- piece(g,'round',0xf0c89b,0,2.9,.10,w+.14,.22,.38);
+ piece(g,'round',0xf0c89b,0,2.9,.10,w+.14,.22,.38,0,0,0,'stone');
+ cavity(piece(g,'round',0xbf9270,0,2.765,.105,w-.04,.065,.29,0,0,0,'stone'),.61);
  if(district==='modern'){
-  for(let y of [1.4,4.0,6.3]){if(y+.8>height)continue;for(let x of [-2.0,0,2.0]){piece(g,'round',0x184d62,x,y,.14,1.68,1.6,.19,0,0,0,'glass');piece(g,'box',0x8ec3cd,x-.35,y+.33,.25,.18,.89,.04);piece(g,'box',0xe2d5ad,x,y-.04,.28,1.68,.06,.07);}}
+  for(let y of [1.4,4.0,6.3]){if(y+.8>height)continue;for(let x of [-2.0,0,2.0]){piece(g,'round',0x184d62,x,y,.14,1.68,1.6,.19,0,0,0,'glass');piece(g,'round',0x8ec3cd,x-.35,y+.33,.25,.18,.89,.04,0,0,0,'glass');piece(g,'box',0xe2d5ad,x,y-.04,.28,1.68,.06,.07);}}
   piece(g,'round',0x305d78,0,2.6,.58,5.9,.16,1.2);label(g,seed%2?'FILTER COFFEE':'CITY BOOKS','INDIGO MARKET',0,2.72,1.21,3.8,.46,'#294d64');
  }else if(district==='temple'){
-  const w2=2.7;arch(g,0xf8d6a0,0,.38,.13,w2,2.8,.21);arch(g,0x774a50,0,.51,.36,w2-.47,2.45,.08);
+  const w2=2.7;arch(g,0xf8d6a0,0,.38,.13,w2,2.8,.21);cavity(arch(g,0x774a50,0,.51,.36,w2-.47,2.45,.08),.60);
   for(const x of [-2.12,2.12]){piece(g,'cyl',0xdfa35d,x,1.4,.32,.35,2.56,.35);piece(g,'round',0xf2cd91,x,2.65,.32,.60,.20,.60);}
   for(let i=0;i<3;i++){piece(g,'round',0xd8a875,0,.07+i*.13,.86-i*.20,4.4-i*.45,.14,.45);}
   for(let i=0;i<4;i++){let ww=3.7-i*.72;piece(g,'round',i%2?0xe99661:0xf3ce88,0,height+.22+i*.36,-.23,ww,.40,1.80-i*.31);}
@@ -77,7 +78,7 @@ export function facade(variant,seed,district='bazaar'){
   if(variant===1){
    shutter(g,-1.37,2.45,2.25,trim);shutter(g,1.35,2.45,2.25,trim);
   }else{
-   piece(g,'box',0x31443f,0,1.20,.06,5.35,2.35,.16);
+   cavity(piece(g,'round',0x31443f,0,1.20,.06,5.35,2.35,.16,0,0,0,'wood'),.49);
    for(let i=0;i<5;i++){piece(g,'box',0x926944,-2.1+i*1.05,1.60,.17,.07,1.3,.10);piece(g,'box',0xc1945e,-2.1+i*1.05,.96,.21,1.0,.085,.16);}
    for(let i=0;i<13;i++)piece(g,'round',[0xb36c43,0xc8a24a,0x8aa56d,0xf3dfa8][i%4],-2.20+i*.35,1.12+(i%2)*.35,.24,.25,.29,.18);
    piece(g,'round',0x9c633d,0,.58,.22,5.15,.65,.42);
@@ -94,7 +95,7 @@ export function facade(variant,seed,district='bazaar'){
   awning(g,0,2.65,5.7,0x8c5361);
  }else{
   // Civic sandstone arcade: sculpted arch recesses and column capitals.
-  for(const x of [-2.1,0,2.1]){arch(g,0xc9a478,x,.19,.05,1.94,2.72,.18);arch(g,0x385356,x,.28,.24,1.62,2.44,.05);}
+  for(const x of [-2.1,0,2.1]){arch(g,0xc9a478,x,.19,.05,1.94,2.72,.18);cavity(arch(g,0x385356,x,.28,.24,1.62,2.44,.05),.52);}
   for(const x of [-3.1,-1.05,1.05,3.1]){piece(g,'cyl',0xe5c49c,x,1.51,.42,.31,2.47,.31);piece(g,'round',0xf0d2a9,x,.33,.42,.51,.20,.51);piece(g,'round',0xf0d2a9,x,2.75,.42,.54,.18,.52);}
  }
  if(height>4.4&&district!=='modern'&&district!=='temple'){

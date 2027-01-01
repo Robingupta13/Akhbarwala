@@ -27,11 +27,11 @@ export class StudioScene{
   for(const [role,entry] of cast.entries)entry.scene.traverse(o=>{if(o.isSkinnedMesh)styleCharacterMesh(o,role);});
   const r=this.renderer=renderer||new T.WebGLRenderer({antialias:true,powerPreference:'high-performance',alpha:false});
   r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.NeutralToneMapping;r.toneMappingExposure=1.10;r.setPixelRatio(1);container.appendChild(r.domElement);
-  this.scene=new T.Scene();this.scene.background=new T.Color(P.sky);this.scene.fog=new T.Fog(P.haze,39,112);this.pipeline=new ArtRenderPipeline(r);this.environment=studioEnvironment(r);if(this.environment){this.scene.environment=this.environment.texture;this.scene.environmentIntensity=.65;};
+  this.scene=new T.Scene();this.scene.background=new T.Color(P.sky);this.scene.fog=new T.Fog(P.haze,34,106);this.pipeline=new ArtRenderPipeline(r);this.environment=studioEnvironment(r);if(this.environment){this.scene.environment=this.environment.texture;this.scene.environmentIntensity=.65;};
   this.camera=new T.PerspectiveCamera(58,1,.10,160);this.dome=sky(this.scene);this.follow=new FollowCamera(this.camera);this.fx=new StreetEffects(this.scene);
-  this.scene.add(new T.HemisphereLight(0xd4f6ff,0xb09883,1.28));
-  this.sun=new T.DirectionalLight(0xffe1af,2.05);this.sun.position.set(-17,25,13);this.scene.add(this.sun,this.sun.target);
-  this.rim=new T.DirectionalLight(0xbfeaff,.58);this.scene.add(this.rim,this.rim.target);
+  this.scene.add(new T.HemisphereLight(0xc5edff,0xc8a27c,1.16));
+  this.sun=new T.DirectionalLight(0xffdfac,2.18);this.sun.position.set(-17,25,13);this.scene.add(this.sun,this.sun.target);
+  this.rim=new T.DirectionalLight(0xbce7ff,.68);this.scene.add(this.rim,this.rim.target);
   this.sun.shadow.radius=3;this.sun.shadow.mapSize.set(1024,1024);this.sun.shadow.camera.left=-11;this.sun.shadow.camera.right=11;this.sun.shadow.camera.top=11;this.sun.shadow.camera.bottom=-11;this.sun.shadow.camera.near=.1;this.sun.shadow.camera.far=60;this.sun.shadow.bias=-.0007;this.sun.shadow.normalBias=.035;
   this.street=new Street(this.scene);
   this.texShadow=shadowTexture();this.texPin=iconTexture('delivery');this.texSuccess=iconTexture('done');

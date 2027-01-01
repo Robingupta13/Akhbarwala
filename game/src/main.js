@@ -8,9 +8,7 @@ import {CompatScene} from './v09/compat.js';
 import {districtName} from './v09/route.js';
 import {SkinnedCast} from './animation/skinned-cast.js';
 import characterURLs from './character-assets.js';
-import heroV09 from '../assets/characters/v09/manifest.partial.json' with {type:'json'};
-
-import animalsV10 from '../assets/characters/v10/manifest.partial.json' with {type:'json'};
+import artV11 from '../assets/characters/v11/manifest.partial.json' with {type:'json'};
 const $=id=>document.getElementById(id);
 const defaults={sound:true,assist:false,motion:matchMedia('(prefers-reduced-motion: reduce)').matches,showFps:true,quality:'auto',leftHanded:false,swipe:true,controlSize:'normal'};
 function load(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback;}catch{return fallback;}}
@@ -193,8 +191,8 @@ try{
   const playLabel=$('play').innerHTML;$('play').textContent='LOADING CHARACTERS…';
   const probe=document.createElement('canvas');
   const gl=probe.getContext('webgl2',{failIfMajorPerformanceCaveat:false});
-  if(gl){gl.getExtension('WEBGL_lose_context')?.loseContext();try{const cast=await SkinnedCast.load(characterURLs,cleanMaterial,{...heroV09,...animalsV10});view=new StudioScene($('world'),settings,{cast});view.mode='WebGL 3D';}catch(err){console.warn('Full 3D unavailable, using compatibility rendering',err);view=new CompatScene($('world'),settings);}}else{view=new CompatScene($('world'),settings);}
-  if(view.mode==='compatibility'){$('home').querySelector('.home-bottom span:last-child').textContent='v0.10 • 2D COMPATIBILITY';$('world').setAttribute('aria-label','Illustrated compatibility riding scene');}
+  if(gl){gl.getExtension('WEBGL_lose_context')?.loseContext();try{const cast=await SkinnedCast.load(characterURLs,cleanMaterial,artV11);view=new StudioScene($('world'),settings,{cast});view.mode='WebGL 3D';}catch(err){console.warn('Full 3D unavailable, using compatibility rendering',err);view=new CompatScene($('world'),settings);}}else{view=new CompatScene($('world'),settings);}
+  if(view.mode==='compatibility'){$('home').querySelector('.home-bottom span:last-child').textContent='v0.11 • 2D COMPATIBILITY';$('world').setAttribute('aria-label','Illustrated compatibility riding scene');}
   $('play').innerHTML=playLabel;$('play').disabled=false;
   $('world').addEventListener('game-context-lost',()=>{if(run)run.pause();audio.stop();$('error-message').textContent='Graphics context was lost. Reload to start a new shift.';show('error');});
   applySettings();show('home');

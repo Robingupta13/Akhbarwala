@@ -10,6 +10,8 @@ export function mat(c,rough=.86,metal=0,kind=null){kind=kind||inferSurface(c,rou
 export function piece(g,t,c,x,y,z,w=1,h=1,d=1,rx=0,ry=0,rz=0,kind=null){
  const m=new T.Mesh(geom[t],mat(c,.86,0,kind));m.position.set(x,y,z);m.scale.set(w,h,d);m.rotation.set(rx,ry,rz);g.add(m);return m;
 }
+/** Explicit author-selected recess/underside darkening; retained in geometry batches. */
+export function cavity(o,value=.70){o.userData.cavity=T.MathUtils.clamp(value,.20,1);return o;}
 export function skinSurface(o,kind){o.material=mat(o.material.color.getHex(),.86,0,kind);return o;}
 export function rod(g,c,A,B,r=.04,kind=null){const a=new T.Vector3(...A),b=new T.Vector3(...B),v=b.clone().sub(a),m=piece(g,'cyl',c,...a.add(b).multiplyScalar(.5).toArray(),2*r,v.length(),2*r,0,0,0,kind);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());return m;}
 export function arch(g,c,x,y,z,width,height,depth){
@@ -34,7 +36,10 @@ export function bake(g,{paint=true,wind=false}={}){
   const pos=geo.attributes.position,col=new Float32Array(pos.count*3),orig=geo.attributes.color,c=o.material.color||color.set(0xffffff);
   if(!geo.attributes.uv)geo.setAttribute('uv',new T.BufferAttribute(new Float32Array(pos.count*2),2));
   const kind=o.material.userData.surfaceKind||inferSurface(c.getHex(),o.material.roughness,o.material.metalness);
-  if(!geo.attributes.surfaceProfile)surfaceAttribute(geo,kind,(x,y,z)=>paint?.84+.16*Math.min(1,Math.max(0,y)/.52):1);
+  if(!geo.attributes.surfaceProfile){
+   const authored=o.userData.cavity??1;
+   surfaceAttribute(geo,kind,(x,y,z)=>(paint?.77+.23*Math.min(1,Math.max(0,y)/.55):1)*authored);
+  }
   if(wind&&!geo.attributes.windWeight){
     const w=new Float32Array(pos.count);for(let i=0;i<w.length;i++)w[i]=(kind==='leaf'?1:.22)*Math.max(0,Math.min(1,pos.getY(i)/4));geo.setAttribute('windWeight',new T.BufferAttribute(w,1));
   }else if(!wind&&geo.attributes.windWeight)geo.deleteAttribute('windWeight');

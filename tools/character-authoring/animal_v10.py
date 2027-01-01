@@ -18,40 +18,60 @@ def sculpt_animal(name,Sculpt,v,wmix,smooth,mix,shade):
         t=i/32; z=(t-.5)*L; r=max(.035,sin(pi*t)**.56)
         hump=(.16 if cow else .025)*exp(-((t-.73)/.16)**2)
         rows.append((0,h+hump,z,W*r,(.30 if cow else .215)*r+hump*.50))
+    a.finish='hair'
     a.path(rows,paint,'body',40)
+    a.finish='hair'
     a.path([(0,h,L*.25,W*.88,.24 if cow else .16),(0,h+.09,L*.37,W*.74,.21 if cow else .145),(0,hy-.075,hz,W*.61,.16 if cow else .12)],coat,lambda p,k,t:wmix('body','neck',smooth(t)),32)
     if cow:
+        a.finish='hair'
         a.path([(0,h-.02,L*.38,.14,.14),(0,h-.20,L*.43,.105,.13),(0,h-.32,L*.40,.027,.056)],coat,'neck',24)
     # Continuous rounded skull with a short, broad muzzle and cheek contour.
     rw=.235 if cow else .18
+    a.finish='hair'
     a.path([(0,hy,hz-.17,.025,.04),(0,hy+.035,hz-.095,rw*.87,rw*.94),(0,hy+.025,hz+.055,rw,rw*.96),(0,hy-.016,hz+.18,rw*.83,rw*.69),(0,hy-.075,hz+.29,rw*.68,rw*.45),(0,hy-.08,hz+.355,rw*.41,rw*.25)],coat,'head',40)
     mz=hz+.30;my=hy-.09
+    a.finish='skin' if cow else 'hair'
     a.oval((0,my,mz),(.235 if cow else .138,.105 if cow else .080,.103 if cow else .095),'cf9a91' if cow else cream,'head',36,18)
     if cow:
-        for s in [-1,1]:a.oval((s*.113,my+.025,mz+.091),(.033,.021,.013),'704944','head',20,10)
+        for s in [-1,1]:a.finish='skin';a.oval((s*.113,my+.025,mz+.091),(.033,.021,.013),'704944','head',20,10)
+        a.finish='skin'
         a.tube([(-.12,my-.045,mz+.082),(0,my-.057,mz+.105),(.12,my-.045,mz+.082)],.006,'885945','head')
     else:
+        a.finish='skin'
         a.oval((0,my+.042,mz+.079),(.081,.047,.030),'392a25','head',26,13)
+        a.finish='skin'
         a.tube([(-.08,my-.017,mz+.068),(0,my-.035,mz+.094),(.08,my-.017,mz+.068)],.009,'67402a','head')
     for s,side in [(-1,'L'),(1,'R')]:
         # Large, warm, expressive eyes, inset irises and brows.
         x=s*(.163 if cow else .115); y=hy+.057; z=hz+.135
+        a.finish='glass'
         a.oval((x,y,z),(.087 if cow else .073,.08 if cow else .069,.056),'fff4dc','head',28,15)
+        a.finish='glass'
         a.oval((x+s*.010,y-.005,z+.044),(.046,.052,.017),'493026','head',24,14)
+        a.finish='glass'
         a.oval((x+s*.008,y-.005,z+.057),(.027,.035,.010),'231e21','head',20,12)
+        a.finish='glass'
         a.oval((x-.015,y+.021,z+.065),(.014,.013,.006),'ffffff','head',14,8)
+        a.finish='hair'
         a.tube([(x-.06,y+.067,z+.009),(x,y+.091,z+.019),(x+.06,y+.061,z+.008)],.013,dark,'head')
         ear='ear_'+side; ep=(s*rw*.80,hy+.11,hz-.055); et=(s*(.42 if cow else .21),hy+(.055 if cow else .36),hz-.075)
         bones[ear]=(ep,et,'head')
         if cow:
+            a.finish='hair'
             a.path([(*ep,.068,.058),(s*.31,hy+.095,hz-.064,.10,.064),(s*.40,hy+.052,hz-.073,.075,.044),(*et,.009,.009)],coat,ear,28)
+            a.finish='skin'
             a.oval((s*.33,hy+.080,hz-.004),(.085,.042,.018),'d9a99b',ear,24,12)
+            a.finish='ceramic'
             a.path([(s*.13,hy+.17,hz-.065,.057,.057),(s*.20,hy+.27,hz-.091,.043,.043),(s*.23,hy+.37,hz-.075,.025,.025),(s*.215,hy+.40,hz-.045,.004,.004)],lambda p,k,t:mix('ad8055','f7dfb2',t),'head',24)
         else:
+            a.finish='hair'
             a.path([(*ep,.085,.065),(s*.16,hy+.21,hz-.067,.069,.047),(s*.19,hy+.31,hz-.073,.039,.022),(*et,.005,.005)],dark,ear,28)
+            a.finish='skin'
             a.path([(s*.135,hy+.16,hz+.004,.053,.025),(s*.167,hy+.24,hz-.014,.038,.018),(s*.192,hy+.31,hz-.033,.009,.009)],'dba18c',ear,20)
     if cow:
+        a.finish='cloth'
         a.path([(0,h+.07,L*.37,.26,.185),(0,h+.11,L*.39,.263,.19),(0,h+.14,L*.41,.22,.17)],'ba4837','neck',32)
+        a.finish='metal'
         a.oval((0,h-.115,L*.49),(.064,.078,.057),'c99b38','neck',24,12)
     legmeta={}
     for front,prefix in [(1,'F'),(-1,'H')]:
@@ -65,20 +85,26 @@ def sculpt_animal(name,Sculpt,v,wmix,smooth,mix,shade):
             r=.097 if cow else .076; rows=[]
             for p,k in [(v(H)+v((0,.12 if cow else .075,0)),1.31),(v(H),1.32),(v(H).lerp(v(K),.33),1.15),(v(H).lerp(v(K),.76),.85),(v(K),.73),(v(K).lerp(v(A),.3),.69),(v(K).lerp(v(A),.75),.54),(v(A),.50)]:
                 rows.append((*p,r*k,r*k))
+            a.finish='hair'
             a.path(rows,lambda p,k,t:mix(coat,cream,.62*t),lambda p,k,t:wmix(U,D,smooth((K[1]+r-p.y)/(2*r))),24)
             # broad smooth paw or split rounded hoof; lowest vertex at ground datum.
             if cow:
                 for digit in [-1,1]:
                     xx=x+digit*r*.42
+                    a.finish='rubber'
                     a.vertical([(.007,r*.40,r*.90,xx,z+.055),(.025,r*.43,r,xx,z+.06),(.085,r*.42,r*.85,xx,z+.048),(.13,r*.28,r*.59,xx,z+.025)],'51413a',F,18)
             else:
+                a.finish='hair'
                 a.oval((x,.047,z+.05),(r*.84,.043,r*1.14),cream,F,26,12)
-                for digit in [-1,0,1]:a.oval((x+digit*r*.43,.036,z+.112),(r*.27,.027,r*.35),cream,F,16,8)
+                for digit in [-1,0,1]:a.finish='hair';a.oval((x+digit*r*.43,.036,z+.112),(r*.27,.027,r*.35),cream,F,16,8)
             legmeta[q]=[H,K,A]
     if cow:
+        a.finish='hair'
         a.path([(0,h+.10,-L*.45,.043,.041),(0,h-.03,-L*.56,.038,.038),(.035,h-.30,-L*.61,.028,.028),(.06,h-.55,-L*.62,.018,.018)],coat,'tail',24)
+        a.finish='hair'
         a.oval((.06,h-.59,-L*.62),(.043,.094,.045),dark,'tail',24,12)
     else:
+        a.finish='hair'
         a.path([(0,h+.10,-L*.45,.07,.07),(0,h+.22,-L*.57,.063,.061),(0,h+.36,-L*.64,.052,.047),(0,h+.47,-L*.54,.037,.034),(0,h+.44,-L*.42,.012,.012)],lambda p,k,t:mix(coat,cream,smooth((t-.67)/.33)),'tail',26)
     return a,bones,dict(role=name,style='rounded organic quadruped',legs=list(legmeta),legRest=legmeta,stride={'Walk':.80 if cow else .48,**({} if cow else {'Trot':.66})},revision='0.10')
 
